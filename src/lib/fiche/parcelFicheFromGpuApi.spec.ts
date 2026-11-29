@@ -899,3 +899,74 @@ describe('onglet Documents : MEC remplaçant un SCoT présent en plusieurs entit
     expect(html.split('MEC SCoT Caen').length - 1).toBe(1)
   })
 })
+
+describe('onglet Documents parcelle / coordonnées : lien fiche juridique par catégorie de SUP', () => {
+  const supCategories = [
+    {
+      name: 'AC1',
+      libelle: 'Monuments historiques',
+      urlFiche: 'https://example.com/fiche-ac1.pdf',
+    },
+    {
+      name: 'EL9',
+      libelle: 'Passage sur le littoral',
+      urlFiche: 'https://example.com/fiche-el9.pdf',
+    },
+  ]
+  // Forme gpu-site : catégorie lue dans `originalName` (`<siren>_<code>_<dept>_<date>`).
+  const supDoc = (id: string, title: string) => ({
+    documents: [
+      {
+        id,
+        title,
+        originalName: `172014607_${title.split(' ')[1]}_031_20261103`,
+        status: 'document.production',
+      },
+    ],
+  })
+  const parcel = (...suptypes: string[]) => ({
+    features: suptypes.map((t, i) => ({ id: `assiette_sup_s.${i}`, properties: { suptype: t } })),
+  })
+  const count = (html: string, code: string) =>
+    html.split(`Lien vers la fiche juridique de la SUP (${code})`).length - 1
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    setFicheCatalogFamilyVisibility(null)
+  })
+
+  it('deux SUP AC1 : un seul lien, au-dessus de la première tuile', () => {
+    vi.stubGlobal('SUP_CATEGORIES', supCategories)
+    const html = buildParcelDocumentsHtmlFromFiche(parcel('ac1'), {
+      sups: {
+        '1_SUP_31_AC1': supDoc('a'.repeat(32), 'SUP AC1 un'),
+        '2_SUP_31_AC1': supDoc('b'.repeat(32), 'SUP AC1 deux'),
+      },
+    })
+    expect(count(html, 'AC1')).toBe(1)
+    expect(html.indexOf('fiche-ac1.pdf')).toBeLessThan(html.indexOf('SUP AC1 un'))
+    expect(html).toContain('SUP AC1 deux')
+  })
+
+  it('AC1 et EL9 : un lien par catégorie', () => {
+    vi.stubGlobal('SUP_CATEGORIES', supCategories)
+    const html = buildParcelDocumentsHtmlFromFiche(parcel('ac1', 'el9'), {
+      sups: {
+        '1_SUP_31_AC1': supDoc('a'.repeat(32), 'SUP AC1 un'),
+        '3_SUP_31_EL9': supDoc('c'.repeat(32), 'SUP EL9 doc'),
+      },
+    })
+    expect(count(html, 'AC1')).toBe(1)
+    expect(count(html, 'EL9')).toBe(1)
+  })
+
+  it('zone d’alerte EL9 et document EL9 : un seul lien EL9, tuile d’alerte en premier', () => {
+    vi.stubGlobal('SUP_CATEGORIES', supCategories)
+    const html = buildParcelDocumentsHtmlFromFiche(parcel('el9'), {
+      is_el9_alert: true,
+      sups: { '3_SUP_31_EL9': supDoc('c'.repeat(32), 'SUP EL9 doc') },
+    })
+    expect(count(html, 'EL9')).toBe(1)
+    expect(html.indexOf('legifrance.gouv.fr')).toBeLessThan(html.indexOf('SUP EL9 doc'))
+  })
+})

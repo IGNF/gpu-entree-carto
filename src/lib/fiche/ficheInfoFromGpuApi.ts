@@ -1,6 +1,7 @@
 import type { FicheInfoDocumentTab, FicheInfoSelection } from '@/composables/tabPanels'
 import {
   NO_MUNICIPALITY_AT_POINT_DOCUMENT_HTML,
+  POINT_NO_RULE_HTML,
   TERRITORY_NO_DOCUMENT_HTML,
 } from '@/lib/fiche/ficheNoDataMessages'
 import { cadastreReferencesFromParcel, parcelShortLabel } from '@/lib/fiche/ficheCadastreReferences'
@@ -578,7 +579,7 @@ function coordinatesSelectionFromGpuApi(
     coordinatesLabel: formatCoordinatesLabel(lon, lat),
     cadastreReferences: null,
     raw: { ...base.raw, mode: MAP_MODE_COORDINATES, _parcelFiche: pointFiche },
-    parcelInfosHtml: buildParcelInfosHtmlFromFiche(pointFiche, undefined, data),
+    parcelInfosHtml: buildParcelInfosHtmlFromFiche(pointFiche, undefined, data, POINT_NO_RULE_HTML),
     parcelDocumentsHtml: buildParcelDocumentsHtmlFromFiche(pointFiche, data),
   }
 }
@@ -696,7 +697,12 @@ export function refreshFicheSelectionCatalogVisibility(
     typeof rebuilt.raw === 'object'
   ) {
     rebuilt.raw = { ...rebuilt.raw, _parcelFiche: parcelFicheFromRaw }
-    rebuilt.parcelInfosHtml = buildParcelInfosHtmlFromFiche(parcelFicheFromRaw, undefined, data)
+    rebuilt.parcelInfosHtml = buildParcelInfosHtmlFromFiche(
+      parcelFicheFromRaw,
+      undefined,
+      data,
+      mode === MAP_MODE_COORDINATES ? POINT_NO_RULE_HTML : undefined,
+    )
     rebuilt.parcelDocumentsHtml = buildParcelDocumentsHtmlFromFiche(parcelFicheFromRaw, data)
   }
 

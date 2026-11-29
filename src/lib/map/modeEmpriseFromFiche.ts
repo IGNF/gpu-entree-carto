@@ -1,11 +1,5 @@
 import type { Geometry } from 'geojson'
 import type { GpuFicheInfoPayload } from '@/lib/fiche/ficheInfoFromGpuApi'
-import {
-  MAP_MODE_PARCEL,
-  MAP_MODE_TERRITORY,
-  normalizeMapMode,
-  type MapModeId,
-} from '@/lib/map/mapMode'
 import { isMunicipalArrondissementInsee } from '@/lib/map/municipalArrondissement'
 import type { ModeEmpriseKind } from '@/lib/map/searchResultGraphics'
 
@@ -38,25 +32,19 @@ function parcelGeometryFromPayload(payload: GpuFicheInfoPayload): Geometry | nul
   return null
 }
 
-/** Géométries mode emprise à partir du JSON fiche-info (v2 gpu-site). */
+/**
+ * Emprises affichées dans tous les modes, dans l’ordre de dessin : commune parente, commune ou arrondissement
+ * du point, puis la parcelle (au-dessus).
+ */
 export function modeEmprisePartsFromFichePayload(
   payload: GpuFicheInfoPayload,
-  mode: MapModeId,
 ): ModeEmpriseGeometryPart[] {
-  const resolvedMode = normalizeMapMode(mode) ?? MAP_MODE_TERRITORY
-
-  if (resolvedMode === MAP_MODE_PARCEL) {
-    const geometry = parcelGeometryFromPayload(payload)
-    return geometry ? [{ kind: 'parcel', geometry }] : []
-  }
-
-  if (resolvedMode !== MAP_MODE_TERRITORY) return []
-
   const insee = gridInseeFromPayload(payload)
   const parentGeometry = readGeometry(payload.parentGridGeometry)
   // gpu-site main (démo en ligne) : pas de `gridGeometry`, la géométrie est dans `grid.feature`.
   const gridGeometry =
     readGeometry(payload.gridGeometry) ?? readGeometry(payload.grid?.feature?.geometry)
+  const parcelGeometry = parcelGeometryFromPayload(payload)
   const parts: ModeEmpriseGeometryPart[] = []
 
   if (parentGeometry) {
@@ -69,6 +57,10 @@ export function modeEmprisePartsFromFichePayload(
         ? 'arrondissement'
         : 'commune'
     parts.push({ kind, geometry: gridGeometry })
+  }
+
+  if (parcelGeometry) {
+    parts.push({ kind: 'parcel', geometry: parcelGeometry })
   }
 
   return parts

@@ -28,7 +28,8 @@ import {
   mecProcedureTileHtmlForParcelFeature,
 } from '@/lib/fiche/ficheMecPresentation'
 import {
-  buildEl9SupGroupHtml,
+  buildSupGroupsHtml,
+  type SupTileGroups,
   supCategoryForDocument,
   supCategoryLibelle,
 } from '@/lib/fiche/ficheSupGroupedPresentation'
@@ -553,15 +554,19 @@ function supPartitionMatchesParcelFeature(
   return false
 }
 
-function buildSupDocumentTiles(
+/** SUP sur la parcelle groupées par catégorie, un lien fiche juridique par groupe (comme Territoire). */
+function buildSupDocumentsHtml(
   ficheApi: GpuFicheInfoPayload | null | undefined,
   supOnParcel: ParcelFicheFeature[],
-): string[] {
-  if (!supOnParcel.length || !ficheApi) return []
+): string {
+  if (!ficheApi) return ''
+  const isEl9Alert = ficheApi.is_el9_alert === true
   const categories = readSupCategories()
   const seen = new Set<string>()
-  const tiles: string[] = []
-  for (const [partitionKey, partition] of Object.entries(normalizePartitionsMap(ficheApi.sups))) {
+  const groups: SupTileGroups = new Map()
+  // Sans assiette sur la parcelle : pas de SUP (seule l’alerte EL9 peut s’afficher).
+  const partitions = supOnParcel.length ? normalizePartitionsMap(ficheApi.sups) : {}
+  for (const [partitionKey, partition] of Object.entries(partitions)) {
     if (!supOnParcel.some((f) => supPartitionMatchesParcelFeature(partitionKey, f))) continue
     const docs = partition.documents ?? []
     const production = docs.filter((d) => d.status === 'document.production')
@@ -581,7 +586,10 @@ function buildSupDocumentTiles(
     if (id && seen.has(id.toLowerCase())) continue
     if (id) seen.add(id.toLowerCase())
     const title = coerceDisplayString(doc.title) || 'Servitude d’utilité publique'
-    tiles.push(
+    const key = category?.name ?? '_other'
+    const group = groups.get(key) ?? { category, tiles: [] }
+    groups.set(key, group)
+    group.tiles.push(
       documentSupTileHtml({
         title: supCategoryLibelle(category),
         detail: title,
@@ -592,7 +600,7 @@ function buildSupDocumentTiles(
       }),
     )
   }
-  return tiles
+  return buildSupGroupsHtml(groups, { isEl9Alert }, categories)
 }
 
 /** Une tuile par `gpu_id` WFS (plusieurs entités peuvent partager une partition). */
@@ -817,6 +825,8 @@ export function buildParcelInfosHtmlFromFiche(
   data: GpuParcelFichePayload,
   zoom = DEFAULT_PARCEL_FICHE_LEGEND_ZOOM,
   ficheApi?: GpuFicheInfoPayload | null,
+  /** Message sans règle (Coordonnées : règles au point, pas sur la parcelle). */
+  noRuleHtml = PARCEL_NO_RULE_HTML,
 ): string {
   const features = data.features ?? []
   const lookup = gpuSiteDocumentLookupFromFicheApi(ficheApi)
@@ -855,7 +865,7 @@ export function buildParcelInfosHtmlFromFiche(
     )
   }
   if (!parts.length) {
-    return PARCEL_NO_RULE_HTML
+    return noRuleHtml
   }
   return parts.join('')
 }
@@ -974,10 +984,9 @@ export function buildParcelDocumentsHtmlFromFiche(
     ...buildDuDocumentTiles(documentFeatures, blockedParents, lookup, ficheApi),
   ]
   const supVisible = isFicheDocumentFamilyVisible('sup')
-  const supTiles = supVisible ? buildSupDocumentTiles(ficheApi, supOnParcel) : []
-  // Parcelle dans la zone d’alerte EL9 : servitude de passage sur le littoral en tête des SUP.
-  const el9Html = supVisible && ficheApi?.is_el9_alert === true ? buildEl9SupGroupHtml() : ''
-  const hasSup = supTiles.length > 0 || el9Html !== ''
+  // Zone d’alerte EL9 : servitude de passage sur le littoral en tête des SUP.
+  const supHtml = supVisible ? buildSupDocumentsHtml(ficheApi, supOnParcel) : ''
+  const hasSup = supHtml !== ''
   const scotTiles = buildScotDocumentTiles(
     scotFeatures,
     mecFeatures,
@@ -1006,8 +1015,7 @@ export function buildParcelDocumentsHtmlFromFiche(
   }
   if (hasSup) {
     parts.push('<h3 class="ec-fiche-info__section-title">Servitudes d’utilité publique</h3>')
-    parts.push(el9Html)
-    parts.push(documentTilesListHtml(supTiles))
+    parts.push(supHtml)
   }
   if (scotTiles.length) {
     parts.push('<h3 class="ec-fiche-info__section-title">Schémas de cohérence territoriale</h3>')

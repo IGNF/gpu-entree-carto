@@ -49,9 +49,8 @@ import '@/assets/custom-icons/custom-remix-icons.css'
 import '@/styles/fiche-info.css'
 import '@/styles/slide-transition.css'
 import '@gouvfr/dsfr/dist/component/tile/tile.min.css'
-import { syncFicheGeometryHighlight } from '@/lib/fiche/ficheGeometryHighlight'
 import { discloseDsfrTabPanel } from '@/lib/dsfrTabs'
-import { onFicheCatalogLinkClick } from '@/lib/fiche/ficheNoDataMessages'
+import { onFicheCatalogLinkClick, POINT_NO_RULE_HTML } from '@/lib/fiche/ficheNoDataMessages'
 import {
   ficheRetryParamsFromSelection,
   isFicheRetryClick,
@@ -169,15 +168,6 @@ const parcelDetailReady = computed(() => {
   if (parcelFichePayloadFromSelection(s)) return true
   return Boolean(s?.parcelInfosHtml?.trim() && s?.parcelDocumentsHtml?.trim())
 })
-
-watch(
-  () => props.selection?.raw,
-  (raw) => {
-    const record = raw && typeof raw === 'object' ? raw : null
-    syncFicheGeometryHighlight(mapRef.value, record)
-  },
-  { immediate: true },
-)
 
 watch(
   () => parcelPanelIdentityKey(props.selection),
@@ -358,7 +348,12 @@ const parcelInfosDisplayHtml = computed((): string => {
   if (payload) {
     const raw = props.selection?.raw
     const ficheApi = raw && typeof raw === 'object' && isGpuFicheInfoPayload(raw) ? raw : null
-    return buildParcelInfosHtmlFromFiche(payload, legendZoom.value, ficheApi)
+    return buildParcelInfosHtmlFromFiche(
+      payload,
+      legendZoom.value,
+      ficheApi,
+      isCoordinatesMode.value ? POINT_NO_RULE_HTML : undefined,
+    )
   }
   return props.selection?.parcelInfosHtml ?? '<p>Aucune information.</p>'
 })

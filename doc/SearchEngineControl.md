@@ -35,7 +35,7 @@ Au build, `vite/geopfPlugins.ts` applique des correctifs upstream : `patchGeopfS
 - Les **formulaires avancés** n’émettent pas l’événement geopf `search` — `SearchEngineAdvancedAnimated.onAdvancedSearchResult` le redispatche après `addResultToMap` pour aligner cerise, animation, fiche et `mlon`/`mlat` sur l’autocomplete
 - La fiche depuis la recherche (`loadFicheForSearch`) **ne rappelle pas** `createMarker` (`skipLocationMarker`) afin de conserver cerise et emprise pendant le chargement fiche-info
 - **Pas de popup** geopf sur la carte (`SearchEngineAdvancedAnimated._setPopupInfo` + CSS) — informations dans l’onglet fiche uniquement
-- Conserve l’emprise **lieu** geopf (`trueGeometry`) et le vol animé ; ajoute la même **emprise mode** qu’au clic (parcelle rouge ; Territoire : commune rouge, arrondissement orange + commune ville à Paris/Lyon/Marseille) sans modifier la cible de zoom de la recherche
+- Conserve l’emprise **lieu** geopf (`trueGeometry`) et le vol animé ; ajoute les mêmes **emprises** qu’au clic (parcelle en **bleu** (trait plein), commune en **rouge pointillé**, arrondissement en **orange pointillé** (Paris, Lyon, Marseille), sans fond, dans tous les modes) sans modifier la cible de zoom de la recherche
 - Popup géoloc : contenu au format geopf (`<strong>…</strong><br/>…`, sans `<p>`) + correctif CSS appendice (trait entre bulle et pointe)
 - Accueil hors carte : [mountSearchEngine](./mountSearchEngine.md)
 - Fallback autocomplete seul : [LocationSearchWidget](./LocationSearchWidget.md)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { MAP_MODE_PARCEL, MAP_MODE_TERRITORY } from '@/lib/map/mapMode'
+import { MAP_MODE_COORDINATES, MAP_MODE_PARCEL, MAP_MODE_TERRITORY } from '@/lib/map/mapMode'
 import { setFicheCatalogFamilyVisibility } from '@/lib/fiche/ficheCatalogVisibilityFilter'
 import { ficheSelectionFromGpuApi, isGpuFicheInfoPayload } from '@/lib/fiche/ficheInfoFromGpuApi'
 import { escapeHtml } from '@/lib/fiche/ficheInfoHtml'
@@ -337,5 +337,25 @@ describe('fiche territoire : servitude de passage sur le littoral (EL9)', () => 
       is_el9_alert: true,
     })
     expect(tab).toBeUndefined()
+  })
+})
+
+describe('point sans parcelle : fiches Parcelle et Coordonnées distinctes', () => {
+  const noParcel = {
+    grid: { name: 'BELLEGARDE-EN-FOREZ', insee: '42013' },
+    pointFiche: { features: [] },
+  }
+
+  it('Coordonnées : coordonnées affichées et « Aucune règle d’urbanisme trouvée. »', () => {
+    const s = ficheSelectionFromGpuApi(noParcel, MAP_MODE_COORDINATES, 4.29839, 45.64713)
+    expect(s.coordinatesLabel).toBe('Longitude 4.29839, latitude 45.64713')
+    expect(s.parcelInfosHtml).toContain('Aucune règle d’urbanisme trouvée.')
+    expect(s.parcelInfosHtml).not.toContain('Pas de parcelle')
+  })
+
+  it('Parcelle : « Pas de parcelle à cet emplacement. »', () => {
+    const s = ficheSelectionFromGpuApi(noParcel, MAP_MODE_PARCEL, 4.29839, 45.64713)
+    expect(s.parcelInfosHtml).toContain('Pas de parcelle à cet emplacement.')
+    expect(s.parcelDocumentsHtml).toContain('Pas de parcelle à cet emplacement.')
   })
 })

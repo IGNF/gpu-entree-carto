@@ -18,7 +18,7 @@ Commutateur de mode **Parcelle** / **Territoire** (aligné gpu-client : permalin
 
 - Fiche du **point cliqué uniquement** : même contenu que la fiche parcelle (onglets Infos et Documents), avec les règles au point (`pointFiche`, route `/api/fiche-info/coordonnees`) au lieu de celles de la parcelle entière.
 - Titre « Coordonnées » + longitude / latitude ; boutons vers la **parcelle du point** et vers la **commune** ; pas de références cadastrales.
-- Pas d’emprise rouge (seulement la cerise) ; le tag « Coordonnées » de la fiche recentre sur la cerise au zoom actuel.
+- Mêmes emprises que les autres modes (parcelle, commune, arrondissement) ; le tag « Coordonnées » de la fiche recentre sur la cerise au zoom actuel.
 - `mode=3` est propre à entree-carto (inconnu de gpu-client). Nécessite gpu-site avec la route `/coordonnees` ; jamais servi par la requête combinée.
 
 ## Modes proposés (config)
@@ -53,7 +53,7 @@ Sans `modelValue`, utilise le contexte `provideMapMode()` de la vue carte.
 
 ## Comportement carte
 
-Avec une cerise (`mlon` / `mlat` ou dernier point d’emprise mode), le composant met à jour l’emprise rouge pointillée (géométries fiche-info v2) et la fiche, **sans déplacer la vue**. Le recentrage sur l’emprise se fait seulement au clic sur le tag **Parcelle** / **Territoire** de la fiche (« Recentrer sur la parcelle / le territoire » ; plafond de zoom **19** en Parcelle, **15** en Territoire). L’emprise lieu geopf (bleu pointillé) reste affichée en parallèle.
+Avec une cerise (`mlon` / `mlat` ou dernier point d’emprise mode), le composant met à jour les emprises (parcelle en **bleu** (trait plein), commune en **rouge pointillé**, arrondissement en **orange pointillé** (Paris, Lyon, Marseille), sans fond, dans tous les modes ; géométries fiche-info v2) et la fiche, **sans déplacer la vue**. Le recentrage sur l’emprise se fait seulement au clic sur le tag **Parcelle** / **Territoire** de la fiche (« Recentrer sur la parcelle / le territoire » ; plafond de zoom **19** en Parcelle, **15** en Territoire). L’emprise lieu geopf (bleu pointillé) reste affichée en parallèle.
 
 - **Restauration permalink** (`MapPermalinkSync`) : cerise + emprise une fois la couche recherche prête (la vue reste celle du permalien).
 - **Changement Parcelle / Territoire** (`MapModeSelector`) : vol + refresh fiche pour le mode choisi.

@@ -36104,7 +36104,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @override
      */
     readGeometryFromObject(object, options) {
-      return readGeometry$2(object, options);
+      return readGeometry$1(object, options);
     }
     /**
      * @param {Object} object Object.
@@ -36268,7 +36268,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return geometry;
   }
-  function readGeometry$2(object, options) {
+  function readGeometry$1(object, options) {
     const geometryObject = readGeometryInternal(object);
     if (!geometryObject) {
       return null;
@@ -72105,8 +72105,9 @@ ${steps}
   const TERRITORY_NO_DOCUMENT_HTML = `<p>Pas de document trouvé sur ce territoire dans les données correspondant au ${CATALOG_LINK_HTML} actuel.</p>`;
   const NO_MUNICIPALITY_AT_POINT_DOCUMENT_HTML = `<p>Pas de document trouvé à cet emplacement dans les données correspondant au ${CATALOG_LINK_HTML} actuel.</p>`;
   const PARCEL_NO_RULE_HTML = `<p>Pas de règle d’urbanisme trouvé dans les données correspondant au ${CATALOG_LINK_HTML} actuel intersectant cette parcelle.</p>`;
+  const POINT_NO_RULE_HTML = "<p>Aucune règle d’urbanisme trouvée.</p>";
   function stripFicheNoDataHtml(html2) {
-    return html2.replaceAll(TERRITORY_NO_DOCUMENT_HTML, "").replaceAll(NO_MUNICIPALITY_AT_POINT_DOCUMENT_HTML, "").replaceAll(PARCEL_NO_RULE_HTML, "").trim();
+    return html2.replaceAll(TERRITORY_NO_DOCUMENT_HTML, "").replaceAll(NO_MUNICIPALITY_AT_POINT_DOCUMENT_HTML, "").replaceAll(PARCEL_NO_RULE_HTML, "").replaceAll(POINT_NO_RULE_HTML, "").trim();
   }
   function onFicheCatalogLinkClick(event) {
     var _a2;
@@ -73289,55 +73290,57 @@ ${steps}
     parts.push(`<div class="ec-fiche-info__tile-list">${tiles.join("")}</div>`);
     return parts.join("");
   }
-  function buildEl9SupGroupHtml(categories = readSupCategories()) {
-    const el9Category = findSupCategoryByName("EL9", categories);
-    const tile = documentSupTileHtml({
+  function el9AlertTileHtml(el9Category) {
+    return documentSupTileHtml({
       title: supCategoryLibelle(el9Category),
       detail: [EL9_SUP_ALERT_DETAIL, EL9_SUP_LEGAL_REFERENCE],
       href: EL9_SUP_LEGAL_URL
     });
-    return buildSupCategoryGroupHtml(el9Category, "EL9", [tile]);
+  }
+  function buildSupGroupsHtml(groups, options, categories = readSupCategories()) {
+    const parts = [];
+    if (options == null ? void 0 : options.isEl9Alert) {
+      const el9 = groups.get("EL9");
+      const el9Category = (el9 == null ? void 0 : el9.category) ?? findSupCategoryByName("EL9", categories);
+      parts.push(
+        buildSupCategoryGroupHtml(el9Category, "EL9", [
+          el9AlertTileHtml(el9Category),
+          ...(el9 == null ? void 0 : el9.tiles) ?? []
+        ])
+      );
+    }
+    const sortedKeys = [...groups.keys()].filter((key2) => !((options == null ? void 0 : options.isEl9Alert) && key2 === "EL9")).sort((a3, b) => {
+      if (a3 === "_other") return 1;
+      if (b === "_other") return -1;
+      return a3.localeCompare(b);
+    });
+    for (const key2 of sortedKeys) {
+      const group = groups.get(key2);
+      parts.push(buildSupCategoryGroupHtml(group.category, key2, group.tiles));
+    }
+    return parts.join("");
   }
   function buildGroupedSupTabHtml(partitions, options) {
+    var _a2, _b;
     const categories = readSupCategories();
-    const byCategory = /* @__PURE__ */ new Map();
+    const groups = /* @__PURE__ */ new Map();
     for (const partition of Object.values(partitions)) {
       const doc2 = pickProductionDocument$3(partition.documents);
       if (!doc2) continue;
       const cat = supCategoryForDocument(doc2, categories);
       const key2 = (cat == null ? void 0 : cat.name) ?? "_other";
       if (key2 !== "_other" && !isSupCategoryCatalogVisible(key2)) continue;
-      const bucket = byCategory.get(key2) ?? { category: cat, docs: [] };
-      bucket.docs.push(doc2);
-      byCategory.set(key2, bucket);
-    }
-    const parts = [];
-    if (options == null ? void 0 : options.isEl9Alert) {
-      parts.push(buildEl9SupGroupHtml(categories));
-    }
-    if (!byCategory.size) {
-      return parts.filter(Boolean).join("");
-    }
-    const sortedKeys = [...byCategory.keys()].sort((a3, b) => {
-      if (a3 === "_other") return 1;
-      if (b === "_other") return -1;
-      return a3.localeCompare(b);
-    });
-    for (const key2 of sortedKeys) {
-      const bucket = byCategory.get(key2);
-      const categoryTitle = supCategoryLibelle(bucket.category);
-      const tiles = bucket.docs.map((doc2) => {
-        var _a2, _b;
-        const documentTitle = ((_a2 = doc2.title) == null ? void 0 : _a2.trim()) || ((_b = doc2.originalName) == null ? void 0 : _b.trim()) || doc2.type || "Servitude";
-        return documentSupTileHtml({
-          title: categoryTitle,
-          detail: documentTitle,
+      const group = groups.get(key2) ?? { category: cat, tiles: [] };
+      group.tiles.push(
+        documentSupTileHtml({
+          title: supCategoryLibelle(cat),
+          detail: ((_a2 = doc2.title) == null ? void 0 : _a2.trim()) || ((_b = doc2.originalName) == null ? void 0 : _b.trim()) || doc2.type || "Servitude",
           href: documentTileHrefFromApiFields(doc2)
-        });
-      });
-      parts.push(buildSupCategoryGroupHtml(bucket.category, key2, tiles));
+        })
+      );
+      groups.set(key2, group);
     }
-    return parts.join("");
+    return buildSupGroupsHtml(groups, options, categories);
   }
   const NON_EXECUTOIRE_MESSAGE = "Certains documents ne sont pas exécutoires ; consultez l’historique du document pour connaître le document en vigueur.";
   const FICHE_NON_EXECUTOIRE_CALLOUT_HTML = `<aside class="ec-fiche-info__callout" role="note">${escapeHtml(NON_EXECUTOIRE_MESSAGE)}</aside>`;
@@ -74034,13 +74037,15 @@ ${steps}
     if (typepsc && keyNorm.endsWith(`_${typepsc.toLowerCase()}`)) return true;
     return false;
   }
-  function buildSupDocumentTiles(ficheApi, supOnParcel) {
+  function buildSupDocumentsHtml(ficheApi, supOnParcel) {
     var _a2;
-    if (!supOnParcel.length || !ficheApi) return [];
+    if (!ficheApi) return "";
+    const isEl9Alert = ficheApi.is_el9_alert === true;
     const categories = readSupCategories();
     const seen = /* @__PURE__ */ new Set();
-    const tiles = [];
-    for (const [partitionKey, partition] of Object.entries(normalizePartitionsMap$1(ficheApi.sups))) {
+    const groups = /* @__PURE__ */ new Map();
+    const partitions = supOnParcel.length ? normalizePartitionsMap$1(ficheApi.sups) : {};
+    for (const [partitionKey, partition] of Object.entries(partitions)) {
       if (!supOnParcel.some((f2) => supPartitionMatchesParcelFeature(partitionKey, f2))) continue;
       const docs = partition.documents ?? [];
       const production = docs.filter((d) => d.status === "document.production");
@@ -74060,7 +74065,10 @@ ${steps}
       if (id2 && seen.has(id2.toLowerCase())) continue;
       if (id2) seen.add(id2.toLowerCase());
       const title2 = coerceDisplayString(doc2.title) || "Servitude d’utilité publique";
-      tiles.push(
+      const key2 = (category == null ? void 0 : category.name) ?? "_other";
+      const group = groups.get(key2) ?? { category, tiles: [] };
+      groups.set(key2, group);
+      group.tiles.push(
         documentSupTileHtml({
           title: supCategoryLibelle(category),
           detail: title2,
@@ -74071,7 +74079,7 @@ ${steps}
         })
       );
     }
-    return tiles;
+    return buildSupGroupsHtml(groups, { isEl9Alert }, categories);
   }
   function dedupeScotFeaturesByGpuId(features) {
     var _a2;
@@ -74229,7 +74237,7 @@ ${steps}
     }
     return true;
   }
-  function buildParcelInfosHtmlFromFiche(data, zoom = DEFAULT_PARCEL_FICHE_LEGEND_ZOOM, ficheApi) {
+  function buildParcelInfosHtmlFromFiche(data, zoom = DEFAULT_PARCEL_FICHE_LEGEND_ZOOM, ficheApi, noRuleHtml = PARCEL_NO_RULE_HTML) {
     const features = data.features ?? [];
     const lookup2 = gpuSiteDocumentLookupFromFicheApi(ficheApi);
     const featureLabel = createParcelFeatureLabel();
@@ -74267,7 +74275,7 @@ ${steps}
       );
     }
     if (!parts.length) {
-      return PARCEL_NO_RULE_HTML;
+      return noRuleHtml;
     }
     return parts.join("");
   }
@@ -74353,9 +74361,8 @@ ${steps}
       ...buildDuDocumentTiles(documentFeatures, blockedParents, lookup2, ficheApi)
     ];
     const supVisible = isFicheDocumentFamilyVisible("sup");
-    const supTiles = supVisible ? buildSupDocumentTiles(ficheApi, supOnParcel) : [];
-    const el9Html = supVisible && (ficheApi == null ? void 0 : ficheApi.is_el9_alert) === true ? buildEl9SupGroupHtml() : "";
-    const hasSup = supTiles.length > 0 || el9Html !== "";
+    const supHtml = supVisible ? buildSupDocumentsHtml(ficheApi, supOnParcel) : "";
+    const hasSup = supHtml !== "";
     const scotTiles = buildScotDocumentTiles(
       scotFeatures,
       mecFeatures,
@@ -74381,8 +74388,7 @@ ${steps}
     }
     if (hasSup) {
       parts.push('<h3 class="ec-fiche-info__section-title">Servitudes d’utilité publique</h3>');
-      parts.push(el9Html);
-      parts.push(documentTilesListHtml(supTiles));
+      parts.push(supHtml);
     }
     if (scotTiles.length) {
       parts.push('<h3 class="ec-fiche-info__section-title">Schémas de cohérence territoriale</h3>');
@@ -74766,7 +74772,7 @@ ${steps}
       coordinatesLabel: formatCoordinatesLabel(lon, lat),
       cadastreReferences: null,
       raw: { ...base.raw, mode: MAP_MODE_COORDINATES, _parcelFiche: pointFiche },
-      parcelInfosHtml: buildParcelInfosHtmlFromFiche(pointFiche, void 0, data),
+      parcelInfosHtml: buildParcelInfosHtmlFromFiche(pointFiche, void 0, data, POINT_NO_RULE_HTML),
       parcelDocumentsHtml: buildParcelDocumentsHtmlFromFiche(pointFiche, data)
     };
   }
@@ -74852,7 +74858,12 @@ ${steps}
     const parcelFicheFromRaw = rawRecord == null ? void 0 : rawRecord._parcelFiche;
     if (isGpuParcelFichePayload(parcelFicheFromRaw) && rebuilt.raw && typeof rebuilt.raw === "object") {
       rebuilt.raw = { ...rebuilt.raw, _parcelFiche: parcelFicheFromRaw };
-      rebuilt.parcelInfosHtml = buildParcelInfosHtmlFromFiche(parcelFicheFromRaw, void 0, data);
+      rebuilt.parcelInfosHtml = buildParcelInfosHtmlFromFiche(
+        parcelFicheFromRaw,
+        void 0,
+        data,
+        mode2 === MAP_MODE_COORDINATES ? POINT_NO_RULE_HTML : void 0
+      );
       rebuilt.parcelDocumentsHtml = buildParcelDocumentsHtmlFromFiche(parcelFicheFromRaw, data);
     }
     return {
@@ -75229,7 +75240,7 @@ ${steps}
   function isMunicipalArrondissementInsee(codeInsee) {
     return parentCommuneInseeForArrondissement(codeInsee) != null;
   }
-  function readGeometry$1(value2) {
+  function readGeometry(value2) {
     if (!value2 || typeof value2 !== "object") return null;
     const g = value2;
     return typeof g.type === "string" ? g : null;
@@ -75241,26 +75252,21 @@ ${steps}
     return typeof insee === "string" ? insee : "";
   }
   function parcelGeometryFromPayload(payload) {
-    const direct = readGeometry$1(payload.parcelGeometry);
+    const direct = readGeometry(payload.parcelGeometry);
     if (direct) return direct;
     const raw = payload;
     const parcelFeature = raw.parcelFeature;
     if (parcelFeature && typeof parcelFeature === "object") {
-      return readGeometry$1(parcelFeature.geometry);
+      return readGeometry(parcelFeature.geometry);
     }
     return null;
   }
-  function modeEmprisePartsFromFichePayload(payload, mode2) {
+  function modeEmprisePartsFromFichePayload(payload) {
     var _a2, _b;
-    const resolvedMode = normalizeMapMode(mode2) ?? MAP_MODE_TERRITORY;
-    if (resolvedMode === MAP_MODE_PARCEL) {
-      const geometry = parcelGeometryFromPayload(payload);
-      return geometry ? [{ kind: "parcel", geometry }] : [];
-    }
-    if (resolvedMode !== MAP_MODE_TERRITORY) return [];
     const insee = gridInseeFromPayload(payload);
-    const parentGeometry = readGeometry$1(payload.parentGridGeometry);
-    const gridGeometry = readGeometry$1(payload.gridGeometry) ?? readGeometry$1((_b = (_a2 = payload.grid) == null ? void 0 : _a2.feature) == null ? void 0 : _b.geometry);
+    const parentGeometry = readGeometry(payload.parentGridGeometry);
+    const gridGeometry = readGeometry(payload.gridGeometry) ?? readGeometry((_b = (_a2 = payload.grid) == null ? void 0 : _a2.feature) == null ? void 0 : _b.geometry);
+    const parcelGeometry = parcelGeometryFromPayload(payload);
     const parts = [];
     if (parentGeometry) {
       parts.push({ kind: "commune", geometry: parentGeometry });
@@ -75268,6 +75274,9 @@ ${steps}
     if (gridGeometry) {
       const kind = parentGeometry && insee && isMunicipalArrondissementInsee(insee) ? "arrondissement" : "commune";
       parts.push({ kind, geometry: gridGeometry });
+    }
+    if (parcelGeometry) {
+      parts.push({ kind: "parcel", geometry: parcelGeometry });
     }
     return parts;
   }
@@ -75290,7 +75299,7 @@ ${steps}
     const kind = feature.get(MODE_EMPRISE_PROP);
     if (kind) {
       clone2.set(MODE_EMPRISE_PROP, kind);
-      clone2.setStyle(styleForKind(kind));
+      clone2.setStyle(EMPRISE_STYLES[kind]);
     }
     return clone2;
   }
@@ -75304,24 +75313,32 @@ ${steps}
     const stored = emprisePointCache.byMode[mode2] ?? [];
     return stored.map(cloneEmpriseFeature);
   }
-  function modeEmpriseStyle(stroke, fill) {
-    return new Style({
-      stroke: new Stroke({
-        color: stroke,
-        width: 2,
-        lineDash: [8, 8]
-      }),
-      fill: new Fill({ color: fill })
-    });
+  const EMPRISE_STYLES = {
+    parcel: new Style({ stroke: new Stroke({ color: "rgba(0, 0, 145, 0.9)", width: 2 }) }),
+    commune: new Style({
+      stroke: new Stroke({ color: "rgba(200, 16, 46, 0.95)", width: 2, lineDash: [8, 8] })
+    }),
+    arrondissement: new Style({
+      stroke: new Stroke({ color: "rgba(230, 126, 34, 0.95)", width: 2, lineDash: [8, 8] })
+    })
+  };
+  function empriseKindsForMode(mode2) {
+    return mode2 === MAP_MODE_TERRITORY ? ["commune", "arrondissement"] : ["parcel"];
   }
-  function communeOrParcelEmpriseStyle() {
-    return modeEmpriseStyle("rgba(200, 16, 46, 0.95)", "rgba(200, 16, 46, 0.12)");
+  function extentOfKinds(features, kinds) {
+    const extent = createEmpty();
+    for (const feature of features) {
+      const geometry = feature.getGeometry();
+      if (!kinds.includes(feature.get(MODE_EMPRISE_PROP))) continue;
+      if (!geometry || geometry.getType() === "Point") continue;
+      extend$3(extent, geometry.getExtent());
+    }
+    return isEmpty(extent) ? null : extent;
   }
-  function arrondissementEmpriseStyle() {
-    return modeEmpriseStyle("rgba(230, 126, 34, 0.95)", "rgba(230, 126, 34, 0.14)");
-  }
-  function styleForKind(kind) {
-    return kind === "arrondissement" ? arrondissementEmpriseStyle() : communeOrParcelEmpriseStyle();
+  function modeEmpriseExtent(features, mode2) {
+    const extent = extentOfKinds(features, empriseKindsForMode(mode2));
+    if (extent || mode2 !== MAP_MODE_COORDINATES) return extent;
+    return extentOfKinds(features, empriseKindsForMode(MAP_MODE_TERRITORY));
   }
   function dismissSearchEnginePopup(host) {
     var _a2;
@@ -75349,7 +75366,7 @@ ${steps}
       featureProjection: projection
     });
     feature.set(MODE_EMPRISE_PROP, kind);
-    feature.setStyle(styleForKind(kind));
+    feature.setStyle(EMPRISE_STYLES[kind]);
     return feature;
   }
   function readMapZoom() {
@@ -75357,8 +75374,8 @@ ${steps}
     const map2 = (_a2 = searchEngineLayerHostRef.value) == null ? void 0 : _a2.getMap();
     return (map2 == null ? void 0 : map2.getView().getZoom()) ?? 15;
   }
-  function featuresFromFichePayload(payload, mode2) {
-    const parts = modeEmprisePartsFromFichePayload(payload, mode2);
+  function featuresFromFichePayload(payload) {
+    const parts = modeEmprisePartsFromFichePayload(payload);
     const features = [];
     for (const part of parts) {
       const feature = readGeoJsonFeature(
@@ -75386,15 +75403,16 @@ ${steps}
       lon,
       lat,
       zoom,
-      mode: mode2,
+      // `/coordonnees` ne renvoie pas la géométrie de la parcelle : route parcelle pour les emprises.
+      mode: mode2 === MAP_MODE_COORDINATES ? MAP_MODE_PARCEL : mode2,
       activeFamilies,
       activeSupTypes: activeSupTypes2,
       fetchRole: "background"
     });
   }
   function seedModeEmpriseCacheFromFichePayload(lon, lat, payload) {
-    for (const mapMode of [MAP_MODE_TERRITORY, MAP_MODE_PARCEL]) {
-      storeEmpriseInCache(lon, lat, mapMode, featuresFromFichePayload(payload, mapMode));
+    for (const mapMode of [MAP_MODE_TERRITORY, MAP_MODE_PARCEL, MAP_MODE_COORDINATES]) {
+      storeEmpriseInCache(lon, lat, mapMode, featuresFromFichePayload(payload));
     }
   }
   async function fetchModeEmpriseFeatures(lon, lat, mode2, zoom) {
@@ -75409,9 +75427,9 @@ ${steps}
           if (preferFicheInfoV2CombinedFetch()) {
             seedModeEmpriseCacheFromFichePayload(lon, lat, payload);
           } else {
-            storeEmpriseInCache(lon, lat, mode2, featuresFromFichePayload(payload, mode2));
+            storeEmpriseInCache(lon, lat, mode2, featuresFromFichePayload(payload));
           }
-          const features = preferFicheInfoV2CombinedFetch() ? cachedEmpriseForMode(lon, lat, mode2) ?? [] : featuresFromFichePayload(payload, mode2);
+          const features = preferFicheInfoV2CombinedFetch() ? cachedEmpriseForMode(lon, lat, mode2) ?? [] : featuresFromFichePayload(payload);
           resolve2(features.map(cloneEmpriseFeature));
         }).catch(() => resolve2([]));
       });
@@ -75421,7 +75439,6 @@ ${steps}
     var _a2, _b;
     empriseTargetKey = targetKey;
     removeModeEmpriseFeatures(host);
-    if (mode2 === MAP_MODE_COORDINATES) return;
     const fromCache = cachedEmpriseForMode(lon, lat, mode2);
     if (fromCache !== null && fromCache.length > 0) {
       if (empriseTargetKey !== targetKey) return;
@@ -75457,26 +75474,17 @@ ${steps}
     if (!host) return;
     void ensureModeEmpriseOnSearchLayer(host, lon, lat, mode2, targetKey);
   }
-  function modeEmpriseViewExtent(host) {
-    var _a2;
-    const source = (_a2 = host.layer) == null ? void 0 : _a2.getSource();
-    if (!source) return null;
-    const emprise = createEmpty();
-    let hasEmprise = false;
-    for (const feature of source.getFeatures()) {
-      if (!feature.get(MODE_EMPRISE_PROP)) continue;
-      const geometry = feature.getGeometry();
-      if (!geometry || geometry.getType() === "Point") continue;
-      extend$3(emprise, geometry.getExtent());
-      hasEmprise = true;
-    }
-    return hasEmprise && !isEmpty(emprise) ? emprise : null;
+  function modeEmpriseViewExtent(host, mode2) {
+    var _a2, _b;
+    const features = ((_b = (_a2 = host.layer) == null ? void 0 : _a2.getSource()) == null ? void 0 : _b.getFeatures()) ?? [];
+    const resolved = mode2 ?? readMapModeFromPermalinkParams(getMapPermalinkParams()) ?? MAP_MODE_TERRITORY;
+    return modeEmpriseExtent(features, resolved);
   }
   async function ensureModeEmpriseForMapPointAsync(lon, lat, mode2, targetKey) {
     const host = searchEngineLayerHostRef.value;
     if (!host) return null;
     await ensureModeEmpriseOnSearchLayer(host, lon, lat, mode2, targetKey);
-    return modeEmpriseViewExtent(host);
+    return modeEmpriseViewExtent(host, mode2);
   }
   function syncModeEmpriseToSearchLayer(lon, lat, mode2) {
     const host = searchEngineLayerHostRef.value;
@@ -86918,15 +86926,11 @@ ${steps}
     const layer = map2.getLayers().getArray().find((l) => l.get(PRINT_SEARCH_LAYER_PROP));
     return layer instanceof VectorLayer ? ((_a2 = layer.getSource()) == null ? void 0 : _a2.getFeatures()) ?? [] : [];
   }
-  function recenterPrintPreviewOnPlace(map2, markerFallback) {
+  function recenterPrintPreviewOnPlace(map2, markerFallback, mode2 = readMapModeFromPermalinkParams(getMapPermalinkParams()) ?? MAP_MODE_TERRITORY) {
     const view = map2.getView();
     const features = searchLayerFeatures(map2);
-    const empriseExtent = createEmpty();
-    for (const feature of features) {
-      const geometry = feature.getGeometry();
-      if (feature.get(MODE_EMPRISE_PROP) && geometry) extend$3(empriseExtent, geometry.getExtent());
-    }
-    if (!isEmpty(empriseExtent)) {
+    const empriseExtent = modeEmpriseExtent(features, mode2);
+    if (empriseExtent) {
       view.fit(empriseExtent, {
         size: map2.getSize(),
         padding: [FIT_PADDING_PX, FIT_PADDING_PX, FIT_PADDING_PX, FIT_PADDING_PX]
@@ -113816,7 +113820,7 @@ ${steps}
     }
     return features;
   }
-  const geoJsonFormat$2 = new GeoJSON();
+  const geoJsonFormat$1 = new GeoJSON();
   function looksLikeBbox(raw) {
     try {
       const v = JSON.parse(raw);
@@ -113887,12 +113891,12 @@ ${steps}
         } else if (looksLikeCircleOrDisc(data)) {
           features = [featureFromCircleJson(data, mapProjection)];
         } else if ((data == null ? void 0 : data.type) === "FeatureCollection" || (data == null ? void 0 : data.type) === "Feature") {
-          features = geoJsonFormat$2.readFeatures(data, {
+          features = geoJsonFormat$1.readFeatures(data, {
             dataProjection: "EPSG:4326",
             featureProjection: mapProjection
           });
         } else {
-          features = geoJsonFormat$2.readFeatures(
+          features = geoJsonFormat$1.readFeatures(
             { type: "Feature", geometry: data, properties: {} },
             {
               dataProjection: "EPSG:4326",
@@ -117013,7 +117017,7 @@ ${steps}
     node.setAttribute("xunits", vec2.xunits);
     node.setAttribute("yunits", vec2.yunits);
   }
-  const geoJsonFormat$1 = new GeoJSON();
+  const geoJsonFormat = new GeoJSON();
   const kmlFormat = new KML();
   function roundCoords(value2, precision) {
     if (typeof value2 === "number") {
@@ -117075,7 +117079,7 @@ ${steps}
     );
     const multiMerged = mergeToMultiFeature(prepared, primary);
     const toWrite = multiMerged ? [multiMerged] : prepared;
-    const json = geoJsonFormat$1.writeFeaturesObject(toWrite, {
+    const json = geoJsonFormat.writeFeaturesObject(toWrite, {
       dataProjection: "EPSG:4326",
       featureProjection: mapProjection
     });
@@ -120373,8 +120377,7 @@ ${steps}
       const current = readMapPermalinkMarker(getMapPermalinkParams());
       if (current && (current.lon !== marker.lon || current.lat !== marker.lat)) return;
     }
-    if (!extent) return;
-    if (!options.skipFit) {
+    if (extent && !options.skipFit) {
       const maxZoom = maxZoomForModeEmpriseFit(map2, mode2);
       requestAnimationFrame(() => {
         animateViewFit(map2, extent, {
@@ -120387,76 +120390,6 @@ ${steps}
     if (options.skipFicheRefresh) return;
     const zoom = map2.getView().getZoom() ?? 6;
     refreshFicheForMapModeChange(mode2, zoom);
-  }
-  const LAYER_KEY = "ecFicheGeometryHighlight";
-  const geoJsonFormat = new GeoJSON();
-  const highlightStyle = new Style({
-    stroke: new Stroke({ color: "rgba(0, 0, 145, 0.9)", width: 2 }),
-    fill: new Fill({ color: "rgba(0, 0, 145, 0.12)" })
-  });
-  function readGeometry(value2) {
-    if (!value2 || typeof value2 !== "object") return null;
-    const g = value2;
-    if (typeof g.type === "string") return g;
-    return null;
-  }
-  function readFeatureCollection(value2) {
-    if (!value2 || typeof value2 !== "object") return null;
-    const fc2 = value2;
-    if (fc2.type === "FeatureCollection" && Array.isArray(fc2.features)) return fc2;
-    return null;
-  }
-  function extractFicheHighlightGeometry(raw) {
-    if (!raw) return { geometry: null };
-    const parcelGeom = readGeometry(raw.parcelGeometry) ?? readGeometry(raw.parcelGeom);
-    if (parcelGeom) return { geometry: parcelGeom };
-    const gridGeom = readGeometry(raw.gridGeometry) ?? readGeometry(raw.territoryGeometry);
-    if (gridGeom) return { geometry: gridGeom };
-    const fc2 = readFeatureCollection(raw.parcelFeatureCollection) ?? readFeatureCollection(raw.gridFeatureCollection);
-    if (fc2) return { geometry: fc2 };
-    const parcel = raw.parcel;
-    if (parcel && typeof parcel === "object") {
-      const p5 = parcel;
-      const fromParcel = readGeometry(p5.geometry) ?? readFeatureCollection(p5.features);
-      if (fromParcel) return { geometry: fromParcel };
-    }
-    return { geometry: null };
-  }
-  function findHighlightLayer(map2) {
-    for (const layer of map2.getLayers().getArray()) {
-      if (layer.get(LAYER_KEY) === true) {
-        return layer;
-      }
-    }
-    return null;
-  }
-  function syncFicheGeometryHighlight(map2, raw) {
-    if (!map2) return;
-    const { geometry } = extractFicheHighlightGeometry(raw);
-    let layer = findHighlightLayer(map2);
-    if (!geometry) {
-      if (layer) {
-        map2.removeLayer(layer);
-      }
-      return;
-    }
-    const features = geoJsonFormat.readFeatures(
-      geometry.type === "FeatureCollection" ? geometry : { type: "Feature", geometry, properties: {} },
-      { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }
-    );
-    if (!layer) {
-      layer = new VectorLayer({
-        source: new VectorSource({ features }),
-        style: highlightStyle,
-        zIndex: 350
-      });
-      layer.set(LAYER_KEY, true);
-      map2.addLayer(layer);
-      return;
-    }
-    const source = layer.getSource();
-    source == null ? void 0 : source.clear();
-    source == null ? void 0 : source.addFeatures(features);
   }
   function discloseDsfrTabPanel(panel) {
     var _a2, _b;
@@ -120655,17 +120588,6 @@ ${steps}
         return Boolean(((_a2 = s == null ? void 0 : s.parcelInfosHtml) == null ? void 0 : _a2.trim()) && ((_b = s == null ? void 0 : s.parcelDocumentsHtml) == null ? void 0 : _b.trim()));
       });
       watch(
-        () => {
-          var _a2;
-          return (_a2 = props.selection) == null ? void 0 : _a2.raw;
-        },
-        (raw) => {
-          const record = raw && typeof raw === "object" ? raw : null;
-          syncFicheGeometryHighlight(mapRef.value, record);
-        },
-        { immediate: true }
-      );
-      watch(
         () => parcelPanelIdentityKey(props.selection),
         (next, prev) => {
           if (next === prev) return;
@@ -120811,7 +120733,12 @@ ${steps}
         if (payload) {
           const raw = (_a2 = props.selection) == null ? void 0 : _a2.raw;
           const ficheApi = raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
-          return buildParcelInfosHtmlFromFiche(payload, legendZoom.value, ficheApi);
+          return buildParcelInfosHtmlFromFiche(
+            payload,
+            legendZoom.value,
+            ficheApi,
+            isCoordinatesMode.value ? POINT_NO_RULE_HTML : void 0
+          );
         }
         return ((_b = props.selection) == null ? void 0 : _b.parcelInfosHtml) ?? "<p>Aucune information.</p>";
       });
