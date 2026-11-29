@@ -94,7 +94,7 @@ export type GpuFicheInfoPayload = {
   parcel?: Record<string, unknown> | null
   parcelId?: string
   parcelFiche?: GpuParcelFichePayload
-  /** Mode coordonnées (`/api/fiche-info/coordonnees`) : règles au point cliqué, même format. */
+  /** Mode coordonnées (`/api/fiche-info?scope=coordonnees`) : règles au point cliqué, même format. */
   pointFiche?: GpuParcelFichePayload
   features?: GpuParcelFichePayload['features']
   parcelGeometry?: unknown

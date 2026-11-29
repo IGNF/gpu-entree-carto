@@ -72079,33 +72079,14 @@ ${steps}
   }
   const SCOPE_SUFFIX_RE = /\/(territoire|parcelle|coordonnees)$/;
   function normalizeBaseUrl(raw) {
-    return raw.trim().replace(/\/$/, "");
+    return raw.trim().replace(/\/$/, "").replace(SCOPE_SUFFIX_RE, "");
   }
   function resolveFicheInfoEndpointUrl(kind) {
-    if (kind === "combined") {
-      const combined = readConfigUrl("apiFicheInfoCombinedUrl");
-      if (combined) return combined;
-    }
-    if (kind === "territoire") {
-      const explicit = readConfigUrl("apiFicheInfoTerritoireUrl");
-      if (explicit) return explicit;
-    }
-    if (kind === "parcelle") {
-      const explicit = readConfigUrl("apiFicheInfoParcelleUrl");
-      if (explicit) return explicit;
-    }
-    if (kind === "coordonnees") {
-      const explicit = readConfigUrl("apiFicheInfoCoordonneesUrl");
-      if (explicit) return explicit;
-    }
-    const base = readConfigUrl("apiFicheInfoUrl");
+    const base = readConfigUrl("apiFicheInfoCombinedUrl") ?? readConfigUrl("apiFicheInfoUrl");
     if (!base) return null;
     const normalized = normalizeBaseUrl(base);
-    if (kind === "combined") {
-      return normalized.replace(SCOPE_SUFFIX_RE, "");
-    }
-    if (SCOPE_SUFFIX_RE.test(normalized)) return normalized.replace(SCOPE_SUFFIX_RE, `/${kind}`);
-    return `${normalized}/${kind}`;
+    const scope = kind === "combined" ? "both" : kind;
+    return `${normalized}${normalized.includes("?") ? "&" : "?"}scope=${scope}`;
   }
   function resolveFicheInfoCombinedFetchUrl() {
     return resolveFicheInfoEndpointUrl("combined");
@@ -75016,7 +74997,7 @@ ${steps}
     const resolved = resolveConfigUrlForFetch(fetchBase);
     const url = resolved.startsWith("/") ? new URL(resolved, window.location.origin) : new URL(resolved);
     appendFicheInfoQueryParams(url, params2, role === "panel");
-    if (!url.pathname.endsWith("/territoire") && !url.pathname.endsWith("/parcelle")) {
+    if (!url.searchParams.has("scope")) {
       url.searchParams.set("scope", "both");
     }
     const sendSessionCookies = url.searchParams.get("zone") === "validation" || url.searchParams.has("previewDocumentId");

@@ -10,17 +10,15 @@ import { MAP_MODE_PARCEL, MAP_MODE_TERRITORY } from '@/lib/map/mapMode'
 describe('ficheInfoApiUrls — fetch combiné', () => {
   afterEach(() => {
     delete (config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl
-    delete (config as { apiFicheInfoTerritoireUrl?: string }).apiFicheInfoTerritoireUrl
-    delete (config as { apiFicheInfoParcelleUrl?: string }).apiFicheInfoParcelleUrl
     delete (config as { apiFicheInfoCombinedUrl?: string }).apiFicheInfoCombinedUrl
     delete (config as { apiFicheInfoPreferCombined?: boolean }).apiFicheInfoPreferCombined
   })
 
-  it('active le combiné quand les endpoints v2 split sont configurés', () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+  it('active le combiné quand apiFicheInfoCombinedUrl est configurée', () => {
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     ;(config as { apiFicheInfoCombinedUrl?: string }).apiFicheInfoCombinedUrl = '/api/fiche-info'
     expect(preferFicheInfoV2CombinedFetch()).toBe(true)
-    expect(resolveFicheInfoCombinedFetchUrl()).toBe('/api/fiche-info')
+    expect(resolveFicheInfoCombinedFetchUrl()).toBe('/api/fiche-info?scope=both')
   })
 
   it('désactive si apiFicheInfoPreferCombined vaut false', () => {
@@ -30,17 +28,16 @@ describe('ficheInfoApiUrls — fetch combiné', () => {
     expect(preferFicheInfoV2CombinedFetch()).toBe(false)
   })
 
-  it('dérive combiné, territoire et parcelle de apiFicheInfoUrl seule', () => {
+  it('périmètre en paramètre scope sur apiFicheInfoUrl seule', () => {
     ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/'
     expect(preferFicheInfoV2CombinedFetch()).toBe(true)
-    expect(resolveFicheInfoCombinedFetchUrl()).toBe('/api/fiche-info')
-    expect(resolveFicheInfoFetchUrl(MAP_MODE_TERRITORY)).toBe('/api/fiche-info/territoire')
-    expect(resolveFicheInfoFetchUrl(MAP_MODE_PARCEL)).toBe('/api/fiche-info/parcelle')
+    expect(resolveFicheInfoCombinedFetchUrl()).toBe('/api/fiche-info?scope=both')
+    expect(resolveFicheInfoFetchUrl(MAP_MODE_TERRITORY)).toBe('/api/fiche-info?scope=territoire')
+    expect(resolveFicheInfoFetchUrl(MAP_MODE_PARCEL)).toBe('/api/fiche-info?scope=parcelle')
   })
 
-  it('privilégie les URLs territoire/parcelle explicites', () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
-    ;(config as { apiFicheInfoParcelleUrl?: string }).apiFicheInfoParcelleUrl = '/autre/parcelle'
-    expect(resolveFicheInfoFetchUrl(MAP_MODE_PARCEL)).toBe('/autre/parcelle')
+  it('retire un ancien suffixe de périmètre de la config', () => {
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    expect(resolveFicheInfoFetchUrl(MAP_MODE_PARCEL)).toBe('/api/fiche-info?scope=parcelle')
   })
 })

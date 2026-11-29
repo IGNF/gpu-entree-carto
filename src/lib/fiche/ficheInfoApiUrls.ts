@@ -11,45 +11,23 @@ function readConfigUrl(key: string): string | null {
   return trimmed.length ? trimmed : null
 }
 
-/** Suffixe de périmètre déjà présent dans `apiFicheInfoUrl`. */
+/** Ancien suffixe de périmètre (routes gpu-site supprimées, remplacées par le paramètre `scope`). */
 const SCOPE_SUFFIX_RE = /\/(territoire|parcelle|coordonnees)$/
 
 function normalizeBaseUrl(raw: string): string {
-  return raw.trim().replace(/\/$/, '')
+  return raw.trim().replace(/\/$/, '').replace(SCOPE_SUFFIX_RE, '')
 }
 
 /**
- * Résout l’URL d’appel fiche-info gpu-site : `apiFicheInfoUrl` (combinée),
- * `…/territoire` et `…/parcelle` dérivées, sauf URL explicite dans la config.
+ * Résout l’URL d’appel fiche-info gpu-site : `apiFicheInfoCombinedUrl`, sinon `apiFicheInfoUrl`,
+ * avec le périmètre en paramètre `scope` (`both` pour l’appel combiné).
  */
 export function resolveFicheInfoEndpointUrl(kind: FicheInfoEndpointKind): string | null {
-  if (kind === 'combined') {
-    const combined = readConfigUrl('apiFicheInfoCombinedUrl')
-    if (combined) return combined
-  }
-  if (kind === 'territoire') {
-    const explicit = readConfigUrl('apiFicheInfoTerritoireUrl')
-    if (explicit) return explicit
-  }
-  if (kind === 'parcelle') {
-    const explicit = readConfigUrl('apiFicheInfoParcelleUrl')
-    if (explicit) return explicit
-  }
-  if (kind === 'coordonnees') {
-    const explicit = readConfigUrl('apiFicheInfoCoordonneesUrl')
-    if (explicit) return explicit
-  }
-
-  const base = readConfigUrl('apiFicheInfoUrl')
+  const base = readConfigUrl('apiFicheInfoCombinedUrl') ?? readConfigUrl('apiFicheInfoUrl')
   if (!base) return null
   const normalized = normalizeBaseUrl(base)
-
-  if (kind === 'combined') {
-    return normalized.replace(SCOPE_SUFFIX_RE, '')
-  }
-
-  if (SCOPE_SUFFIX_RE.test(normalized)) return normalized.replace(SCOPE_SUFFIX_RE, `/${kind}`)
-  return `${normalized}/${kind}`
+  const scope = kind === 'combined' ? 'both' : kind
+  return `${normalized}${normalized.includes('?') ? '&' : '?'}scope=${scope}`
 }
 
 /** URL combinée (territoire + parcelle en un appel). */

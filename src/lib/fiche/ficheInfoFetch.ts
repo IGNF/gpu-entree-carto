@@ -243,7 +243,7 @@ async function fetchGpuFicheInfoPayloadFromUrl(
 
   appendFicheInfoQueryParams(url, params, role === 'panel')
 
-  if (!url.pathname.endsWith('/territoire') && !url.pathname.endsWith('/parcelle')) {
+  if (!url.searchParams.has('scope')) {
     url.searchParams.set('scope', 'both')
   }
 
