@@ -3,7 +3,7 @@ import Feature from 'ol/Feature'
 import GeoJSON from 'ol/format/GeoJSON'
 import { createEmpty, extend, isEmpty } from 'ol/extent'
 import type { Extent } from 'ol/extent'
-import { Fill, Stroke, Style } from 'ol/style'
+import { Stroke, Style } from 'ol/style'
 import type Map from 'ol/Map'
 import type { Feature as GeoJsonFeature } from 'geojson'
 import {
@@ -82,7 +82,7 @@ function cloneEmpriseFeature(feature: Feature): Feature {
   const kind = feature.get(MODE_EMPRISE_PROP) as ModeEmpriseKind | undefined
   if (kind) {
     clone.set(MODE_EMPRISE_PROP, kind)
-    clone.setStyle(styleForKind(kind))
+    clone.setStyle(EMPRISE_STYLES[kind])
   }
   return clone
 }
@@ -99,29 +99,41 @@ function cachedEmpriseForMode(lon: number, lat: number, mode: MapModeId): Featur
   return stored.map(cloneEmpriseFeature)
 }
 
-function modeEmpriseStyle(stroke: string, fill: string): Style {
-  return new Style({
-    stroke: new Stroke({
-      color: stroke,
-      width: 2,
-      lineDash: [8, 8],
-    }),
-    fill: new Fill({ color: fill }),
-  })
+/** Emprises sans fond (100 % transparent) : parcelle bleue, commune rouge et arrondissement orange pointillés. */
+const EMPRISE_STYLES: Record<ModeEmpriseKind, Style> = {
+  parcel: new Style({ stroke: new Stroke({ color: 'rgba(0, 0, 145, 0.9)', width: 2 }) }),
+  commune: new Style({
+    stroke: new Stroke({ color: 'rgba(200, 16, 46, 0.95)', width: 2, lineDash: [8, 8] }),
+  }),
+  arrondissement: new Style({
+    stroke: new Stroke({ color: 'rgba(230, 126, 34, 0.95)', width: 2, lineDash: [8, 8] }),
+  }),
 }
 
-/** Emprise commune / parcelle : rouge pointillé. */
-export function communeOrParcelEmpriseStyle(): Style {
-  return modeEmpriseStyle('rgba(200, 16, 46, 0.95)', 'rgba(200, 16, 46, 0.12)')
+/** Emprises sur lesquelles recentrer selon le mode. */
+function empriseKindsForMode(mode: MapModeId): ModeEmpriseKind[] {
+  return mode === MAP_MODE_TERRITORY ? ['commune', 'arrondissement'] : ['parcel']
 }
 
-/** Arrondissement municipal (Paris, Lyon, Marseille) : orange pointillé. */
-export function arrondissementEmpriseStyle(): Style {
-  return modeEmpriseStyle('rgba(230, 126, 34, 0.95)', 'rgba(230, 126, 34, 0.14)')
+function extentOfKinds(features: Feature[], kinds: ModeEmpriseKind[]): Extent | null {
+  const extent = createEmpty()
+  for (const feature of features) {
+    const geometry = feature.getGeometry()
+    if (!kinds.includes(feature.get(MODE_EMPRISE_PROP))) continue
+    if (!geometry || geometry.getType() === 'Point') continue
+    extend(extent, geometry.getExtent())
+  }
+  return isEmpty(extent) ? null : extent
 }
 
-function styleForKind(kind: ModeEmpriseKind): Style {
-  return kind === 'arrondissement' ? arrondissementEmpriseStyle() : communeOrParcelEmpriseStyle()
+/**
+ * Étendue de recentrage : parcelle (Parcelle), commune / arrondissement (Territoire), parcelle à défaut la
+ * commune (Coordonnées). Partagée avec l’aperçu d’impression.
+ */
+export function modeEmpriseExtent(features: Feature[], mode: MapModeId): Extent | null {
+  const extent = extentOfKinds(features, empriseKindsForMode(mode))
+  if (extent || mode !== MAP_MODE_COORDINATES) return extent
+  return extentOfKinds(features, empriseKindsForMode(MAP_MODE_TERRITORY))
 }
 
 export function dismissSearchEnginePopup(host: SearchEngineLayerHost): void {
@@ -157,7 +169,7 @@ function readGeoJsonFeature(raw: GeoJsonFeature, kind: ModeEmpriseKind): Feature
     featureProjection: projection,
   }) as Feature
   feature.set(MODE_EMPRISE_PROP, kind)
-  feature.setStyle(styleForKind(kind))
+  feature.setStyle(EMPRISE_STYLES[kind])
   return feature
 }
 
@@ -168,9 +180,8 @@ function readMapZoom(): number {
 
 function featuresFromFichePayload(
   payload: Parameters<typeof modeEmprisePartsFromFichePayload>[0],
-  mode: MapModeId,
 ): Feature[] {
-  const parts = modeEmprisePartsFromFichePayload(payload, mode)
+  const parts = modeEmprisePartsFromFichePayload(payload)
   const features: Feature[] = []
   for (const part of parts) {
     const feature = readGeoJsonFeature(
@@ -204,21 +215,22 @@ function fetchEmpriseFichePayload(
     lon,
     lat,
     zoom,
-    mode,
+    // `/coordonnees` ne renvoie pas la géométrie de la parcelle : route parcelle pour les emprises.
+    mode: mode === MAP_MODE_COORDINATES ? MAP_MODE_PARCEL : mode,
     activeFamilies,
     activeSupTypes,
     fetchRole: 'background',
   })
 }
 
-/** Remplit le cache emprise (2 modes) après un GET v2 combiné — évite un second fetch réseau. */
+/** Remplit le cache emprise (tous les modes) après un GET v2 combiné — évite un second fetch réseau. */
 export function seedModeEmpriseCacheFromFichePayload(
   lon: number,
   lat: number,
   payload: Parameters<typeof modeEmprisePartsFromFichePayload>[0],
 ): void {
-  for (const mapMode of [MAP_MODE_TERRITORY, MAP_MODE_PARCEL] as const) {
-    storeEmpriseInCache(lon, lat, mapMode, featuresFromFichePayload(payload, mapMode))
+  for (const mapMode of [MAP_MODE_TERRITORY, MAP_MODE_PARCEL, MAP_MODE_COORDINATES] as const) {
+    storeEmpriseInCache(lon, lat, mapMode, featuresFromFichePayload(payload))
   }
 }
 
@@ -241,11 +253,11 @@ async function fetchModeEmpriseFeatures(
           if (preferFicheInfoV2CombinedFetch()) {
             seedModeEmpriseCacheFromFichePayload(lon, lat, payload)
           } else {
-            storeEmpriseInCache(lon, lat, mode, featuresFromFichePayload(payload, mode))
+            storeEmpriseInCache(lon, lat, mode, featuresFromFichePayload(payload))
           }
           const features = preferFicheInfoV2CombinedFetch()
             ? (cachedEmpriseForMode(lon, lat, mode) ?? [])
-            : featuresFromFichePayload(payload, mode)
+            : featuresFromFichePayload(payload)
           resolve(features.map(cloneEmpriseFeature))
         })
         .catch(() => resolve([]))
@@ -267,8 +279,6 @@ export async function ensureModeEmpriseOnSearchLayer(
 ): Promise<void> {
   empriseTargetKey = targetKey
   removeModeEmpriseFeatures(host)
-  // Mode Coordonnées : pas d’emprise (seulement la cerise), donc pas de requête.
-  if (mode === MAP_MODE_COORDINATES) return
 
   const fromCache = cachedEmpriseForMode(lon, lat, mode)
   if (fromCache !== null && fromCache.length > 0) {
@@ -319,20 +329,15 @@ export function ensureModeEmpriseForMapPoint(
   void ensureModeEmpriseOnSearchLayer(host, lon, lat, mode, targetKey)
 }
 
-/** Emprise rouge pointillée (parcelle / commune / arrondissement) sur la couche SearchEngine. */
-export function modeEmpriseViewExtent(host: SearchEngineLayerHost): Extent | null {
-  const source = host.layer?.getSource()
-  if (!source) return null
-  const emprise = createEmpty()
-  let hasEmprise = false
-  for (const feature of source.getFeatures()) {
-    if (!feature.get(MODE_EMPRISE_PROP)) continue
-    const geometry = feature.getGeometry()
-    if (!geometry || geometry.getType() === 'Point') continue
-    extend(emprise, geometry.getExtent())
-    hasEmprise = true
-  }
-  return hasEmprise && !isEmpty(emprise) ? emprise : null
+/** Étendue de recentrage du mode (permalien par défaut) parmi les emprises de la couche SearchEngine. */
+export function modeEmpriseViewExtent(
+  host: SearchEngineLayerHost,
+  mode?: MapModeId,
+): Extent | null {
+  const features = host.layer?.getSource()?.getFeatures() ?? []
+  const resolved =
+    mode ?? readMapModeFromPermalinkParams(getMapPermalinkParams()) ?? MAP_MODE_TERRITORY
+  return modeEmpriseExtent(features, resolved)
 }
 
 /** Met à jour l’emprise mode puis retourne son extent (null si aucune géométrie). */
@@ -345,7 +350,7 @@ export async function ensureModeEmpriseForMapPointAsync(
   const host = searchEngineLayerHostRef.value
   if (!host) return null
   await ensureModeEmpriseOnSearchLayer(host, lon, lat, mode, targetKey)
-  return modeEmpriseViewExtent(host)
+  return modeEmpriseViewExtent(host, mode)
 }
 
 /**

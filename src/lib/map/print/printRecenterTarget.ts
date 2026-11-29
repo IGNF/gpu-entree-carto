@@ -1,11 +1,16 @@
 import type Feature from 'ol/Feature'
 import type OlMap from 'ol/Map'
 import type { Coordinate } from 'ol/coordinate'
-import { createEmpty, extend, isEmpty } from 'ol/extent'
 import VectorLayer from 'ol/layer/Vector'
 import Point from 'ol/geom/Point'
 import { PRINT_SEARCH_LAYER_PROP } from '@/lib/map/print/cloneMapLayers'
-import { MODE_EMPRISE_PROP } from '@/lib/map/searchResultGraphics'
+import { getMapPermalinkParams } from '@/lib/map/mapPermalink'
+import {
+  MAP_MODE_TERRITORY,
+  readMapModeFromPermalinkParams,
+  type MapModeId,
+} from '@/lib/map/mapMode'
+import { modeEmpriseExtent } from '@/lib/map/searchResultGraphics'
 
 const FIT_PADDING_PX = 24
 
@@ -18,23 +23,21 @@ function searchLayerFeatures(map: OlMap): Feature[] {
 }
 
 /**
- * Recentre l’aperçu sur l’emprise rouge pointillé si elle existe, sinon sur la cerise
+ * Recentre l’aperçu sur l’emprise du mode si elle existe, sinon sur la cerise
  * (même zoom). `markerFallback` : position de la cerise (projection de la vue) si absente de l’aperçu.
  * @returns false si aucun lieu n’est connu.
  */
 export function recenterPrintPreviewOnPlace(
   map: OlMap,
   markerFallback: Coordinate | null,
+  mode: MapModeId = readMapModeFromPermalinkParams(getMapPermalinkParams()) ?? MAP_MODE_TERRITORY,
 ): boolean {
   const view = map.getView()
   const features = searchLayerFeatures(map)
 
-  const empriseExtent = createEmpty()
-  for (const feature of features) {
-    const geometry = feature.getGeometry()
-    if (feature.get(MODE_EMPRISE_PROP) && geometry) extend(empriseExtent, geometry.getExtent())
-  }
-  if (!isEmpty(empriseExtent)) {
+  // Emprise du mode : parcelle en Parcelle, commune en Territoire.
+  const empriseExtent = modeEmpriseExtent(features, mode)
+  if (empriseExtent) {
     view.fit(empriseExtent, {
       size: map.getSize(),
       padding: [FIT_PADDING_PX, FIT_PADDING_PX, FIT_PADDING_PX, FIT_PADDING_PX],

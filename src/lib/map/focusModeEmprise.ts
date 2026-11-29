@@ -47,8 +47,8 @@ export async function focusModeEmpriseOnMap(
     const current = readMapPermalinkMarker(getMapPermalinkParams())
     if (current && (current.lon !== marker.lon || current.lat !== marker.lat)) return
   }
-  if (!extent) return
-  if (!options.skipFit) {
+  // Pas d’emprise (point sans parcelle) : pas de recentrage, mais la fiche du nouveau mode doit suivre.
+  if (extent && !options.skipFit) {
     const maxZoom = maxZoomForModeEmpriseFit(map, mode)
     requestAnimationFrame(() => {
       animateViewFit(map, extent, {

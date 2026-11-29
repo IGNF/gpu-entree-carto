@@ -27,7 +27,7 @@ describe('fetchGpuFicheInfoPayload', () => {
   })
 
   it('ne coupe pas le fetch panneau quand un fetch emprise (background) démarre après', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
 
     let panelResolve: (value: Response) => void = () => {}
     const panelDeferred = new Promise<Response>((resolve) => {
@@ -78,7 +78,7 @@ describe('fetchGpuFicheInfoPayload', () => {
   })
 
   it('fetch emprise (background) : sans client/seq, ne périme pas côté gpu-site la requête du panneau', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const urls: string[] = []
     vi.stubGlobal(
       'fetch',
@@ -107,7 +107,7 @@ describe('fetchGpuFicheInfoPayload', () => {
   })
 
   it('un appel déjà annulé ne « contamine » pas l’appel suivant au même point (rechargement)', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
       init?.signal?.aborted
         ? Promise.reject(new DOMException('Aborted', 'AbortError'))
@@ -128,7 +128,7 @@ describe('fetchGpuFicheInfoPayload', () => {
   })
 
   it('annule aussi les fetches emprise (background) au clic suivant', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     ;(config as { apiFicheInfoCombinedUrl?: string }).apiFicheInfoCombinedUrl = '/api/fiche-info'
 
     let resolveBackground: () => void = () => {}
@@ -251,7 +251,7 @@ describe('chargement de la fiche : réutilise la requête emprise du même point
   const point = { lon: -61.1125877, lat: 14.67981083, zoom: 13, mode: MAP_MODE_TERRITORY }
 
   it('même point, même zoom : un seul appel réseau, emprise et fiche servies', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const { fetchMock, release } = deferredFetch()
     vi.stubGlobal('fetch', fetchMock)
     const background = fetchGpuFicheInfoPayload({ ...point, fetchRole: 'background' })
@@ -264,7 +264,7 @@ describe('chargement de la fiche : réutilise la requête emprise du même point
   })
 
   it('zoom différent (ex. recherche) : emprise réutilisée, la réponse gpu-site ne dépend pas du zoom', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const { fetchMock, release } = deferredFetch()
     vi.stubGlobal('fetch', fetchMock)
     const background = fetchGpuFicheInfoPayload({ ...point, zoom: 6, fetchRole: 'background' })
@@ -277,7 +277,7 @@ describe('chargement de la fiche : réutilise la requête emprise du même point
   })
 
   it('autre point : l’emprise est annulée comme avant', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const { fetchMock } = deferredFetch()
     vi.stubGlobal('fetch', fetchMock)
     const background = fetchGpuFicheInfoPayload({ ...point, fetchRole: 'background' })
@@ -286,7 +286,7 @@ describe('chargement de la fiche : réutilise la requête emprise du même point
   })
 
   it('requête panneau en vol au même point : toujours annulée (une requête annulée ne doit pas être partagée)', async () => {
-    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info/territoire'
+    ;(config as { apiFicheInfoUrl?: string }).apiFicheInfoUrl = '/api/fiche-info'
     const { fetchMock, release } = deferredFetch()
     vi.stubGlobal('fetch', fetchMock)
     const firstPanel = fetchGpuFicheInfoPayload({

@@ -109,18 +109,58 @@ function buildSupCategoryGroupHtml(
   return parts.join('')
 }
 
+/** Tuile EL9 (servitude de passage sur le littoral) vers l’article L. 121-31. */
+function el9AlertTileHtml(el9Category: SupCategory | null): string {
+  return documentSupTileHtml({
+    title: supCategoryLibelle(el9Category),
+    detail: [EL9_SUP_ALERT_DETAIL, EL9_SUP_LEGAL_REFERENCE],
+    href: EL9_SUP_LEGAL_URL,
+  })
+}
+
 /**
  * Bloc SUP EL9 (servitude de passage sur le littoral) : lien juridique + tuile catégorie EL9 vers l’article
  * L. 121-31. Territoire : commune littorale (`grid.is_coastline`) ; parcelle : zone d’alerte (`is_el9_alert`).
  */
 export function buildEl9SupGroupHtml(categories: SupCategory[] = readSupCategories()): string {
   const el9Category = findSupCategoryByName('EL9', categories)
-  const tile = documentSupTileHtml({
-    title: supCategoryLibelle(el9Category),
-    detail: [EL9_SUP_ALERT_DETAIL, EL9_SUP_LEGAL_REFERENCE],
-    href: EL9_SUP_LEGAL_URL,
-  })
-  return buildSupCategoryGroupHtml(el9Category, 'EL9', [tile])
+  return buildSupCategoryGroupHtml(el9Category, 'EL9', [el9AlertTileHtml(el9Category)])
+}
+
+export type SupTileGroups = Map<string, { category: SupCategory | null; tiles: string[] }>
+
+/**
+ * SUP groupées par catégorie (ordre alphabétique, « autres » en dernier), un seul lien fiche juridique
+ * par groupe. Alerte EL9 : groupe EL9 en tête, tuile d’alerte avant les documents EL9.
+ */
+export function buildSupGroupsHtml(
+  groups: SupTileGroups,
+  options?: BuildGroupedSupTabOptions,
+  categories: SupCategory[] = readSupCategories(),
+): string {
+  const parts: string[] = []
+  if (options?.isEl9Alert) {
+    const el9 = groups.get('EL9')
+    const el9Category = el9?.category ?? findSupCategoryByName('EL9', categories)
+    parts.push(
+      buildSupCategoryGroupHtml(el9Category, 'EL9', [
+        el9AlertTileHtml(el9Category),
+        ...(el9?.tiles ?? []),
+      ]),
+    )
+  }
+  const sortedKeys = [...groups.keys()]
+    .filter((key) => !(options?.isEl9Alert && key === 'EL9'))
+    .sort((a, b) => {
+      if (a === '_other') return 1
+      if (b === '_other') return -1
+      return a.localeCompare(b)
+    })
+  for (const key of sortedKeys) {
+    const group = groups.get(key)!
+    parts.push(buildSupCategoryGroupHtml(group.category, key, group.tiles))
+  }
+  return parts.join('')
 }
 
 /** SUP territoire : groupes par catégorie + lien fiche juridique. */
@@ -129,47 +169,22 @@ export function buildGroupedSupTabHtml(
   options?: BuildGroupedSupTabOptions,
 ): string {
   const categories = readSupCategories()
-  const byCategory = new Map<string, { category: SupCategory | null; docs: GpuFicheDocument[] }>()
-
+  const groups: SupTileGroups = new Map()
   for (const partition of Object.values(partitions)) {
     const doc = pickProductionDocument(partition.documents)
     if (!doc) continue
     const cat = supCategoryForDocument(doc, categories)
     const key = cat?.name ?? '_other'
     if (key !== '_other' && !isSupCategoryCatalogVisible(key)) continue
-    const bucket = byCategory.get(key) ?? { category: cat, docs: [] }
-    bucket.docs.push(doc)
-    byCategory.set(key, bucket)
-  }
-
-  const parts: string[] = []
-  if (options?.isEl9Alert) {
-    parts.push(buildEl9SupGroupHtml(categories))
-  }
-
-  if (!byCategory.size) {
-    return parts.filter(Boolean).join('')
-  }
-
-  const sortedKeys = [...byCategory.keys()].sort((a, b) => {
-    if (a === '_other') return 1
-    if (b === '_other') return -1
-    return a.localeCompare(b)
-  })
-
-  for (const key of sortedKeys) {
-    const bucket = byCategory.get(key)!
-    const categoryTitle = supCategoryLibelle(bucket.category)
-    const tiles = bucket.docs.map((doc) => {
-      const documentTitle = doc.title?.trim() || doc.originalName?.trim() || doc.type || 'Servitude'
-      return documentSupTileHtml({
-        title: categoryTitle,
-        detail: documentTitle,
+    const group = groups.get(key) ?? { category: cat, tiles: [] }
+    group.tiles.push(
+      documentSupTileHtml({
+        title: supCategoryLibelle(cat),
+        detail: doc.title?.trim() || doc.originalName?.trim() || doc.type || 'Servitude',
         href: documentTileHrefFromApiFields(doc),
-      })
-    })
-    parts.push(buildSupCategoryGroupHtml(bucket.category, key, tiles))
+      }),
+    )
+    groups.set(key, group)
   }
-
-  return parts.join('')
+  return buildSupGroupsHtml(groups, options, categories)
 }

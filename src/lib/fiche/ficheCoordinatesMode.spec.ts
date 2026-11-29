@@ -9,7 +9,6 @@ import { MAP_MODE_COORDINATES, normalizeMapMode } from '@/lib/map/mapMode'
 
 afterEach(() => {
   delete config.apiFicheInfoUrl
-  delete config.apiFicheInfoCoordonneesUrl
 })
 
 describe('mode Coordonnées', () => {
@@ -20,11 +19,9 @@ describe('mode Coordonnées', () => {
     expect(normalizeMapMode('4')).toBeNull()
   })
 
-  it('API : route /coordonnees (dérivée de apiFicheInfoUrl, ou URL explicite de la config)', () => {
+  it('API : scope=coordonnees sur apiFicheInfoUrl', () => {
     config.apiFicheInfoUrl = '/api/fiche-info'
-    expect(resolveFicheInfoFetchUrl(MAP_MODE_COORDINATES)).toBe('/api/fiche-info/coordonnees')
-    config.apiFicheInfoCoordonneesUrl = '/autre/coordonnees'
-    expect(resolveFicheInfoFetchUrl(MAP_MODE_COORDINATES)).toBe('/autre/coordonnees')
+    expect(resolveFicheInfoFetchUrl(MAP_MODE_COORDINATES)).toBe('/api/fiche-info?scope=coordonnees')
   })
 
   it('fiche : règles au point (pointFiche), titre « Coordonnées », lon/lat, bascules parcelle et commune', () => {

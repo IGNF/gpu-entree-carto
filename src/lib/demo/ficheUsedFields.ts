@@ -112,14 +112,17 @@ const COMMON = [
   ...documentFields('lowScaleDocument.*'),
   ...PROCEDURE_FIELDS,
   'parcelFiche.features.*.id',
+  // Emprises dessinées dans tous les modes (parcelle, commune, arrondissement).
+  'gridGeometry.**',
+  'grid.feature.geometry.**',
+  'parentGridGeometry.**',
+  'parcelGeometry.**',
+  'parcelFeature.geometry.**',
 ]
 
 export const FICHE_USED_FIELDS: Record<'parcel' | 'territory', readonly string[]> = {
   territory: [
     ...COMMON,
-    'gridGeometry.**',
-    'grid.feature.geometry.**',
-    'parentGridGeometry.**',
     'grid.is_coastline',
     'supIncluded',
     'scotIncluded',
@@ -137,8 +140,6 @@ export const FICHE_USED_FIELDS: Record<'parcel' | 'territory', readonly string[]
   parcel: [
     ...COMMON,
     'is_el9_alert',
-    'parcelGeometry.**',
-    'parcelFeature.geometry.**',
     ...PARCEL_FEATURE_PROPERTIES,
     // Mode Coordonnées (même fiche, règles au point) : mêmes champs dans `pointFiche`.
     'pointFiche.features.*.id',

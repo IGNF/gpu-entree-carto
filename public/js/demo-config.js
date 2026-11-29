@@ -48,8 +48,6 @@ window.DEMO_CONFIG = {
   // gpuConfigOverrides: {
   //   apiFicheInfoUrl: '/__gpu_dev_proxy__/api/fiche-info',
   //   apiFicheInfoCombinedUrl: '/__gpu_dev_proxy__/api/fiche-info',
-  //   apiFicheInfoTerritoireUrl: '/__gpu_dev_proxy__/api/fiche-info/territoire',
-  //   apiFicheInfoParcelleUrl: '/__gpu_dev_proxy__/api/fiche-info/parcelle',
   // },
 
   /** Options carte démo (`/map`). */

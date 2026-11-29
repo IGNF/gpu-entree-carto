@@ -66,4 +66,13 @@ describe('focusModeEmpriseOnMap (changement de mode)', () => {
     expect(fit).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
+
+  it('point sans parcelle (aucune emprise) : la fiche du nouveau mode est quand même chargée', async () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) => cb())
+    ensure.mockResolvedValue(null)
+    await focusModeEmpriseOnMap(map, MAP_MODE_PARCEL, { skipFit: true })
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(fit).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
 })

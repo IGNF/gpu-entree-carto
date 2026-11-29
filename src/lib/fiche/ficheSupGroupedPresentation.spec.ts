@@ -68,6 +68,34 @@ describe('buildGroupedSupTabHtml', () => {
     expect(html).toContain('Lien vers la fiche juridique de la SUP (EL9)')
     expect(html).toContain(escapeHtml(EL9_SUP_ALERT_DETAIL))
   })
+
+  it('deux SUP de la même catégorie : un seul lien juridique, au-dessus de la première', () => {
+    const doc = (id: string, title: string) => ({
+      documents: [{ id, title, status: 'document.production', typepsc: 'AC1' }],
+    })
+    const html = buildGroupedSupTabHtml({
+      p1: doc('a1', 'SUP AC1 un'),
+      p2: doc('a2', 'SUP AC1 deux'),
+    })
+    expect(html.split('Lien vers la fiche juridique de la SUP (AC1)')).toHaveLength(2)
+    expect(html.indexOf('fiche-ac1.pdf')).toBeLessThan(html.indexOf('SUP AC1 un'))
+    expect(html).toContain('SUP AC1 deux')
+  })
+
+  it('alerte EL9 et document EL9 : un seul lien EL9, tuile d’alerte en premier', () => {
+    const html = buildGroupedSupTabHtml(
+      {
+        p1: {
+          documents: [
+            { id: 'e1', title: 'SUP EL9 doc', status: 'document.production', typepsc: 'EL9' },
+          ],
+        },
+      },
+      { isEl9Alert: true },
+    )
+    expect(html.split('Lien vers la fiche juridique de la SUP (EL9)')).toHaveLength(2)
+    expect(html.indexOf(escapeHtml(EL9_SUP_ALERT_DETAIL))).toBeLessThan(html.indexOf('SUP EL9 doc'))
+  })
 })
 
 describe('buildEl9SupGroupHtml', () => {

@@ -56,7 +56,7 @@ describe('FICHE_USED_FIELDS couvre les lectures réelles de la fiche', () => {
         ficheSelectionFromGpuApi(proxy, mapMode, 1, 1)
         resolveTyperefForCadastre(proxy)
         resolveInseeForCadastre(proxy)
-        modeEmprisePartsFromFichePayload(proxy, mapMode)
+        modeEmprisePartsFromFichePayload(proxy)
         if (mode === 'parcel' && proxy.parcelFiche) {
           buildParcelInfosHtmlFromFiche(proxy.parcelFiche, 16, proxy)
           buildParcelDocumentsHtmlFromFiche(proxy.parcelFiche, proxy)

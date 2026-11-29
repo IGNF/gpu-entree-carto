@@ -15,7 +15,10 @@ Alignement cible avec **gpu-client** et **gpu-site**, à partir de :
 | Mode | Tag UI | Source métier gpu-client | Onglets panneau (cible Figma) |
 | ---- | ------ | ------------------------ | ----------------------------- |
 | **Parcelle** (`mode=1`) | Parcelle (violet) | Ancienne **fiche parcelle** (légende + documents à l’échelle parcelle) | **Infos** (règles intersectant la parcelle) + **Documents** |
+| **Coordonnées** (`mode=3`) | Coordonnées | Règles au point cliqué (route `/coordonnees`) | **Infos** (règles au point, sinon « Aucune règle d’urbanisme trouvée. ») + **Documents** |
 | **Territoire** (`mode=2`) | Territoire (vert) | **Fiche d’informations** au clic (commune / point) | **Documents**, **SUP**, **Procédures** (+ PSMV / SCoT si données) |
+
+Changement de mode sur un point sans parcelle (donc sans emprise à recentrer) : la fiche du nouveau mode est tout de même chargée ; Parcelle affiche « Pas de parcelle à cet emplacement. », Coordonnées les règles au point.
 
 La fiche parcelle **disparaît** de gpu-site (branche DSFR) : son contenu est **intégré** au mode Parcelle de entree-carto, sans page dédiée `/map/parcel-info/`.
 
@@ -129,6 +132,7 @@ Les cases cochées dans le catalogue (état reflété dans le **permalink** hash
 - **Territoire** : onglets Documents / SUP / SCoT / Procédures (MEC) masqués si la famille est décochée ; contenu recalculé via `refreshFicheForCatalogVisibility` (`ficheCatalogVisibilityFilter.ts`, `ficheInfoFromGpuApi.ts`).
 - **Parcelle** : sections **Infos** (zonage, prescriptions, SUP, MEC, SCoT…) et **Documents** (DU, SUP, SCoT, tuiles MEC de remplacement) filtrées ou reconstruites au changement catalogue (`TabPanelsControl`) ; **SUP** = assiettes intersectant la parcelle uniquement (pas la liste communale territoire).
 - **Requêtes (v2)** : au clic, seules les familles visibles partent en `activeFamilies` (`ficheActiveFamilies.ts`) ; si une famille est **réactivée** au même point cerise, un complément réseau ciblé fusionne le JSON (`ensureFicheFamiliesForCatalogAtMarker`).
+- **Lien vers la fiche juridique** : dans les trois modes, les SUP de l’onglet Documents sont groupées par catégorie (ordre alphabétique), avec **un seul** lien « Lien vers la fiche juridique de la SUP (AC1) » au-dessus de la première tuile du groupe. Zone d’alerte EL9 : groupe EL9 en tête, tuile d’alerte puis documents EL9 sous le même lien (`buildSupGroupsHtml`, `ficheSupGroupedPresentation.ts`).
 - **SUP territoire** : l’onglet **Servitude** liste les SUP **communales** (couche dérivée `municipality_sup` côté gpu-site), pas seulement celles dont l’assiette intersecte le clic.
 
 ### Liens externes (tuiles, procédures, PDF)
