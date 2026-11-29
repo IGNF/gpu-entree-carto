@@ -970,3 +970,44 @@ describe('onglet Documents parcelle / coordonnées : lien fiche juridique par ca
     expect(html.indexOf('legifrance.gouv.fr')).toBeLessThan(html.indexOf('SUP EL9 doc'))
   })
 })
+
+describe('document affiché en prévisualisation (zone de validation)', () => {
+  const PREVIEW_ID = 'e950ec19d72fdff7cdc9b5559a351c72'
+  const zonage = {
+    features: [
+      {
+        id: 'zone_urba.1',
+        properties: {
+          typezone: 'U',
+          libelle: 'UA',
+          libelong: 'Zone urbaine du bourg',
+          partition: 'DU_24259',
+        },
+      },
+    ],
+  }
+  const ficheApi = (id: string): GpuFicheInfoPayload => ({
+    dus: { DU_24259: { documents: [{ id, name: 'DU_24259', status: 'document.preview' }] } },
+  })
+
+  afterEach(() => {
+    delete config.document
+  })
+
+  it('règles du document prévisualisé affichées (seule version de la partition, pas en production)', () => {
+    config.document = { id: PREVIEW_ID, status: 'document.preview', type: 'CC', name: 'DU_24259' }
+    const html = buildParcelInfosHtmlFromFiche(zonage, undefined, ficheApi(PREVIEW_ID))
+    expect(html).toContain('Zone urbaine du bourg')
+  })
+
+  it('autre document en prévisualisation que celui affiché : règles masquées comme avant', () => {
+    config.document = { id: PREVIEW_ID, status: 'document.preview', type: 'CC', name: 'DU_24259' }
+    const html = buildParcelInfosHtmlFromFiche(zonage, undefined, ficheApi('a'.repeat(32)))
+    expect(html).not.toContain('Zone urbaine du bourg')
+  })
+
+  it('sans document prévisualisé : règles d’un document non publié masquées', () => {
+    const html = buildParcelInfosHtmlFromFiche(zonage, undefined, ficheApi(PREVIEW_ID))
+    expect(html).not.toContain('Zone urbaine du bourg')
+  })
+})

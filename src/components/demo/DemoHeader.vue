@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
  * En-tête démo façon gpu-site : logo RF + service + nav Accueil / Carte (menu DSFR rétractable en mobile).
+ * Hors accueil : pas de logo ni de titre, seulement la barre de navigation (bouton « Menu » en mobile).
  */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -18,6 +19,9 @@ const links = [
   { name: 'fiche-info', to: '/fiche-info', label: 'Fiche info' },
 ] as const
 
+/** Logo et titre seulement sur l’accueil : les autres démos gardent la hauteur pour la carte. */
+const isHome = computed(() => route.name === 'home')
+
 const isActive = computed(() => (name: string) => {
   return route.name === name
 })
@@ -25,7 +29,7 @@ const isActive = computed(() => (name: string) => {
 
 <template>
   <header role="banner" class="fr-header ec-demo-header">
-    <div class="fr-header__body">
+    <div v-if="isHome" class="fr-header__body">
       <div class="fr-container">
         <div class="fr-header__body-row">
           <div class="fr-header__brand fr-enlarge-link">
@@ -55,6 +59,22 @@ const isActive = computed(() => (name: string) => {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+    <!-- Hors accueil : DSFR masque `fr-header__navbar` à partir de 62em (barre de navigation seule). -->
+    <div v-else class="fr-container">
+      <div class="fr-header__navbar">
+        <button
+          :id="DEMO_HEADER_MENU_BUTTON_ID"
+          type="button"
+          class="fr-btn--menu fr-btn"
+          data-fr-opened="false"
+          :aria-controls="DEMO_HEADER_MODAL_ID"
+          aria-haspopup="menu"
+          title="Menu"
+        >
+          Menu
+        </button>
       </div>
     </div>
     <div

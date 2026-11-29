@@ -74178,22 +74178,27 @@ ${steps}
       mecNoticeHtml: ficheApi ? mecNoticeHtmlForDocumentName(ficheApi, name2, partitionName) : void 0
     });
   }
-  function isProductionGpuSiteDocument(doc2) {
+  function gpuSiteDocumentShowsRules(id2, status) {
+    if (status === "document.production") return true;
+    const preview = getActivePreviewDocument();
+    return status === "document.preview" && (preview == null ? void 0 : preview.status) === "document.preview" && Boolean(id2 && preview.id && id2.toLowerCase() === preview.id.toLowerCase());
+  }
+  function apiDocumentShowsRules(doc2) {
     const id2 = coerceDisplayString(doc2.id);
     if (!id2 || !/^[a-f0-9]{32}$/i.test(id2)) return false;
-    return doc2.status === "document.production";
+    return gpuSiteDocumentShowsRules(id2, doc2.status);
   }
-  function partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup2) {
+  function partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup2) {
     var _a2;
     const key2 = partition.trim().toLowerCase();
     if (!key2) return false;
     const fromLookup = lookup2 == null ? void 0 : lookup2.byPartition.get(key2);
-    if ((fromLookup == null ? void 0 : fromLookup.status) === "document.production") return true;
+    if (fromLookup && gpuSiteDocumentShowsRules(fromLookup.id, fromLookup.status)) return true;
     for (const panel of [ficheApi == null ? void 0 : ficheApi.dus, ficheApi == null ? void 0 : ficheApi.psmvs, ficheApi == null ? void 0 : ficheApi.scots, ficheApi == null ? void 0 : ficheApi.sups]) {
       const map2 = normalizePartitionsMap$1(panel);
       const entry = map2[partition] ?? ((_a2 = Object.entries(map2).find(([k]) => k.toLowerCase() === key2)) == null ? void 0 : _a2[1]);
       const docs = (entry == null ? void 0 : entry.documents) ?? [];
-      if (docs.some((d) => isProductionGpuSiteDocument(d))) return true;
+      if (docs.some((d) => apiDocumentShowsRules(d))) return true;
     }
     return false;
   }
@@ -74202,11 +74207,11 @@ ${steps}
     const props = feature.properties ?? {};
     if (documentFeatureInGpuSite(props, lookup2)) return true;
     const partition = coerceDisplayString(props.partition);
-    if (partition && partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup2)) return true;
+    if (partition && partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup2)) return true;
     const idurba = coerceDisplayString(props.idurba ?? props.originalName ?? props.name);
     if (idurba) {
       const rec = lookup2 == null ? void 0 : lookup2.byName.get(idurba.toUpperCase());
-      if ((rec == null ? void 0 : rec.status) === "document.production") return true;
+      if (rec && gpuSiteDocumentShowsRules(rec.id, rec.status)) return true;
     }
     return false;
   }
@@ -74224,7 +74229,7 @@ ${steps}
       if (suptype && !isSupCategoryCatalogVisible(suptype)) return false;
       if (!ficheApi) return false;
       const partition = coerceDisplayString((_b = feature.properties) == null ? void 0 : _b.partition);
-      return Boolean(partition) && partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup2);
+      return Boolean(partition) && partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup2);
     }
     if (section === "scot") {
       const props = feature.properties ?? {};
@@ -74233,7 +74238,7 @@ ${steps}
       if (documentFeatureInGpuSite(props, lookup2)) return true;
       const partition = coerceDisplayString(props.partition);
       if (!partition) return false;
-      return partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup2);
+      return partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup2);
     }
     return true;
   }

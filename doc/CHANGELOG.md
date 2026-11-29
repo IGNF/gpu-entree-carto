@@ -6,6 +6,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Ajouté
 
+- Démo Fiche info : affichage d’un document par son identifiant (prévisualisation selon son statut, vue sur son emprise).
 - Mode « Coordonnées » : fiche des règles d’urbanisme au point cliqué uniquement, en premier dans le sélecteur de mode.
 - Modes de la fiche info (Coordonnées, Parcelle, Territoire) choisis par la configuration de la carte ; carte principale limitée à Parcelle et Territoire.
 - Fiche info Parcelle et Coordonnées : lien vers la fiche juridique des SUP, un seul par catégorie.
@@ -24,6 +25,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Modifié
 
+- Démos (hors accueil) : en-tête réduit à la barre de navigation, sans logo ni titre ; en mobile, seulement le bouton « Menu ».
 - Carte : parcelle en bleu, commune en rouge pointillé et arrondissement en orange pointillé, sans fond, dans tous les modes.
 - Panneau ouvert : un clic ou une recherche ne change plus l’onglet affiché ni la hauteur du panneau (mobile).
 - Changement de mode depuis les boutons de la fiche : la vue se recentre sur la parcelle ou la commune.
@@ -45,6 +47,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Corrigé
 
+- Fiche info : les règles d’urbanisme d’un document affiché en prévisualisation s’affichent.
 - Fiche info : en passant de Parcelle à Coordonnées (ou l’inverse) là où il n’y a pas de parcelle, la fiche du nouveau mode s’affiche bien (coordonnées et règles au point, ou « Pas de parcelle à cet emplacement. »).
 - Thème sombre : échelle lisible, fond Cadastre sur fond blanc ; impression (aperçu et fichier exporté) toujours en couleurs claires.
 - Impression sur téléphone qui restait bloquée : export même si des tuiles manquent, mémoire libérée au fil de l’export, message de fin conservé.
