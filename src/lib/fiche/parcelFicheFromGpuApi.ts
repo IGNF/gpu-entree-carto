@@ -21,6 +21,7 @@ import {
   FICHE_NON_EXECUTOIRE_CALLOUT_HTML,
 } from '@/lib/fiche/ficheDocumentTiles'
 import { buildParcelDocumentsSectionFromFicheApi } from '@/lib/fiche/ficheDocumentPresentation'
+import { getActivePreviewDocument } from '@/lib/fiche/ficheInfoQuery'
 import {
   documentPartitionKeyFromMecPartition,
   findGpuSiteMecDocument,
@@ -737,13 +738,27 @@ function scotTileFromFeature(
   })
 }
 
-function isProductionGpuSiteDocument(doc: Record<string, unknown>): boolean {
-  const id = coerceDisplayString(doc.id)
-  if (!id || !/^[a-f0-9]{32}$/i.test(id)) return false
-  return doc.status === 'document.production'
+/**
+ * Document dont les règles WFS sont affichées : en production, ou le document affiché en prévisualisation
+ * (zone de validation : pas encore publié, seule version de sa partition).
+ */
+function gpuSiteDocumentShowsRules(id: string | undefined, status: unknown): boolean {
+  if (status === 'document.production') return true
+  const preview = getActivePreviewDocument()
+  return (
+    status === 'document.preview' &&
+    preview?.status === 'document.preview' &&
+    Boolean(id && preview.id && id.toLowerCase() === preview.id.toLowerCase())
+  )
 }
 
-function partitionHasGpuSiteProductionDocument(
+function apiDocumentShowsRules(doc: Record<string, unknown>): boolean {
+  const id = coerceDisplayString(doc.id)
+  if (!id || !/^[a-f0-9]{32}$/i.test(id)) return false
+  return gpuSiteDocumentShowsRules(id, doc.status)
+}
+
+function partitionHasGpuSiteRulesDocument(
   partition: string,
   ficheApi: GpuFicheInfoPayload | null | undefined,
   lookup: GpuSiteDocumentLookup | null,
@@ -751,13 +766,13 @@ function partitionHasGpuSiteProductionDocument(
   const key = partition.trim().toLowerCase()
   if (!key) return false
   const fromLookup = lookup?.byPartition.get(key)
-  if (fromLookup?.status === 'document.production') return true
+  if (fromLookup && gpuSiteDocumentShowsRules(fromLookup.id, fromLookup.status)) return true
 
   for (const panel of [ficheApi?.dus, ficheApi?.psmvs, ficheApi?.scots, ficheApi?.sups]) {
     const map = normalizePartitionsMap(panel)
     const entry = map[partition] ?? Object.entries(map).find(([k]) => k.toLowerCase() === key)?.[1]
     const docs = entry?.documents ?? []
-    if (docs.some((d) => isProductionGpuSiteDocument(d))) return true
+    if (docs.some((d) => apiDocumentShowsRules(d))) return true
   }
 
   return false
@@ -772,11 +787,11 @@ function duUrbanismRuleFeatureVisible(
   const props = feature.properties ?? {}
   if (documentFeatureInGpuSite(props, lookup)) return true
   const partition = coerceDisplayString(props.partition)
-  if (partition && partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup)) return true
+  if (partition && partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup)) return true
   const idurba = coerceDisplayString(props.idurba ?? props.originalName ?? props.name)
   if (idurba) {
     const rec = lookup?.byName.get(idurba.toUpperCase())
-    if (rec?.status === 'document.production') return true
+    if (rec && gpuSiteDocumentShowsRules(rec.id, rec.status)) return true
   }
   return false
 }
@@ -806,7 +821,7 @@ function shouldIncludeParcelRuleFeature(
     // masquée. Pas de gpu_id sur les couches SUP : lien par la partition.
     if (!ficheApi) return false
     const partition = coerceDisplayString(feature.properties?.partition)
-    return Boolean(partition) && partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup)
+    return Boolean(partition) && partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup)
   }
   if (section === 'scot') {
     const props = feature.properties ?? {}
@@ -816,7 +831,7 @@ function shouldIncludeParcelRuleFeature(
     if (documentFeatureInGpuSite(props, lookup)) return true
     const partition = coerceDisplayString(props.partition)
     if (!partition) return false
-    return partitionHasGpuSiteProductionDocument(partition, ficheApi, lookup)
+    return partitionHasGpuSiteRulesDocument(partition, ficheApi, lookup)
   }
   return true
 }
