@@ -24,6 +24,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Modifié
 
+- Démos (hors accueil) : en-tête réduit à la barre de navigation, sans logo ni titre ; en mobile, seulement le bouton « Menu ».
 - Carte : parcelle en bleu, commune en rouge pointillé et arrondissement en orange pointillé, sans fond, dans tous les modes.
 - Panneau ouvert : un clic ou une recherche ne change plus l’onglet affiché ni la hauteur du panneau (mobile).
 - Changement de mode depuis les boutons de la fiche : la vue se recentre sur la parcelle ou la commune.

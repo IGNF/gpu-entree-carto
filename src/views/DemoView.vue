@@ -272,6 +272,14 @@ provideMapPermalinkUi({
   box-shadow: var(--raised-shadow, 0 2px 6px rgba(0, 0, 18, 0.16));
 }
 
+/* Ordinateur : la barre de navigation occupe la gauche de l’en-tête (logo retiré hors accueil). */
+@media (min-width: 62em) {
+  .ec-demo-map__notif-test {
+    left: auto;
+    right: 0.75rem;
+  }
+}
+
 .ec-demo-map__bundle-host {
   flex: 1;
   min-height: 0;
