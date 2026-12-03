@@ -42,6 +42,8 @@ export type FicheProcedureTileModel = {
   title: string
   href?: string
   inProgress?: boolean
+  /** Procédure approuvée dont le document n’est pas exécutoire. */
+  nonExecutoire?: boolean
   detailLine?: string | null
 }
 
@@ -119,7 +121,7 @@ function dsfrHorizontalTile(
     : `<h3 class="fr-tile__title">${titleInner}</h3>`
   // Plusieurs lignes : échappées une à une, séparées par un retour à la ligne.
   const detailHtml = (typeof detail === 'string' ? [detail] : (detail ?? []))
-    .map((line) => escapeHtml(line))
+    .map((line) => escapeHtml(/[.!?…]$/.test(line.trim()) ? line : `${line.trim()}.`))
     .join('<br>')
   const detailBlock = detailHtml ? `<p class="fr-tile__detail">${detailHtml}</p>` : ''
   return `<div class="fr-tile fr-tile--horizontal${enlarge} ec-fiche-info__tile"><div class="fr-tile__body"><div class="fr-tile__content">${titleBlock}${detailBlock}</div></div></div>`
@@ -170,10 +172,13 @@ export function procedureTileHtml(model: FicheProcedureTileModel): string {
   const statusBadge = inProgress
     ? '<span class="ec-fiche-info__badge ec-fiche-info__badge--procedure">EN COURS DE PROCÉDURE</span>'
     : '<span class="ec-fiche-info__badge ec-fiche-info__badge--vigueur">APPROUVÉE</span>'
+  const nonExecutoireBadge = model.nonExecutoire
+    ? '<span class="ec-fiche-info__badge ec-fiche-info__badge--non-executoire">NON EXÉCUTOIRE</span>'
+    : ''
   const core = dsfrHorizontalTile(model.title, model.href, model.detailLine ?? null)
   return core.replace(
     '<div class="fr-tile__content">',
-    `<div class="fr-tile__content"><div class="ec-fiche-info__tile-badges">${statusBadge}</div>`,
+    `<div class="fr-tile__content"><div class="ec-fiche-info__tile-badges">${statusBadge}${nonExecutoireBadge}</div>`,
   )
 }
 

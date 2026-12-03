@@ -25,6 +25,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Modifié
 
+- Fiche info Territoire : l’onglet Procédures affiche aussi les procédures approuvées du document.
+- Tuiles de procédures et de MEC homogènes : titre « Procédure … concernant {document} » et date de validation ou de démarrage ; les MEC non publiées n’apparaissent plus. Badge « Non exécutoire » sur les procédures concernées.
+- Fiche info Parcelle et Coordonnées : couche SCoT décochée, plus aucune tuile SCoT (ni MEC de SCoT) dans l’onglet Documents.
 - Démos (hors accueil) : en-tête réduit à la barre de navigation, sans logo ni titre ; en mobile, seulement le bouton « Menu ».
 - Carte : parcelle en bleu, commune en rouge pointillé et arrondissement en orange pointillé, sans fond, dans tous les modes.
 - Panneau ouvert : un clic ou une recherche ne change plus l’onglet affiché ni la hauteur du panneau (mobile).

@@ -49,6 +49,7 @@ import {
   type MapModeId,
 } from '@/lib/map/mapMode'
 import { escapeHtml } from '@/lib/fiche/ficheInfoHtml'
+import { procedureTileDetail, procedureTileTitle } from '@/lib/fiche/ficheProcedureText'
 
 type GpuFicheFeature = Record<string, unknown>
 
@@ -65,6 +66,8 @@ type GpuFicheDocument = {
   legalStatus?: string
   typeproc_title?: string
   effectiveStatus?: string
+  /** `dd/mm/yyyy HH:MM:SS` : date de dépôt (date affichée des MEC). */
+  uploadDate?: string
 }
 
 type GpuFichePartition = {
@@ -81,9 +84,9 @@ type GpuFicheProcedure = {
   documentNotEnforceable?: boolean
   inProgress?: boolean
   approbationDate?: string
-  procedureType?: { title?: string; name?: string }
-  files?: Array<{ title?: string; name?: string; url?: string }>
-  grid?: { title?: string; name?: string }
+  procedureType?: { title?: string; name?: string; standardised?: boolean; number?: number }
+  files?: Array<{ title?: string; name?: string; url?: string; date?: string }>
+  grid?: { title?: string; name?: string; type?: string }
 }
 
 export type GpuFicheDeletedGrid = {
@@ -209,74 +212,51 @@ function buildDocumentTypeTabHtml(
   return buildDocumentTypeTabTilesHtml(partitions, kind, proceduresByDocument)
 }
 
-function collectInProgressProcedures(
+function collectProcedures(
   proceduresByDocument: Record<string, GpuFicheProcedure[]> | undefined,
 ): GpuFicheProcedure[] {
   if (!proceduresByDocument) return []
   const out: GpuFicheProcedure[] = []
   for (const [docKey, list] of Object.entries(proceduresByDocument)) {
     for (const procedure of list) {
-      if (procedure.inProgress !== true) continue
       if (!isFicheProcedureVisibleForDocumentKey(docKey, procedure.documentType)) continue
       out.push(procedure)
     }
   }
+  // En cours d'abord (tri stable).
+  return out.sort((a, b) => Number(b.inProgress === true) - Number(a.inProgress === true))
+}
+
+/** `originalName` (minuscules) → titre du document, pour « … concernant {titre} ». */
+function documentTitlesByOriginalName(data: GpuFicheInfoPayload): Map<string, string> {
+  const out = new Map<string, string>()
+  const add = (doc: GpuFicheDocument) => {
+    const key = doc.originalName?.trim().toLowerCase()
+    const title = doc.title?.trim()
+    if (key && title && !out.has(key)) out.set(key, title)
+  }
+  for (const map of [data.dus, data.psmvs, data.sups, data.scots]) {
+    for (const partition of Object.values(normalizePartitionsMap(map))) {
+      partition.documents?.forEach(add)
+    }
+  }
+  normalizeLowScaleDocuments(data.lowScaleDocument).forEach(add)
   return out
 }
 
-function formatProcedureDisplayDate(raw: string | undefined): string | null {
-  if (!raw?.trim()) return null
-  const value = raw.trim()
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return value
-  const iso = Date.parse(value)
-  if (Number.isFinite(iso)) {
-    const d = new Date(iso)
-    const dd = String(d.getDate()).padStart(2, '0')
-    const mm = String(d.getMonth() + 1).padStart(2, '0')
-    return `${dd}/${mm}/${d.getFullYear()}`
-  }
-  return value
-}
-
-function oldestProcedureFileDate(procedure: GpuFicheProcedure): string | null {
-  const files = procedure.files ?? []
-  let oldest: number | null = null
-  for (const file of files) {
-    const candidate =
-      (file as { uploadedAt?: string; uploadDate?: string }).uploadedAt ??
-      (file as { uploadDate?: string }).uploadDate
-    if (!candidate) continue
-    const ts = Date.parse(candidate)
-    if (!Number.isFinite(ts)) continue
-    if (oldest == null || ts < oldest) oldest = ts
-  }
-  if (oldest == null) return null
-  return formatProcedureDisplayDate(new Date(oldest).toISOString())
-}
-
-function buildProceduresTabHtml(procedures: GpuFicheProcedure[]): string {
+function buildProceduresTabHtml(
+  procedures: GpuFicheProcedure[],
+  documentTitles: Map<string, string>,
+): string {
   if (!procedures.length) return ''
   const tiles = procedures.map((procedure) => {
-    const title =
-      procedure.name?.trim() ||
-      procedure.procedureType?.title?.trim() ||
-      procedure.documentName?.trim() ||
-      'Procédure'
-    const inProgress = procedure.inProgress === true
-    const detail = inProgress
-      ? (() => {
-          const initiated = oldestProcedureFileDate(procedure)
-          return initiated ? `Initié le ${initiated}` : null
-        })()
-      : (() => {
-          const approved = formatProcedureDisplayDate(procedure.approbationDate)
-          return approved ? `Approuvée le ${approved}` : null
-        })()
+    const documentTitle = documentTitles.get((procedure.documentName ?? '').trim().toLowerCase())
     return procedureTileHtml({
-      title,
+      title: procedureTileTitle(procedure, documentTitle),
       href: procedureTileHref(procedure.id, procedure.files?.[0]?.url),
-      inProgress,
-      detailLine: detail,
+      inProgress: procedure.inProgress === true,
+      nonExecutoire: procedure.documentNotEnforceable === true,
+      detailLine: procedureTileDetail(procedure),
     })
   })
   return documentTilesListHtml(tiles)
@@ -475,7 +455,7 @@ function buildDocumentTabs(data: GpuFicheInfoPayload, mode: MapModeId): FicheInf
     })
   }
 
-  const inProgress = collectInProgressProcedures(proceduresByDocument)
+  const inProgress = collectProcedures(proceduresByDocument)
   const mecProceduresHtml = buildMecTerritoryProceduresHtml(data)
   const mecProcedures = mecProceduresHtml ? [] : collectMecProcedures(proceduresByDocument)
   const procedureTiles = [...inProgress]
@@ -483,16 +463,16 @@ function buildDocumentTabs(data: GpuFicheInfoPayload, mode: MapModeId): FicheInf
     if (!procedureTiles.some((p) => p.id === mecProc.id)) procedureTiles.push(mecProc)
   }
   if (procedureTiles.length || mecProceduresHtml) {
-    let bodyHtml = procedureTiles.length ? buildProceduresTabHtml(procedureTiles) : ''
+    let bodyHtml = procedureTiles.length
+      ? buildProceduresTabHtml(procedureTiles, documentTitlesByOriginalName(data))
+      : ''
     if (mecProceduresHtml) bodyHtml += mecProceduresHtml
     if (territory) {
-      bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures en cours</h3>${bodyHtml}`
+      bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures</h3>${bodyHtml}`
     }
     tabs.push({
       id: TAB_PROCEDURES,
-      label: territory
-        ? territoryDocumentTabLabel(TAB_PROCEDURES, 'Procédures en cours')
-        : 'Procédures en cours',
+      label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, 'Procédures') : 'Procédures',
       bodyHtml,
     })
   }

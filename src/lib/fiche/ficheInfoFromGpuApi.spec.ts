@@ -111,8 +111,56 @@ describe('ficheSelectionFromGpuApi', () => {
     const sel = ficheSelectionFromGpuApi(payload, MAP_MODE_TERRITORY, 2.33, 48.96)
     const procTab = sel.documentTabs?.find((t) => t.id === 'procedures')
     expect(procTab).toBeDefined()
-    expect(procTab?.bodyHtml).toContain('Révision')
+    expect(procTab?.bodyHtml).toContain('de révision')
     expect(procTab?.bodyHtml).not.toContain('Élaboration')
+    expect(procTab?.bodyHtml).not.toContain("d'élaboration")
+  })
+
+  it('mode territoire : onglet Procédures présent avec une procédure approuvée (non en cours)', () => {
+    const payload = {
+      ...samplePayload,
+      proceduresByDocument: {
+        '95197_PLU_20200121': [
+          {
+            id: '96',
+            inProgress: false,
+            approbationDate: '20/04/2023',
+            procedureType: { title: 'Modification n°1', name: 'M', standardised: true, number: 1 },
+            documentName: '95197_PLU_20200121',
+          },
+        ],
+      },
+    }
+    const sel = ficheSelectionFromGpuApi(payload, MAP_MODE_TERRITORY, 2.33, 48.96)
+    const procTab = sel.documentTabs?.find((t) => t.id === 'procedures')
+    expect(procTab).toBeDefined()
+    expect(procTab?.bodyHtml).toContain('Procédure de modification (M) n°1 concernant')
+    expect(procTab?.bodyHtml).toContain('Validée le 20 avril 2023.')
+  })
+
+  it('mode territoire : badge NON EXÉCUTOIRE sur la tuile d’une procédure non exécutoire', () => {
+    const payload = {
+      ...samplePayload,
+      proceduresByDocument: {
+        '95197_PLU_20200121': [
+          {
+            id: '1',
+            inProgress: false,
+            approbationDate: '01/01/2020',
+            documentNotEnforceable: true,
+          },
+          {
+            id: '2',
+            inProgress: false,
+            approbationDate: '01/01/2019',
+            documentNotEnforceable: false,
+          },
+        ],
+      },
+    }
+    const sel = ficheSelectionFromGpuApi(payload, MAP_MODE_TERRITORY, 2.33, 48.96)
+    const html = sel.documentTabs?.find((t) => t.id === 'procedures')?.bodyHtml ?? ''
+    expect(html.match(/NON EXÉCUTOIRE/g)).toHaveLength(1)
   })
 
   it('mode territoire : encart non exécutoire seulement sur l’onglet document concerné', () => {

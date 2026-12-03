@@ -14,7 +14,7 @@ Clic carte **permanent** qui remplit l’onglet **fiche** (premier onglet du pan
 - **Désactivé** tant qu’un outil croquis est actif (dessin, modification, suppression, mesure, texte, etc.).
 - Ignore les clics sur l’UI (panneaux, recherche, sélecteur de mode, barre croquis, champs de formulaire) et les pixels touchant les couches vectorielles croquis / mesure.
 - Appelle `loadFicheForMapPoint({ lon, lat, mode, zoom })` :
-  - **Territoire** : uniquement `config.apiFicheInfoUrl` (fourni par gpu-client-config) ; sans URL ou en cas d’échec → « Indisponibilité du service » (pas d’appel APICarto `gpu/document`) ; la réponse JSON gpu-site alimente la fiche : titre commune, puis onglets par type de document (DU, PSMV, SUP, SCoT) et onglet « Procédures en cours » si applicable ;
+  - **Territoire** : uniquement `config.apiFicheInfoUrl` (fourni par gpu-client-config) ; sans URL ou en cas d’échec → « Indisponibilité du service » (pas d’appel APICarto `gpu/document`) ; la réponse JSON gpu-site alimente la fiche : titre commune, puis onglets par type de document (DU, PSMV, SUP, SCoT) et onglet « Procédures » (en cours et approuvées) si applicable ;
   - **Parcelle** : uniquement l’API gpu-site (`apiFicheInfoUrl` / v2 parcelle) ; plus d’appel APICarto depuis le navigateur ; message d’indisponibilité si l’API est absente ou en échec.
 - Ouvre l’onglet fiche via `tabPanelsApiRef.showSelection`.
 - Pose la **cerise** geopf dès le `singleclick` (sans bulle popup — fiche dans le panneau), puis charge la fiche en **asynchrone** ; **sans recentrer** la vue.

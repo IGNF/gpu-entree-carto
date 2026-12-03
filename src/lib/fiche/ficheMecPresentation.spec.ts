@@ -22,19 +22,40 @@ describe('documentPartitionKeyFromMecPartition', () => {
 })
 
 describe('mecProcedureTileHtmlFromGpuDocument', () => {
-  it('utilise le badge procédure et la notice en détail', () => {
-    const id = 'a'.repeat(32)
-    const html = mecProcedureTileHtmlFromGpuDocument({
-      id,
-      title: 'MEC test',
-      archiveUrl: `http://example.test/api/document/${id}/download/mec.zip`,
-    })
+  const id = 'a'.repeat(32)
+  const scotData = {
+    scots: {
+      scot_1: {
+        documents: [{ id: 'b'.repeat(32), title: 'Schéma X', status: 'document.production' }],
+      },
+    },
+  }
+
+  it('titre « Procédure … concernant {parent} » et date de validation', () => {
+    const html = mecProcedureTileHtmlFromGpuDocument(
+      {
+        id,
+        name: 'MEC_1_scot_1',
+        title: 'Mise en compatibilité (MEC) n°1 concernant le SCoT X',
+        uploadDate: '02/02/2026 15:37:31',
+        archiveUrl: `http://example.test/api/document/${id}/download/mec.zip`,
+      },
+      scotData,
+    )
     expect(html).toContain(`/document/by-id/${id}`)
     expect(html).not.toContain('/download/')
-    expect(html).toContain('ec-fiche-info__badge--procedure')
-    expect(html).toContain('EN COURS DE PROCÉDURE')
-    expect(html).toContain('compatibilit')
-    expect(html).not.toContain('ec-fiche-info__badge--vigueur')
+    expect(html).toContain('Procédure de mise en compatibilité (MEC) n°1 concernant Schéma X')
+    expect(html).toContain('Validée le 2 février 2026.')
+    expect(html).toContain('ec-fiche-info__badge--vigueur')
+    expect(html).not.toContain('EN COURS DE PROCÉDURE')
+  })
+
+  it('sans document parent : titre MEC préfixé', () => {
+    const html = mecProcedureTileHtmlFromGpuDocument({
+      id,
+      title: 'Mise en compatibilité (MEC) n°1 concernant le SCoT X',
+    })
+    expect(html).toContain('Procédure de mise en compatibilité (MEC) n°1 concernant le SCoT X')
   })
 })
 
