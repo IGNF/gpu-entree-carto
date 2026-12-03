@@ -47,8 +47,8 @@ Appliqué sur **`/api/fiche-info*`** :
 | `grid` | Réduit à `name`, `insee`, `is_rnu`, `is_coastline` |
 | `parcel` | Champs cadastre utiles (section, numero, insee, id, …) |
 | `deletedGrids[]` | `properties.insee` / `name` / `is_rnu` seulement |
-| Documents (panneaux / low-scale) | Liste blanche : `id`, `title`, `name`, `originalName`, `type`, `status`, `effectiveStatus`, `legalStatus`, `viewUrl`, `archiveUrl`, `typepsc`, `typeref` |
-| `proceduresByDocument` | Procédure + `procedureType.title`, fichiers (`url`, dates) |
+| Documents (panneaux / low-scale) | Liste blanche : `id`, `title`, `name`, `originalName`, `type`, `status`, `effectiveStatus`, `legalStatus`, `viewUrl`, `archiveUrl`, `uploadDate`, `typepsc`, `typeref` |
+| `proceduresByDocument` | Procédure (`id`, `name`, `inProgress`, `approbationDate`), `grid` (`name`, `title`, `type` : municipality / epci / scot), `procedureType` (`title`, `name`, `standardised`, `number`), fichiers (`url`, `date`) — utilisés pour la phrase de la tuile |
 | `parcelFiche` | `{ features }` seulement (combiné / parcelle) ; absent sur `/territoire` |
 | `parcelGeometry` | Absent sur `/territoire` |
 

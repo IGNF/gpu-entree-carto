@@ -72954,7 +72954,7 @@ ${steps}
     const enlarge = href ? " fr-enlarge-link" : "";
     const titleInner = escapeHtml(title2);
     const titleBlock = href ? `<h3 class="fr-tile__title"><a class="fr-tile__link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${titleInner}</a></h3>` : `<h3 class="fr-tile__title">${titleInner}</h3>`;
-    const detailHtml = (typeof detail === "string" ? [detail] : detail ?? []).map((line) => escapeHtml(line)).join("<br>");
+    const detailHtml = (typeof detail === "string" ? [detail] : detail ?? []).map((line) => escapeHtml(/[.!?…]$/.test(line.trim()) ? line : `${line.trim()}.`)).join("<br>");
     const detailBlock = detailHtml ? `<p class="fr-tile__detail">${detailHtml}</p>` : "";
     return `<div class="fr-tile fr-tile--horizontal${enlarge} ec-fiche-info__tile"><div class="fr-tile__body"><div class="fr-tile__content">${titleBlock}${detailBlock}</div></div></div>`;
   }
@@ -72988,10 +72988,11 @@ ${steps}
   function procedureTileHtml(model) {
     const inProgress = model.inProgress === true;
     const statusBadge = inProgress ? '<span class="ec-fiche-info__badge ec-fiche-info__badge--procedure">EN COURS DE PROCÉDURE</span>' : '<span class="ec-fiche-info__badge ec-fiche-info__badge--vigueur">APPROUVÉE</span>';
+    const nonExecutoireBadge = model.nonExecutoire ? '<span class="ec-fiche-info__badge ec-fiche-info__badge--non-executoire">NON EXÉCUTOIRE</span>' : "";
     const core = dsfrHorizontalTile(model.title, model.href, model.detailLine ?? null);
     return core.replace(
       '<div class="fr-tile__content">',
-      `<div class="fr-tile__content"><div class="ec-fiche-info__tile-badges">${statusBadge}</div>`
+      `<div class="fr-tile__content"><div class="ec-fiche-info__tile-badges">${statusBadge}${nonExecutoireBadge}</div>`
     );
   }
   function documentTilesListHtml(tiles) {
@@ -73512,6 +73513,62 @@ ${steps}
     if (bodyHtml.includes("ec-fiche-info__callout")) return bodyHtml;
     return FICHE_NON_EXECUTOIRE_CALLOUT_HTML + bodyHtml;
   }
+  function parseGpuDate(raw) {
+    const value2 = raw == null ? void 0 : raw.trim();
+    if (!value2) return null;
+    const fr2 = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s|$)/.exec(value2);
+    const ts2 = fr2 ? Date.UTC(+fr2[3], +fr2[2] - 1, +fr2[1]) : Date.parse(value2);
+    return Number.isFinite(ts2) ? ts2 : null;
+  }
+  const LONG_DATE = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  });
+  function formatGpuLongDate(raw) {
+    const ts2 = parseGpuDate(raw);
+    return ts2 == null ? null : LONG_DATE.format(ts2);
+  }
+  function procedureDate(procedure) {
+    const approved = formatGpuLongDate(procedure.approbationDate);
+    if (approved) return approved;
+    let oldest = null;
+    for (const file of procedure.files ?? []) {
+      const ts2 = parseGpuDate(file.date) ?? parseGpuDate(file.uploadedAt) ?? parseGpuDate(file.uploadDate);
+      if (ts2 != null && (oldest == null || ts2 < oldest)) oldest = ts2;
+    }
+    return oldest == null ? null : LONG_DATE.format(oldest);
+  }
+  function procedureTypeLabel(procedure) {
+    var _a2;
+    const type = procedure.procedureType;
+    const title2 = (_a2 = type == null ? void 0 : type.title) == null ? void 0 : _a2.trim();
+    if (!type || !title2) return "";
+    const base = title2.replace(/\s+n°\d+$/, "");
+    const code = type.standardised !== false && /^[A-Z]{1,4}$/.test(type.name ?? "") ? type.name : "";
+    let label;
+    if (type.standardised === false) label = `de type ${base}`;
+    else if (type.name === "E") label = "d'élaboration";
+    else if (type.name === "A") label = "d'abrogation";
+    else label = `de ${base.toLowerCase()}`;
+    if (code) label += ` (${code})`;
+    return type.number && type.number > 0 ? `${label} n°${type.number}` : label;
+  }
+  function procedureTileTitle(procedure, documentTitle) {
+    const title2 = ["Procédure", procedureTypeLabel(procedure)].filter(Boolean).join(" ");
+    const doc2 = documentTitle == null ? void 0 : documentTitle.trim();
+    return doc2 ? `${title2} concernant ${doc2}` : title2;
+  }
+  function procedureTileDetail(procedure) {
+    const date2 = procedureDate(procedure);
+    if (!date2) return null;
+    return `${procedure.inProgress === true ? "Démarrée" : "Validée"} le ${date2}.`;
+  }
+  function mecTileDetail(uploadDate) {
+    const date2 = formatGpuLongDate(uploadDate);
+    return date2 ? `Validée le ${date2}.` : null;
+  }
   function ficheProcedureCatalogFamiliesForDocumentKey(documentKey, documentType) {
     const key2 = documentKey.trim();
     if (!key2) return ["du"];
@@ -73596,20 +73653,43 @@ ${steps}
   }
   function pickProductionDocument$1(documents) {
     if (!(documents == null ? void 0 : documents.length)) return null;
-    const production = documents.filter((d) => d.status === "document.production");
-    return production[0] ?? documents[0] ?? null;
+    return documents.find((d) => d.status === "document.production") ?? null;
   }
-  function mecProcedureTileHtmlFromGpuDocument(doc2) {
+  function mecParentTitle(data, mecName) {
+    var _a2;
+    if (!data || !mecName) return null;
+    const parent = documentPartitionKeyFromMecPartition(mecName).toLowerCase();
+    for (const map2 of [data.dus, data.psmvs, data.sups, data.scots]) {
+      for (const [key2, partition] of Object.entries(normalizePartitionsMap$2(map2))) {
+        if (key2.toLowerCase() !== parent) continue;
+        const title2 = coerceDisplayString((_a2 = pickProductionDocument$1(partition.documents)) == null ? void 0 : _a2.title);
+        if (title2) return title2;
+      }
+    }
+    return null;
+  }
+  function mecTileTitle(doc2, data) {
+    var _a2, _b;
+    const name2 = coerceDisplayString(doc2.name);
+    const mecTitle = coerceDisplayString(doc2.title);
+    const number = ((_a2 = /^MEC_(\d+)_/i.exec(name2)) == null ? void 0 : _a2[1]) ?? ((_b = /n°(\d+)/.exec(mecTitle)) == null ? void 0 : _b[1]);
+    const parent = mecParentTitle(data, name2);
+    if (parent) {
+      return `Procédure de mise en compatibilité (MEC)${number ? ` n°${number}` : ""} concernant ${parent}`;
+    }
+    return mecTitle ? mecTitle.replace(/^Mise en compatibilité/i, "Procédure de mise en compatibilité") : "Procédure de mise en compatibilité (MEC)";
+  }
+  function mecProcedureTileHtmlFromGpuDocument(doc2, data) {
     if (!isGpuSiteDocumentRecord(doc2)) return null;
-    const title2 = coerceDisplayString(doc2.title) || coerceDisplayString(doc2.type) || "Mise en compatibilité";
     return procedureTileHtml({
-      title: title2,
+      title: mecTileTitle(doc2, data),
       href: resolveMecDocumentTileHref({
         documentId: coerceDisplayString(doc2.id),
         viewUrl: typeof doc2.viewUrl === "string" ? doc2.viewUrl : void 0
       }),
-      inProgress: true,
-      detailLine: MEC_DOCUMENT_NOTICE
+      inProgress: false,
+      nonExecutoire: documentIsNonExecutoireEffectiveStatus(coerceDisplayString(doc2.effectiveStatus)),
+      detailLine: mecTileDetail(coerceDisplayString(doc2.uploadDate))
     });
   }
   function partitionEntry(map2, partitionKey) {
@@ -73643,7 +73723,7 @@ ${steps}
     if (data && mecPartitionKey) {
       const doc2 = findGpuSiteMecDocument(data, mecPartitionKey);
       if (doc2) {
-        const tile = mecProcedureTileHtmlFromGpuDocument(doc2);
+        const tile = mecProcedureTileHtmlFromGpuDocument(doc2, data);
         if (tile) return tile;
       }
     }
@@ -73657,7 +73737,7 @@ ${steps}
       for (const partition of Object.values(mecsDu)) {
         const doc2 = pickProductionDocument$1(partition.documents);
         if (!doc2) continue;
-        const tile = mecProcedureTileHtmlFromGpuDocument(doc2);
+        const tile = mecProcedureTileHtmlFromGpuDocument(doc2, data);
         if (tile) tiles.push(tile);
       }
     }
@@ -73666,7 +73746,7 @@ ${steps}
       for (const partition of Object.values(mecsScot)) {
         const doc2 = pickProductionDocument$1(partition.documents);
         if (!doc2) continue;
-        const tile = mecProcedureTileHtmlFromGpuDocument(doc2);
+        const tile = mecProcedureTileHtmlFromGpuDocument(doc2, data);
         if (tile) tiles.push(tile);
       }
     }
@@ -74292,6 +74372,7 @@ ${steps}
   }
   function buildScotDocumentTiles(scotFeatures, mecFeatures, blockedParents, lookup2, ficheApi, mecCatalogVisible) {
     var _a2, _b;
+    if (!isFicheDocumentFamilyVisible("scot")) return [];
     const tiles = [];
     const replacedPartitions = /* @__PURE__ */ new Set();
     for (const feature of dedupeScotFeaturesByGpuId(scotFeatures)) {
@@ -74478,62 +74559,45 @@ ${steps}
   function buildDocumentTypeTabHtml(partitions, kind, proceduresByDocument) {
     return buildDocumentTypeTabTilesHtml(partitions, kind, proceduresByDocument);
   }
-  function collectInProgressProcedures(proceduresByDocument) {
+  function collectProcedures(proceduresByDocument) {
     if (!proceduresByDocument) return [];
     const out = [];
     for (const [docKey, list] of Object.entries(proceduresByDocument)) {
       for (const procedure of list) {
-        if (procedure.inProgress !== true) continue;
         if (!isFicheProcedureVisibleForDocumentKey(docKey, procedure.documentType)) continue;
         out.push(procedure);
       }
     }
+    return out.sort((a3, b) => Number(b.inProgress === true) - Number(a3.inProgress === true));
+  }
+  function documentTitlesByOriginalName(data) {
+    var _a2;
+    const out = /* @__PURE__ */ new Map();
+    const add2 = (doc2) => {
+      var _a3, _b;
+      const key2 = (_a3 = doc2.originalName) == null ? void 0 : _a3.trim().toLowerCase();
+      const title2 = (_b = doc2.title) == null ? void 0 : _b.trim();
+      if (key2 && title2 && !out.has(key2)) out.set(key2, title2);
+    };
+    for (const map2 of [data.dus, data.psmvs, data.sups, data.scots]) {
+      for (const partition of Object.values(normalizePartitionsMap(map2))) {
+        (_a2 = partition.documents) == null ? void 0 : _a2.forEach(add2);
+      }
+    }
+    normalizeLowScaleDocuments(data.lowScaleDocument).forEach(add2);
     return out;
   }
-  function formatProcedureDisplayDate(raw) {
-    if (!(raw == null ? void 0 : raw.trim())) return null;
-    const value2 = raw.trim();
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(value2)) return value2;
-    const iso = Date.parse(value2);
-    if (Number.isFinite(iso)) {
-      const d = new Date(iso);
-      const dd2 = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      return `${dd2}/${mm}/${d.getFullYear()}`;
-    }
-    return value2;
-  }
-  function oldestProcedureFileDate(procedure) {
-    const files = procedure.files ?? [];
-    let oldest = null;
-    for (const file of files) {
-      const candidate = file.uploadedAt ?? file.uploadDate;
-      if (!candidate) continue;
-      const ts2 = Date.parse(candidate);
-      if (!Number.isFinite(ts2)) continue;
-      if (oldest == null || ts2 < oldest) oldest = ts2;
-    }
-    if (oldest == null) return null;
-    return formatProcedureDisplayDate(new Date(oldest).toISOString());
-  }
-  function buildProceduresTabHtml(procedures) {
+  function buildProceduresTabHtml(procedures, documentTitles) {
     if (!procedures.length) return "";
     const tiles = procedures.map((procedure) => {
-      var _a2, _b, _c2, _d, _e2, _f;
-      const title2 = ((_a2 = procedure.name) == null ? void 0 : _a2.trim()) || ((_c2 = (_b = procedure.procedureType) == null ? void 0 : _b.title) == null ? void 0 : _c2.trim()) || ((_d = procedure.documentName) == null ? void 0 : _d.trim()) || "Procédure";
-      const inProgress = procedure.inProgress === true;
-      const detail = inProgress ? (() => {
-        const initiated = oldestProcedureFileDate(procedure);
-        return initiated ? `Initié le ${initiated}` : null;
-      })() : (() => {
-        const approved = formatProcedureDisplayDate(procedure.approbationDate);
-        return approved ? `Approuvée le ${approved}` : null;
-      })();
+      var _a2, _b;
+      const documentTitle = documentTitles.get((procedure.documentName ?? "").trim().toLowerCase());
       return procedureTileHtml({
-        title: title2,
-        href: procedureTileHref(procedure.id, (_f = (_e2 = procedure.files) == null ? void 0 : _e2[0]) == null ? void 0 : _f.url),
-        inProgress,
-        detailLine: detail
+        title: procedureTileTitle(procedure, documentTitle),
+        href: procedureTileHref(procedure.id, (_b = (_a2 = procedure.files) == null ? void 0 : _a2[0]) == null ? void 0 : _b.url),
+        inProgress: procedure.inProgress === true,
+        nonExecutoire: procedure.documentNotEnforceable === true,
+        detailLine: procedureTileDetail(procedure)
       });
     });
     return documentTilesListHtml(tiles);
@@ -74690,7 +74754,7 @@ ${steps}
         bodyHtml: territory ? prependNonExecutoireCalloutForPartitionMap(bodyHtml, scots) : bodyHtml
       });
     }
-    const inProgress = collectInProgressProcedures(proceduresByDocument);
+    const inProgress = collectProcedures(proceduresByDocument);
     const mecProceduresHtml = buildMecTerritoryProceduresHtml(data);
     const mecProcedures = mecProceduresHtml ? [] : collectMecProcedures(proceduresByDocument);
     const procedureTiles = [...inProgress];
@@ -74698,14 +74762,14 @@ ${steps}
       if (!procedureTiles.some((p5) => p5.id === mecProc.id)) procedureTiles.push(mecProc);
     }
     if (procedureTiles.length || mecProceduresHtml) {
-      let bodyHtml = procedureTiles.length ? buildProceduresTabHtml(procedureTiles) : "";
+      let bodyHtml = procedureTiles.length ? buildProceduresTabHtml(procedureTiles, documentTitlesByOriginalName(data)) : "";
       if (mecProceduresHtml) bodyHtml += mecProceduresHtml;
       if (territory) {
-        bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures en cours</h3>${bodyHtml}`;
+        bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures</h3>${bodyHtml}`;
       }
       tabs.push({
         id: TAB_PROCEDURES,
-        label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, "Procédures en cours") : "Procédures en cours",
+        label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, "Procédures") : "Procédures",
         bodyHtml
       });
     }

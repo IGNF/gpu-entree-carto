@@ -217,13 +217,18 @@ describe('buildParcelDocumentsHtmlFromFiche', () => {
   it('remplace le document DU par une tuile MEC si la parcelle intersecte la MEC', () => {
     const mecId = 'a'.repeat(32)
     const ficheApi: GpuFicheInfoPayload = {
+      dus: {
+        DU_31526: { documents: [{ title: 'PLU de TEST', status: 'document.production' }] },
+      },
       mecsDu: {
         MEC_2_DU_31526: {
           documents: [
             {
               id: mecId,
+              name: 'MEC_2_DU_31526',
               title: 'MEC Centre pénitentiaire',
               status: 'document.production',
+              uploadDate: '02/02/2026 15:37:31',
             },
           ],
         },
@@ -251,10 +256,11 @@ describe('buildParcelDocumentsHtmlFromFiche', () => {
       },
       ficheApi,
     )
-    expect(html).toContain('MEC Centre pénitentiaire')
-    expect(html).toContain('ec-fiche-info__badge--procedure')
+    expect(html).toContain('Procédure de mise en compatibilité (MEC) n°2 concernant PLU de TEST')
+    expect(html).toContain('Validée le 2 février 2026.')
+    expect(html).toContain('ec-fiche-info__badge--vigueur')
     expect(html).not.toContain('31526_PLU_20251013')
-    expect(html).not.toContain('ec-fiche-info__badge--vigueur')
+    expect(html).not.toContain('ec-fiche-info__badge--procedure')
   })
 
   it('dédoublonne les documents WFS et n’affiche que la tuile gpu-site', () => {
@@ -897,6 +903,66 @@ describe('onglet Documents : MEC remplaçant un SCoT présent en plusieurs entit
       },
     )
     expect(html.split('MEC SCoT Caen').length - 1).toBe(1)
+  })
+})
+
+describe('onglet Documents : couche SCoT décochée', () => {
+  afterEach(() => setFicheCatalogFamilyVisibility(null))
+
+  const scotId = 'd6fff17e8f63fbc0c495aeb97a1f758c'
+  const payload = {
+    features: [
+      {
+        id: 'scot.1',
+        properties: {
+          partition: 'scot_200051183',
+          gpu_id: scotId,
+          name: 'scot_200051183',
+          title: 'SCOT CAEN METROPOLE',
+        },
+      },
+      {
+        id: 'mec.1',
+        properties: { partition: 'MEC_1_scot_200051183', libelle: 'Centre Pénitentiaire scot' },
+      },
+    ],
+  }
+  const ficheApi = {
+    scots: {
+      scot_200051183: {
+        documents: [
+          { id: scotId, title: 'SCoT CAEN', name: 'scot_200051183', status: 'document.production' },
+        ],
+      },
+    },
+    mecsScot: {
+      MEC_1_scot_200051183: {
+        documents: [
+          {
+            id: '2e7fac47f27a0825cd0091dd1471d985',
+            name: 'MEC_1_scot_200051183',
+            title: 'MEC SCoT Caen',
+            status: 'document.production',
+          },
+        ],
+      },
+    },
+  }
+
+  it.each([true, false])('ni tuile SCoT ni tuile MEC (couche MEC cochée : %s)', (mec) => {
+    setFicheCatalogFamilyVisibility({ du: true, psmv: true, sup: true, scot: false, mec })
+    const html = buildParcelDocumentsHtmlFromFiche(payload, ficheApi)
+    expect(html).not.toContain('SCoT CAEN')
+    expect(html).not.toContain('mise en compatibilité')
+  })
+
+  it('couche SCoT cochée : tuile MEC (MEC cochée) ou tuile SCoT (MEC décochée)', () => {
+    setFicheCatalogFamilyVisibility({ du: true, psmv: true, sup: true, scot: true, mec: true })
+    expect(buildParcelDocumentsHtmlFromFiche(payload, ficheApi)).toContain(
+      'Procédure de mise en compatibilité (MEC) n°1 concernant SCoT CAEN',
+    )
+    setFicheCatalogFamilyVisibility({ du: true, psmv: true, sup: true, scot: true, mec: false })
+    expect(buildParcelDocumentsHtmlFromFiche(payload, ficheApi)).toContain('SCoT CAEN')
   })
 })
 

@@ -57,7 +57,7 @@ describe('buildGroupedSupTabHtml', () => {
     expect(html).toContain('Lien vers la fiche juridique de la SUP (AC1)')
     expect(html).toContain('fr-tile__detail')
     expect(html).toContain('Servitudes relatives aux monuments historiques')
-    expect(html).toContain('<p class="fr-tile__detail">SUP AC1 test</p>')
+    expect(html).toContain('<p class="fr-tile__detail">SUP AC1 test.</p>')
   })
 
   it('ajoute le bloc EL9 en tête si is_el9_alert', () => {

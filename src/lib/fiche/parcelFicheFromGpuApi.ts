@@ -904,6 +904,8 @@ function buildScotDocumentTiles(
   ficheApi: GpuFicheInfoPayload | null | undefined,
   mecCatalogVisible: boolean,
 ): string[] {
+  // Couche SCoT décochée : ni tuile SCoT ni tuile MEC de SCoT, quel que soit l’état de la couche MEC.
+  if (!isFicheDocumentFamilyVisible('scot')) return []
   const tiles: string[] = []
   // Un SCoT peut couvrir la parcelle en plusieurs entités (gpu_id distincts) : une seule tuile MEC.
   const replacedPartitions = new Set<string>()

@@ -1,8 +1,10 @@
 import { coerceDisplayString } from '@/lib/coerceDisplayString'
 import type { GpuFicheInfoPayload } from '@/lib/fiche/ficheInfoFromGpuApi'
 import { escapeHtml } from '@/lib/fiche/ficheInfoHtml'
+import { documentIsNonExecutoireEffectiveStatus } from '@/lib/fiche/ficheDocumentPresentation'
 import { documentTilesListHtml, procedureTileHtml } from '@/lib/fiche/ficheDocumentTiles'
 import { resolveMecDocumentTileHref } from '@/lib/fiche/ficheGpuSiteUrls'
+import { mecTileDetail } from '@/lib/fiche/ficheProcedureText'
 import { isFicheMecTerritoryPartitionCatalogVisible } from '@/lib/fiche/ficheProcedureCatalogFamilies'
 
 export const MEC_DOCUMENT_NOTICE =
@@ -88,23 +90,53 @@ function pickProductionDocument(
   documents: Array<Record<string, unknown>> | undefined,
 ): Record<string, unknown> | null {
   if (!documents?.length) return null
-  const production = documents.filter((d) => d.status === 'document.production')
-  return production[0] ?? documents[0] ?? null
+  // MEC non publiée (autre statut) : pas de tuile.
+  return documents.find((d) => d.status === 'document.production') ?? null
+}
+
+/** Titre du document parent (DU / SCoT) d'une MEC : clé de partition sans préfixe `MEC_n_`. */
+function mecParentTitle(data: GpuFicheInfoPayload | undefined, mecName: string): string | null {
+  if (!data || !mecName) return null
+  const parent = documentPartitionKeyFromMecPartition(mecName).toLowerCase()
+  for (const map of [data.dus, data.psmvs, data.sups, data.scots]) {
+    for (const [key, partition] of Object.entries(normalizePartitionsMap(map))) {
+      if (key.toLowerCase() !== parent) continue
+      const title = coerceDisplayString(pickProductionDocument(partition.documents)?.title)
+      if (title) return title
+    }
+  }
+  return null
+}
+
+/** « Procédure de mise en compatibilité (MEC) n°1 concernant {document parent} ». */
+function mecTileTitle(doc: Record<string, unknown>, data?: GpuFicheInfoPayload): string {
+  const name = coerceDisplayString(doc.name)
+  const mecTitle = coerceDisplayString(doc.title)
+  const number = /^MEC_(\d+)_/i.exec(name)?.[1] ?? /n°(\d+)/.exec(mecTitle)?.[1]
+  const parent = mecParentTitle(data, name)
+  if (parent) {
+    return `Procédure de mise en compatibilité (MEC)${number ? ` n°${number}` : ''} concernant ${parent}`
+  }
+  return mecTitle
+    ? mecTitle.replace(/^Mise en compatibilité/i, 'Procédure de mise en compatibilité')
+    : 'Procédure de mise en compatibilité (MEC)'
 }
 
 /** Tuile procédure MEC (territoire onglet Procédures, parcelle onglet Documents). */
-export function mecProcedureTileHtmlFromGpuDocument(doc: Record<string, unknown>): string | null {
+export function mecProcedureTileHtmlFromGpuDocument(
+  doc: Record<string, unknown>,
+  data?: GpuFicheInfoPayload,
+): string | null {
   if (!isGpuSiteDocumentRecord(doc)) return null
-  const title =
-    coerceDisplayString(doc.title) || coerceDisplayString(doc.type) || 'Mise en compatibilité'
   return procedureTileHtml({
-    title,
+    title: mecTileTitle(doc, data),
     href: resolveMecDocumentTileHref({
       documentId: coerceDisplayString(doc.id),
       viewUrl: typeof doc.viewUrl === 'string' ? doc.viewUrl : undefined,
     }),
-    inProgress: true,
-    detailLine: MEC_DOCUMENT_NOTICE,
+    inProgress: false,
+    nonExecutoire: documentIsNonExecutoireEffectiveStatus(coerceDisplayString(doc.effectiveStatus)),
+    detailLine: mecTileDetail(coerceDisplayString(doc.uploadDate)),
   })
 }
 
@@ -158,7 +190,7 @@ export function mecProcedureTileHtmlForParcelFeature(
   if (data && mecPartitionKey) {
     const doc = findGpuSiteMecDocument(data, mecPartitionKey)
     if (doc) {
-      const tile = mecProcedureTileHtmlFromGpuDocument(doc)
+      const tile = mecProcedureTileHtmlFromGpuDocument(doc, data)
       if (tile) return tile
     }
   }
@@ -175,7 +207,7 @@ export function buildMecTerritoryProceduresHtml(data: GpuFicheInfoPayload): stri
     for (const partition of Object.values(mecsDu)) {
       const doc = pickProductionDocument(partition.documents)
       if (!doc) continue
-      const tile = mecProcedureTileHtmlFromGpuDocument(doc)
+      const tile = mecProcedureTileHtmlFromGpuDocument(doc, data)
       if (tile) tiles.push(tile)
     }
   }
@@ -185,7 +217,7 @@ export function buildMecTerritoryProceduresHtml(data: GpuFicheInfoPayload): stri
     for (const partition of Object.values(mecsScot)) {
       const doc = pickProductionDocument(partition.documents)
       if (!doc) continue
-      const tile = mecProcedureTileHtmlFromGpuDocument(doc)
+      const tile = mecProcedureTileHtmlFromGpuDocument(doc, data)
       if (tile) tiles.push(tile)
     }
   }
