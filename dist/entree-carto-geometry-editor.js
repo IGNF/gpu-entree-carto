@@ -318,8 +318,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!type || !listener) {
         return;
       }
-      const listeners = this.listeners_ || (this.listeners_ = {});
-      const listenersForType = listeners[type] || (listeners[type] = []);
+      const listeners2 = this.listeners_ || (this.listeners_ = {});
+      const listenersForType = listeners2[type] || (listeners2[type] = []);
       if (!listenersForType.includes(listener)) {
         listenersForType.push(listener);
       }
@@ -337,8 +337,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     dispatchEvent(event) {
       const isString = typeof event === "string";
       const type = isString ? event : event.type;
-      const listeners = this.listeners_ && this.listeners_[type];
-      if (!listeners) {
+      const listeners2 = this.listeners_ && this.listeners_[type];
+      if (!listeners2) {
         return;
       }
       const evt = isString ? new BaseEvent(event) : (
@@ -356,13 +356,13 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
       ++dispatching[type];
       let propagate;
-      for (let i = 0, ii = listeners.length; i < ii; ++i) {
-        if ("handleEvent" in listeners[i]) {
+      for (let i = 0, ii = listeners2.length; i < ii; ++i) {
+        if ("handleEvent" in listeners2[i]) {
           propagate = /** @type {import("../events.js").ListenerObject} */
-          listeners[i].handleEvent(evt);
+          listeners2[i].handleEvent(evt);
         } else {
           propagate = /** @type {import("../events.js").ListenerFunction} */
-          listeners[i].call(this, evt);
+          listeners2[i].call(this, evt);
         }
         if (propagate === false || evt.propagationStopped) {
           propagate = false;
@@ -418,18 +418,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!this.listeners_) {
         return;
       }
-      const listeners = this.listeners_[type];
-      if (!listeners) {
+      const listeners2 = this.listeners_[type];
+      if (!listeners2) {
         return;
       }
-      const index = listeners.indexOf(listener);
+      const index = listeners2.indexOf(listener);
       if (index !== -1) {
         if (this.pendingRemovals_ && type in this.pendingRemovals_) {
-          listeners[index] = VOID;
+          listeners2[index] = VOID;
           ++this.pendingRemovals_[type];
         } else {
-          listeners.splice(index, 1);
-          if (listeners.length === 0) {
+          listeners2.splice(index, 1);
+          if (listeners2.length === 0) {
             delete this.listeners_[type];
           }
         }
@@ -12753,10 +12753,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     };
   }
   function load(image, src) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       function handleLoad() {
         unlisten();
-        resolve(image);
+        resolve2(image);
       }
       function handleError() {
         unlisten();
@@ -12775,8 +12775,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       image.src = src;
     }
     return image.src && IMAGE_DECODE ? new Promise(
-      (resolve, reject) => image.decode().then(() => resolve(image)).catch(
-        (e) => image.complete && image.width ? resolve(image) : reject(e)
+      (resolve2, reject) => image.decode().then(() => resolve2(image)).catch(
+        (e) => image.complete && image.width ? resolve2(image) : reject(e)
       )
     ) : load(image);
   }
@@ -13127,14 +13127,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
      */
     ready() {
       if (!this.ready_) {
-        this.ready_ = new Promise((resolve) => {
+        this.ready_ = new Promise((resolve2) => {
           if (this.imageState_ === ImageState.LOADED || this.imageState_ === ImageState.ERROR) {
-            resolve();
+            resolve2();
           } else {
             const onChange = () => {
               if (this.imageState_ === ImageState.LOADED || this.imageState_ === ImageState.ERROR) {
                 this.removeEventListener(EventType.CHANGE, onChange);
-                resolve();
+                resolve2();
               }
             };
             this.addEventListener(EventType.CHANGE, onChange);
@@ -26973,7 +26973,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
      * @override
      */
     getFeatures(pixel) {
-      return new Promise((resolve) => {
+      return new Promise((resolve2) => {
         if (this.frameState && !this.hitDetectionImageData_ && !this.animatingOrInteracting_) {
           const size = this.frameState.size.slice();
           const center = this.renderedCenter_;
@@ -27069,7 +27069,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
             )
           );
         }
-        resolve(
+        resolve2(
           hitDetect(
             pixel,
             /** @type {Array<import("../../Feature.js").default>} */
@@ -28007,8 +28007,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.viewResolver = null;
       this.viewRejector = null;
       const self2 = this;
-      this.viewPromise_ = new Promise(function(resolve, reject) {
-        self2.viewResolver = resolve;
+      this.viewPromise_ = new Promise(function(resolve2, reject) {
+        self2.viewResolver = resolve2;
         self2.viewRejector = reject;
       });
     }
@@ -28064,12 +28064,12 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (state === "error") {
         return Promise.reject(new Error("Source failed to load"));
       }
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         const onChange = () => {
           const changedState = this.getState();
           if (changedState === "ready") {
             this.un("change", onChange);
-            resolve();
+            resolve2();
           } else if (changedState === "error") {
             this.un("change", onChange);
             reject(new Error("Source failed to load"));
@@ -46465,6 +46465,294 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     return geometryFeatureStyle;
   }
+  function mergeMapLayerCanvases(mapViewport, targetCtx, pixelRatio = 1, options = {}) {
+    const { baseTransform, layerCanvases, opacityFactor } = options;
+    const applyLayerTransform = (m) => {
+      if (baseTransform) {
+        targetCtx.setTransform(...baseTransform);
+        targetCtx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      } else {
+        targetCtx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      }
+    };
+    const canvases = Array.from(
+      layerCanvases ?? mapViewport.querySelectorAll(".ol-layer canvas, canvas.ol-layer")
+    );
+    targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+    targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+    canvases.forEach((layerCanvas) => {
+      var _a, _b, _c, _d;
+      if (!(layerCanvas instanceof HTMLCanvasElement) || !layerCanvas.width || !layerCanvas.height) {
+        return;
+      }
+      const opacity = ((_a = layerCanvas.parentElement) == null ? void 0 : _a.style.opacity) || layerCanvas.style.opacity;
+      targetCtx.globalAlpha = (opacity === "" ? 1 : Number(opacity)) * ((opacityFactor == null ? void 0 : opacityFactor(layerCanvas)) ?? 1);
+      const backgroundColor = (_b = layerCanvas.parentElement) == null ? void 0 : _b.style.backgroundColor;
+      if (baseTransform) applyLayerTransform([pixelRatio, 0, 0, pixelRatio, 0, 0]);
+      if (backgroundColor) {
+        targetCtx.fillStyle = backgroundColor;
+        targetCtx.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
+      }
+      const transform2 = layerCanvas.style.transform;
+      if (transform2) {
+        const matrix = (_d = (_c = transform2.match(/^matrix\(([^)]*)\)$/)) == null ? void 0 : _c[1]) == null ? void 0 : _d.split(",").map(Number);
+        if ((matrix == null ? void 0 : matrix.length) === 6) {
+          applyLayerTransform(matrix.map((v) => v * pixelRatio));
+        }
+      } else {
+        const style = getComputedStyle(layerCanvas);
+        const scaleX = parseFloat(style.width) / layerCanvas.width;
+        const scaleY = parseFloat(style.height) / layerCanvas.height;
+        applyLayerTransform([scaleX * pixelRatio, 0, 0, scaleY * pixelRatio, 0, 0]);
+      }
+      targetCtx.drawImage(layerCanvas, 0, 0);
+    });
+    targetCtx.globalAlpha = 1;
+    targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  let touchSeen = false;
+  const listeners = /* @__PURE__ */ new Set();
+  function isTouchPointerType(pointerType) {
+    return pointerType === "touch" || pointerType === "pen";
+  }
+  function isTouchEvent(evt) {
+    if (!evt) return false;
+    const original = "originalEvent" in evt ? evt.originalEvent : evt;
+    return isTouchPointerType(original == null ? void 0 : original.pointerType);
+  }
+  function markTouchSeen() {
+    if (touchSeen) return;
+    touchSeen = true;
+    for (const cb of [...listeners]) cb();
+  }
+  function isTouchEnvironment() {
+    if (touchSeen) return true;
+    return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  }
+  function onTouchEnvironment(cb) {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  }
+  function touchTolerance(base, evt, max = 36) {
+    return isTouchEvent(evt) ? Math.min(base * 2, Math.max(base, max)) : base;
+  }
+  function environmentTolerance(base, max = 36) {
+    return isTouchEnvironment() ? Math.min(base * 2, Math.max(base, max)) : base;
+  }
+  const SIZE = 56;
+  const GAP = 64;
+  const ZOOM = 2;
+  const MARGIN = 4;
+  const BORDER = 2;
+  const FEATURE_OPACITY = 0.5;
+  function magnifierPlacement(finger, view, size = SIZE, gap = GAP) {
+    const half = size / 2;
+    const clampX = (x) => Math.max(MARGIN + half, Math.min(view.width - MARGIN - half, x));
+    let cx = clampX(finger.x);
+    let cy = finger.y - gap;
+    if (cy - half < MARGIN) {
+      cx = clampX(finger.x < view.width / 2 ? finger.x + gap : finger.x - gap);
+      cy = Math.max(MARGIN + half, finger.y);
+    }
+    return { left: cx - half, top: Math.min(cy, view.height - MARGIN - half) - half };
+  }
+  const END_EVENTS = ["pointerup", "pointercancel"];
+  const instances = /* @__PURE__ */ new WeakMap();
+  function acquireTouchMagnifier(map, gate) {
+    let magnifier = instances.get(map);
+    if (!magnifier) {
+      magnifier = new TouchMagnifier(map);
+      instances.set(map, magnifier);
+    }
+    return magnifier.acquire(gate);
+  }
+  class TouchMagnifier {
+    constructor(map) {
+      __publicField(this, "root");
+      __publicField(this, "canvas");
+      __publicField(this, "users", /* @__PURE__ */ new Set());
+      /** Le toucher en cours a passé la porte : la loupe est affichée jusqu'à son relâchement. */
+      __publicField(this, "armed", false);
+      __publicField(this, "bound", false);
+      __publicField(this, "pointers", /* @__PURE__ */ new Set());
+      __publicField(this, "finger", null);
+      __publicField(this, "raf", 0);
+      __publicField(this, "prevTouchAction", "");
+      __publicField(this, "onDown", (evt) => {
+        if (!isTouchPointerType(evt.pointerType)) return;
+        markTouchSeen();
+        if (evt.isPrimary) this.pointers.clear();
+        this.pointers.add(evt.pointerId);
+        const p = this.local(evt);
+        this.finger = p;
+        if (this.pointers.size === 1) {
+          this.armed = [...this.users].some((u) => !u.gate || u.gate([p.x, p.y]));
+        }
+        if (this.armed) this.show();
+      });
+      __publicField(this, "onMove", (evt) => {
+        if (!isTouchPointerType(evt.pointerType)) return;
+        if (!this.pointers.has(evt.pointerId)) {
+          if (!this.armed) return;
+          this.pointers.add(evt.pointerId);
+        }
+        this.finger = this.local(evt);
+      });
+      /** Fenêtre masquée / perdue : plus de pointeurs fiables. */
+      __publicField(this, "onInterrupt", () => {
+        this.pointers.clear();
+        this.hide();
+      });
+      /** Touché sur le canvas de la carte : pas de geste natif (sélection, callout, défilement). */
+      __publicField(this, "onTouchBlock", (evt) => {
+        if (evt.cancelable && evt.target instanceof HTMLCanvasElement) evt.preventDefault();
+      });
+      __publicField(this, "onContextMenu", (evt) => {
+        if (this.pointers.size) evt.preventDefault();
+      });
+      __publicField(this, "onEnd", (evt) => {
+        this.pointers.delete(evt.pointerId);
+        if (!this.pointers.size) this.hide();
+      });
+      __publicField(this, "frame", () => {
+        this.raf = 0;
+        if (this.root.hidden || !this.finger) return;
+        try {
+          this.render(this.finger);
+        } catch {
+        }
+        this.raf = requestAnimationFrame(this.frame);
+      });
+      this.map = map;
+      this.root = document.createElement("div");
+      this.root.className = "ec-touch-magnifier";
+      this.root.hidden = true;
+      this.root.setAttribute("aria-hidden", "true");
+      this.canvas = document.createElement("canvas");
+      this.canvas.className = "ec-touch-magnifier__canvas";
+      this.canvas.style.display = "block";
+      this.canvas.style.width = this.canvas.style.height = "100%";
+      this.root.append(this.canvas);
+    }
+    acquire(gate) {
+      const user = { gate };
+      this.users.add(user);
+      if (this.users.size === 1) this.bind();
+      return () => {
+        if (!this.users.delete(user)) return;
+        if (!this.users.size) this.unbind();
+      };
+    }
+    destroy() {
+      this.users.clear();
+      this.unbind();
+    }
+    viewport() {
+      return this.map.getViewport();
+    }
+    bind() {
+      if (this.bound) return;
+      const vp = this.viewport();
+      document.body.appendChild(this.root);
+      this.prevTouchAction = vp.style.touchAction;
+      vp.style.touchAction = "none";
+      vp.addEventListener("contextmenu", this.onContextMenu, true);
+      vp.style.setProperty("-webkit-touch-callout", "none");
+      vp.style.setProperty("-webkit-user-select", "none");
+      vp.style.setProperty("user-select", "none");
+      vp.addEventListener("touchstart", this.onTouchBlock, { capture: true, passive: false });
+      vp.addEventListener("touchmove", this.onTouchBlock, { capture: true, passive: false });
+      vp.addEventListener("pointerdown", this.onDown, true);
+      window.addEventListener("pointermove", this.onMove, true);
+      document.addEventListener("visibilitychange", this.onInterrupt);
+      for (const type of END_EVENTS) window.addEventListener(type, this.onEnd, true);
+      this.bound = true;
+    }
+    unbind() {
+      if (!this.bound) return;
+      const vp = this.viewport();
+      vp.removeEventListener("contextmenu", this.onContextMenu, true);
+      vp.removeEventListener("touchstart", this.onTouchBlock, true);
+      vp.removeEventListener("touchmove", this.onTouchBlock, true);
+      vp.removeEventListener("pointerdown", this.onDown, true);
+      window.removeEventListener("pointermove", this.onMove, true);
+      document.removeEventListener("visibilitychange", this.onInterrupt);
+      for (const type of END_EVENTS) window.removeEventListener(type, this.onEnd, true);
+      vp.style.touchAction = this.prevTouchAction;
+      vp.style.removeProperty("-webkit-touch-callout");
+      vp.style.removeProperty("-webkit-user-select");
+      vp.style.removeProperty("user-select");
+      this.root.remove();
+      this.hide();
+      this.pointers.clear();
+      this.bound = false;
+    }
+    local(evt) {
+      const rect = this.viewport().getBoundingClientRect();
+      return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+    }
+    show() {
+      this.root.hidden = false;
+      if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+    }
+    hide() {
+      this.armed = false;
+      this.root.hidden = true;
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.finger = null;
+    }
+    render(finger) {
+      const vp = this.viewport();
+      const rect = vp.getBoundingClientRect();
+      const place = magnifierPlacement(finger, { width: vp.clientWidth, height: vp.clientHeight });
+      this.root.style.width = this.root.style.height = `${SIZE}px`;
+      this.root.style.transform = `translate(${rect.left + place.left}px, ${rect.top + place.top}px)`;
+      const dpr = window.devicePixelRatio || 1;
+      const px = Math.round((SIZE - 2 * BORDER) * dpr);
+      if (this.canvas.width !== px) this.canvas.width = this.canvas.height = px;
+      const ctx = this.canvas.getContext("2d");
+      if (!ctx) return;
+      const canvases = [...vp.querySelectorAll("canvas")].filter((c) => !this.root.contains(c));
+      const firstFeature = canvases.findIndex(
+        (c) => {
+          var _a;
+          return /(^|\s)ec-sketch/.test(((_a = c.parentElement) == null ? void 0 : _a.className) ?? "");
+        }
+      );
+      mergeMapLayerCanvases(vp, ctx, dpr, {
+        baseTransform: [
+          ZOOM,
+          0,
+          0,
+          ZOOM,
+          px / 2 - ZOOM * finger.x * dpr,
+          px / 2 - ZOOM * finger.y * dpr
+        ],
+        layerCanvases: canvases,
+        opacityFactor: (c) => firstFeature >= 0 && canvases.indexOf(c) >= firstFeature ? FEATURE_OPACITY : 1
+      });
+      drawCrosshair(ctx, px / 2, dpr);
+    }
+  }
+  function drawCrosshair(ctx, center, dpr) {
+    const arm = 11 * dpr;
+    const stroke = (color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width * dpr;
+      ctx.lineCap = "butt";
+      ctx.beginPath();
+      ctx.moveTo(center - arm, center);
+      ctx.lineTo(center + arm, center);
+      ctx.moveTo(center, center - arm);
+      ctx.lineTo(center, center + arm);
+      ctx.stroke();
+    };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    stroke("#ffffff", 4);
+    stroke("#e1000f", 2);
+  }
   const SKETCH_TEXT_PROP = "ec-sketch-text";
   const DEFAULTS$1 = {
     text: "Texte",
@@ -46914,6 +47202,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 1.2 }),
     zIndex: 1
   });
+  const TOUCH_RESIZE_HANDLE_STYLE = new Style({
+    image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 2 }),
+    zIndex: 1
+  });
   function rotateCoordinate(coord, angle, origin) {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -47094,6 +47386,25 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         }
       });
       __publicField(this, "styleSingleClickKey", null);
+      __publicField(this, "touchSelectKey", null);
+      __publicField(this, "releaseMagnifier", null);
+      /**
+       * Doigt : pas de survol, donc un tap sélectionne le rectangle (poignées de redimensionnement) ;
+       * un tap dans le vide les masque. Sans effet à la souris (le survol s’en charge).
+       */
+      __publicField(this, "onTouchSelectClick", (evt) => {
+        if (!this.active || !isTouchEvent(evt)) return;
+        if (this.editMode !== "shape" || this.mode !== "bbox") return;
+        if (this.findHandleAtPixel(evt.pixel, evt)) return;
+        const feature = this.findDataFeatureAtPixel(evt.pixel);
+        if (feature) {
+          this.hovered = feature;
+          this.placeBBoxHandles(feature);
+        } else {
+          this.hovered = null;
+          this.clearHandles();
+        }
+      });
       __publicField(this, "onStyleSingleClick", (evt) => {
         var _a, _b;
         if (!this.active || this.editMode !== "style" || !this.styleEditEnabled) return;
@@ -47116,7 +47427,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         source: this.handleSource,
         zIndex: 1e4,
         className: "ec-geometry-editor__transform-handles",
-        style: RESIZE_HANDLE_STYLE,
+        style: () => isTouchEnvironment() ? TOUCH_RESIZE_HANDLE_STYLE : RESIZE_HANDLE_STYLE,
         updateWhileAnimating: true,
         updateWhileInteracting: true
       });
@@ -47145,12 +47456,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       return this.editMode;
     }
     setActive(active) {
-      var _a;
+      var _a, _b;
       if (this.active === active) return;
       this.active = active;
       if (active) {
         this.map.addLayer(this.handleLayer);
         this.map.addInteraction(this.pointer);
+        this.touchSelectKey = this.map.on("singleclick", this.onTouchSelectClick);
+        this.releaseMagnifier = acquireTouchMagnifier(this.map, (pixel) => this.shouldMagnify(pixel));
         this.map.getView().on("change:center", this.onViewChange);
         this.map.getView().on("change:resolution", this.onViewChange);
         this.map.on("change:size", this.onViewChange);
@@ -47158,6 +47471,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       } else {
         this.syncStyleSingleClickListener();
         this.map.removeInteraction(this.pointer);
+        if (this.touchSelectKey) unByKey(this.touchSelectKey);
+        this.touchSelectKey = null;
+        (_a = this.releaseMagnifier) == null ? void 0 : _a.call(this);
+        this.releaseMagnifier = null;
         this.map.removeLayer(this.handleLayer);
         this.map.getView().un("change:center", this.onViewChange);
         this.map.getView().un("change:resolution", this.onViewChange);
@@ -47166,7 +47483,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.clearHoverHighlight();
         this.hovered = null;
         this.dragging = null;
-        (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
+        (_b = this.onStyleDismiss) == null ? void 0 : _b.call(this);
         const el = this.map.getTargetElement();
         if (el) el.style.cursor = "";
       }
@@ -47218,7 +47535,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     isHandleFeature(feature) {
       return Boolean(feature.get("role")) && this.handleSource.hasFeature(feature);
     }
-    findHandleAtPixel(pixel) {
+    /**
+     * Loupe seulement quand un sous-outil de manipulation est actif ET que le toucher vise un élément
+     * (poignée ou feature) : pas pour « Modifier » seul, ni pour un toucher dans le vide, ni pour le style.
+     */
+    shouldMagnify(pixel) {
+      if (!this.active || this.editMode === "idle" || this.editMode === "style") return false;
+      if (this.editMode === "shape" && this.mode === "bbox" && this.findHandleAtPixel(pixel)) {
+        return true;
+      }
+      return this.findDataFeatureAtPixel(pixel) !== null;
+    }
+    findHandleAtPixel(pixel, evt) {
       let found = null;
       this.map.forEachFeatureAtPixel(
         pixel,
@@ -47231,7 +47559,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         },
         {
           layerFilter: (layer) => layer === this.handleLayer,
-          hitTolerance: 18
+          hitTolerance: touchTolerance(18, evt)
         }
       );
       return found;
@@ -47315,14 +47643,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       add2("resize-sw", [minX, minY]);
       add2("resize-w", [minX, midY]);
     }
-    isNearHoveredCircleEdge(coord) {
+    isNearHoveredCircleEdge(coord, evt) {
       var _a;
       const geom = (_a = this.hovered) == null ? void 0 : _a.getGeometry();
       if (!(geom instanceof Circle)) return false;
-      const tol = CIRCLE_EDGE_TOL_PX * resolutionOf(this.map);
+      const tol = touchTolerance(CIRCLE_EDGE_TOL_PX, evt) * resolutionOf(this.map);
       return isNearCircleEdge(geom, coord, tol);
     }
-    canTranslateFeatureAt(feature, coord) {
+    canTranslateFeatureAt(feature, coord, lineTolPx = LINE_TRANSLATE_HIT_PX) {
       const geom = feature.getGeometry();
       if (!geom || !coord) return false;
       const res = resolutionOf(this.map);
@@ -47331,7 +47659,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
       if (geom instanceof Point) return true;
       if (geom instanceof LineString) {
-        return distToLineString(geom, coord) <= LINE_TRANSLATE_HIT_PX * res;
+        return distToLineString(geom, coord) <= lineTolPx * res;
       }
       if (geom instanceof Polygon) {
         return geom.intersectsCoordinate(coord);
@@ -47394,7 +47722,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         return;
       }
       if (this.editMode === "shape" && this.mode === "bbox") {
-        const handle = this.findHandleAtPixel(evt.pixel);
+        const handle = this.findHandleAtPixel(evt.pixel, evt);
         if (handle) {
           el.style.cursor = cursorForResizeRole(handle.get("role"));
           return;
@@ -47428,7 +47756,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         return false;
       }
       if (this.editMode === "shape" && this.mode === "bbox") {
-        const handle = this.findHandleAtPixel(evt.pixel);
+        const handle = this.findHandleAtPixel(evt.pixel, evt);
         if (handle && this.hovered) {
           const role = handle.get("role");
           const geom2 = this.hovered.getGeometry();
@@ -47469,7 +47797,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
       if (this.editMode === "shape") {
         if (this.mode === "point") return false;
-        if (feature && this.isNearHoveredCircleEdge(coord)) {
+        if (feature && this.isNearHoveredCircleEdge(coord, evt)) {
           const geom2 = feature.getGeometry();
           if (geom2 instanceof Circle) {
             this.dragging = {
@@ -47489,7 +47817,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         return false;
       }
       if (this.editMode !== "translate") return false;
-      if (!this.canTranslateFeatureAt(feature, coord)) return false;
+      if (!this.canTranslateFeatureAt(feature, coord, touchTolerance(LINE_TRANSLATE_HIT_PX, evt))) {
+        return false;
+      }
       const geom = feature.getGeometry();
       if (!geom) return false;
       let origin;
@@ -47641,6 +47971,12 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       iconClass: "ec-geometry-editor__tool--modify-shape"
     },
     {
+      // Un clic / tap sur un sommet le supprime (icône « supprimer » existante) ; Alt+clic reste valable.
+      id: "modify-delete-vertex",
+      label: "Supprimer un sommet",
+      iconClass: "ec-geometry-editor__tool--remove"
+    },
+    {
       id: "modify-translate",
       label: "Déplacement",
       iconClass: "ec-geometry-editor__tool--modify-translate"
@@ -47665,6 +48001,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
   function visibilityKey(id) {
     switch (id) {
       case "modify-shape":
+      case "modify-delete-vertex":
         return "shape";
       case "modify-translate":
         return "translate";
@@ -47911,6 +48248,200 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     const n = parseFloat(raw);
     return Number.isFinite(n) ? n : 4;
   }
+  const TOUCH_DRAG_VERTEX_DELAY_MS = 250;
+  function placedVertexCount(geometry) {
+    var _a;
+    const type = geometry == null ? void 0 : geometry.getType();
+    const coords = (_a = geometry == null ? void 0 : geometry.getCoordinates) == null ? void 0 : _a.call(geometry);
+    if (type === "LineString" && Array.isArray(coords)) return coords.length - 1;
+    if (type === "Polygon" && Array.isArray(coords) && Array.isArray(coords[0])) {
+      return coords[0].length - 2;
+    }
+    return 0;
+  }
+  function minVerticesToFinish(geometry) {
+    return (geometry == null ? void 0 : geometry.getType()) === "Polygon" ? 3 : 2;
+  }
+  function attachTouchDrawAssist(map, draw, kind = "path") {
+    const releaseMagnifier = acquireTouchMagnifier(map);
+    if (kind === "point") return releaseMagnifier;
+    const root = document.createElement("div");
+    root.className = "ec-touch-draw-actions";
+    root.hidden = true;
+    root.setAttribute("role", "toolbar");
+    root.setAttribute("aria-label", "Actions du tracé en cours");
+    const button = (label, title, run, primary = false) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = primary ? "fr-btn fr-btn--sm" : "fr-btn fr-btn--sm fr-btn--secondary";
+      btn.textContent = label;
+      btn.title = title;
+      btn.setAttribute("aria-label", title);
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        run();
+      });
+      root.appendChild(btn);
+      return btn;
+    };
+    const finish = kind === "path" ? button("Terminer", "Terminer le tracé", () => draw.finishDrawing(), true) : null;
+    if (kind === "path")
+      button("Dernier point", "Annuler le dernier point", () => draw.removeLastPoint());
+    button("Annuler", "Abandonner le tracé", () => draw.abortDrawing());
+    const viewport = map.getViewport();
+    const host = viewport.querySelector(".ol-overlaycontainer-stopevent") ?? viewport;
+    host.appendChild(root);
+    let drawing = false;
+    let geometry = null;
+    const sync = () => {
+      root.hidden = !(drawing && isTouchEnvironment());
+      if (finish) finish.disabled = placedVertexCount(geometry) < minVerticesToFinish(geometry);
+    };
+    const onStart = (evt) => {
+      drawing = true;
+      geometry = evt.feature.getGeometry() ?? null;
+      geometry == null ? void 0 : geometry.on("change", sync);
+      sync();
+    };
+    const onStop = () => {
+      geometry == null ? void 0 : geometry.un("change", sync);
+      geometry = null;
+      drawing = false;
+      sync();
+    };
+    const onPointerDown = (evt) => {
+      if (evt.pointerType === "touch" || evt.pointerType === "pen") {
+        markTouchSeen();
+        sync();
+      }
+    };
+    draw.on("drawstart", onStart);
+    draw.on("drawend", onStop);
+    draw.on("drawabort", onStop);
+    viewport.addEventListener("pointerdown", onPointerDown, true);
+    const offTouch = onTouchEnvironment(sync);
+    return () => {
+      onStop();
+      draw.un("drawstart", onStart);
+      draw.un("drawend", onStop);
+      draw.un("drawabort", onStop);
+      viewport.removeEventListener("pointerdown", onPointerDown, true);
+      offTouch();
+      root.remove();
+      releaseMagnifier();
+    };
+  }
+  function attachDrawHelpTooltip(map, draw, text = "Double-cliquez pour terminer", minPlaced = 0) {
+    const element = document.createElement("div");
+    element.className = "ec-draw-help";
+    element.setAttribute("aria-hidden", "true");
+    element.textContent = text;
+    element.hidden = true;
+    const overlay = new Overlay({
+      element,
+      positioning: "top-center",
+      offset: [0, 18],
+      stopEvent: false
+    });
+    map.addOverlay(overlay);
+    let drawing = false;
+    let geometry = null;
+    const hide = () => {
+      element.hidden = true;
+      overlay.setPosition(void 0);
+    };
+    const onMove = (evt) => {
+      if (!drawing) return;
+      if (isTouchEvent(evt) || placedVertexCount(geometry) < minPlaced) return hide();
+      element.hidden = false;
+      overlay.setPosition(evt.coordinate);
+    };
+    const onStart = (evt) => {
+      geometry = evt.feature.getGeometry() ?? null;
+      drawing = true;
+    };
+    const onStop = () => {
+      drawing = false;
+      geometry = null;
+      hide();
+    };
+    const viewport = map.getViewport();
+    viewport.addEventListener("pointerleave", hide);
+    map.on("pointermove", onMove);
+    draw.on("drawstart", onStart);
+    draw.on("drawend", onStop);
+    draw.on("drawabort", onStop);
+    return () => {
+      onStop();
+      viewport.removeEventListener("pointerleave", hide);
+      map.un("pointermove", onMove);
+      draw.un("drawstart", onStart);
+      draw.un("drawend", onStop);
+      draw.un("drawabort", onStop);
+      map.removeOverlay(overlay);
+    };
+  }
+  class LockableModify extends Modify {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "locked", false);
+    }
+    handleDragEvent(evt) {
+      if (this.locked) return;
+      super.handleDragEvent(evt);
+    }
+  }
+  function isSnapModifierPressed(evt) {
+    const e = evt.originalEvent;
+    return !!((e == null ? void 0 : e.ctrlKey) || (e == null ? void 0 : e.metaKey));
+  }
+  class ModifierSnap extends Snap {
+    handleEvent(evt) {
+      if (isTouchEvent(evt) || !isSnapModifierPressed(evt)) return true;
+      return super.handleEvent(evt);
+    }
+  }
+  function resolve(base, feature, resolution) {
+    const r = typeof base === "function" ? base(feature, resolution) : base;
+    const list = Array.isArray(r) ? r : [r];
+    return list.filter((x) => x instanceof Style);
+  }
+  function withStroke(style, dash, geometry) {
+    const stroke = style.getStroke();
+    return new Style({
+      geometry,
+      stroke: stroke ? new Stroke({
+        color: stroke.getColor() ?? void 0,
+        width: stroke.getWidth(),
+        lineDash: dash ? stroke.getLineDash() ?? void 0 : void 0
+      }) : void 0
+    });
+  }
+  function placedSegmentsStyle(base, polygon = false) {
+    return (feature, resolution) => {
+      const styles = resolve(base, feature, resolution);
+      const geom = feature.getGeometry();
+      if ((geom == null ? void 0 : geom.getType()) === "LineString") {
+        const coords = geom.getCoordinates();
+        if (coords.length < 3) return styles;
+        const last = coords.length - 1;
+        return styles.flatMap((s) => [
+          withStroke(s, false, new LineString(coords.slice(0, last))),
+          withStroke(s, true, new LineString(coords.slice(last - 1)))
+        ]);
+      }
+      if (polygon && (geom == null ? void 0 : geom.getType()) === "Polygon") {
+        const ring = geom.getCoordinates()[0] ?? [];
+        if (ring.length < 3) return styles;
+        return styles.flatMap((s) => {
+          const fill = new Style({ fill: s.getFill() ?? void 0 });
+          return [fill, withStroke(s, true, new LineString([ring[ring.length - 2], ring[0]]))];
+        });
+      }
+      return styles;
+    };
+  }
   const modifyTool = {
     id: "modify",
     label: "Modifier",
@@ -48002,6 +48533,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "customStyle");
       __publicField(this, "activeId", null);
       __publicField(this, "draw", null);
+      __publicField(this, "detachTouchAssist", null);
+      /** Libère la loupe tactile pendant « Modifier ». */
+      __publicField(this, "detachHelpTooltip", null);
+      /** Sous-outil « Supprimer un sommet » : un clic / tap sur un sommet le retire (sans le déplacer). */
+      __publicField(this, "deleteVertexMode", false);
       __publicField(this, "modify", null);
       __publicField(this, "snap", null);
       __publicField(this, "transform");
@@ -48018,7 +48554,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.pointerOnMap = true;
         this.map.render();
       });
-      __publicField(this, "onMapPointerLeave", () => {
+      __publicField(this, "onMapPointerLeave", (evt) => {
+        if (isTouchPointerType(evt.pointerType)) return;
         this.pointerOnMap = false;
         this.map.render();
       });
@@ -48064,13 +48601,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.customStyle = opts.style;
       this.styleEditEnabled = Boolean(opts.onStyleEdit);
       this.drawStyle = opts.style ?? drawStyleFor(parseGeometryTypes(opts.geometryType));
-      this.modify = new Modify({
+      this.modify = new LockableModify({
         source: this.source,
+        // Doigt : zone de saisie des sommets agrandie ; Alt+clic ou clic / tap en mode « Supprimer un sommet ».
+        pixelTolerance: environmentTolerance(10, 24),
+        deleteCondition: (evt) => singleClick(evt) && (altKeyOnly(evt) || this.deleteVertexMode),
+        // Mode « Supprimer un sommet » : un appui sur un segment n'insère pas de sommet.
+        insertVertexCondition: () => !this.deleteVertexMode,
         // Cercle / disque / texte : gérés par ModifyTransformController
         filter: (feature) => !(feature.getGeometry() instanceof Circle) && !isSketchTextFeature(feature)
       });
       this.modify.setActive(false);
-      this.snap = new Snap({ source: this.source });
+      this.snap = new ModifierSnap({ source: this.source, pixelTolerance: 10 });
       this.map.addInteraction(this.modify);
       this.map.addInteraction(this.snap);
       this.modify.on("modifyend", () => this.onChange());
@@ -48128,10 +48670,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     findRemovableFeatureAt(evt) {
       const res = this.map.getView().getResolution() ?? 1;
-      const edgeTol = this.removeEdgeTolPx * res;
+      const tolPx = touchTolerance(this.removeEdgeTolPx, evt);
+      const edgeTol = tolPx * res;
       const hits = this.map.getFeaturesAtPixel(evt.pixel, {
         layerFilter: (layer) => layer === this.layer,
-        hitTolerance: this.removeEdgeTolPx
+        hitTolerance: tolPx
       });
       for (const feature of hits) {
         if (!this.source.hasFeature(feature)) continue;
@@ -48179,6 +48722,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     subToolToEditMode(id) {
       switch (id) {
         case "modify-shape":
+        case "modify-delete-vertex":
           return "shape";
         case "modify-translate":
           return "translate";
@@ -48194,11 +48738,15 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!((_a = this.modifySubTools) == null ? void 0 : _a.isSubToolAvailable(id))) return;
       if (id === "modify-style" && !this.styleEditEnabled) return;
       if (!active) {
+        this.deleteVertexMode = false;
+        if (this.modify) this.modify.locked = false;
         this.transform.setEditMode("idle");
         (_b = this.modify) == null ? void 0 : _b.setActive(false);
         return;
       }
       const mode = this.subToolToEditMode(id);
+      this.deleteVertexMode = id === "modify-delete-vertex";
+      if (this.modify) this.modify.locked = this.deleteVertexMode;
       this.transform.setEditMode(mode);
       (_c = this.modify) == null ? void 0 : _c.setActive(mode === "shape" && this.transform.usesVertexModify());
     }
@@ -48331,7 +48879,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (target) target.style.cursor = "";
     }
     clearTransient() {
-      var _a, _b, _c, _d;
+      var _a, _b, _c, _d, _e, _f;
       const prev = this.activeId;
       (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
       this.circleDrawCenter = null;
@@ -48339,19 +48887,25 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.unbindMapHover();
       this.transform.setActive(false);
       (_b = this.modifySubTools) == null ? void 0 : _b.setOpen(false);
+      (_c = this.detachTouchAssist) == null ? void 0 : _c.call(this);
+      this.detachTouchAssist = null;
+      (_d = this.detachHelpTooltip) == null ? void 0 : _d.call(this);
+      this.detachHelpTooltip = null;
+      this.deleteVertexMode = false;
+      if (this.modify) this.modify.locked = false;
       if (this.draw) {
         this.map.removeInteraction(this.draw);
         this.draw = null;
       }
       this.map.un("singleclick", this.onRemoveClick);
       this.activeId = null;
-      (_c = this.modify) == null ? void 0 : _c.setActive(false);
+      (_e = this.modify) == null ? void 0 : _e.setActive(false);
       for (const btn of this.target.querySelectorAll("button")) {
         btn.setAttribute("aria-pressed", "false");
         btn.classList.remove("is-active");
       }
       if (prev && this.extraTools.some((t) => t.id === prev && t.mode === "toggle")) {
-        (_d = this.onExtraTool) == null ? void 0 : _d.call(this, prev, false);
+        (_f = this.onExtraTool) == null ? void 0 : _f.call(this, prev, false);
       }
       this.notifyToolState();
     }
@@ -48408,14 +48962,30 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       const types = parseGeometryTypes(this.geometryType);
       const replaceOnDraw = shouldReplaceOnDraw(types);
       const sketchStyle = tool.circleKind === "disc" ? discDrawStyle : tool.circleKind === "circle" ? circleDrawStyle : this.drawStyle;
-      const drawStyle = this.wrapDrawStyle(this.customStyle ?? sketchStyle);
+      const drawStyle = this.wrapDrawStyle(
+        placedSegmentsStyle(this.customStyle ?? sketchStyle, tool.drawType === "Polygon")
+      );
       this.draw = new Draw({
         source: this.source,
         type: tool.drawType,
         style: drawStyle,
         geometryFunction: tool.box ? createBox() : void 0,
-        finishCondition: tool.circleKind ? (evt) => this.circleFinishCondition(evt) : void 0
+        // Ctrl maintenu = aimantation : le clic doit alors aussi poser un point (OL ignore les modificateurs).
+        condition: (evt) => noModifierKeys(evt) || isSnapModifierPressed(evt),
+        finishCondition: tool.circleKind ? (evt) => this.circleFinishCondition(evt) : void 0,
+        // Tactile : appui bref puis glissé = ajustement fin du sommet (loupe) ; souris inchangée.
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      const touchKind = tool.drawType === "Point" ? "point" : tool.drawType === "Circle" ? "shape" : "path";
+      this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, touchKind);
+      if (tool.drawType === "LineString" || tool.drawType === "Polygon") {
+        this.detachHelpTooltip = attachDrawHelpTooltip(
+          this.map,
+          this.draw,
+          void 0,
+          tool.drawType === "Polygon" ? 2 : 0
+        );
+      }
       this.draw.on("drawstart", (evt) => {
         var _a2;
         (_a2 = this.onStyleDismiss) == null ? void 0 : _a2.call(this);
@@ -48933,8 +49503,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.root.className = "ec-sketch-color";
       this.root.innerHTML = `
       <span class="ec-sketch-color__label">${label}</span>
-      <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
-      <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      <span class="ec-sketch-color__pick">
+        <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
+        <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      </span>
       <label class="ec-sketch-color__hex-field">
         <span class="fr-sr-only">Code hexadécimal ${label}</span>
         <input type="text" class="ec-sketch-color__hex fr-input" maxlength="9" spellcheck="false" inputmode="text" autocomplete="off" />
@@ -49725,6 +50297,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "layer");
       __publicField(this, "source");
       __publicField(this, "draw", null);
+      __publicField(this, "detachTouchAssist", null);
+      __publicField(this, "detachHelpTooltip", null);
       __publicField(this, "overlays", new globalThis.Map());
       __publicField(this, "mode", null);
       __publicField(this, "pointerOnMap", true);
@@ -49733,7 +50307,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.pointerOnMap = true;
         this.map.render();
       });
-      __publicField(this, "onMapPointerLeave", () => {
+      __publicField(this, "onMapPointerLeave", (evt) => {
+        if (isTouchPointerType(evt.pointerType)) return;
         this.pointerOnMap = false;
         this.map.render();
       });
@@ -49761,8 +50336,16 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.draw = new Draw({
         source: this.source,
         type: mode === "distance" ? "LineString" : "Polygon",
-        style: () => this.pointerOnMap ? MEASURE_STYLE : []
+        style: () => this.pointerOnMap ? MEASURE_STYLE : [],
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, "path");
+      this.detachHelpTooltip = attachDrawHelpTooltip(
+        this.map,
+        this.draw,
+        void 0,
+        mode === "area" ? 2 : 0
+      );
       this.draw.on("drawend", (evt) => {
         const feature = evt.feature;
         queueMicrotask(() => this.attachLabel(feature));
@@ -49777,6 +50360,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     /** Désactive le dessin ; conserve les mesures déjà tracées. */
     deactivateDraw() {
+      var _a, _b;
       if (this.mapHoverBound) {
         const el = this.map.getTargetElement();
         el == null ? void 0 : el.removeEventListener("pointerenter", this.onMapPointerEnter);
@@ -49784,6 +50368,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.mapHoverBound = false;
         this.pointerOnMap = true;
       }
+      (_a = this.detachTouchAssist) == null ? void 0 : _a.call(this);
+      this.detachTouchAssist = null;
+      (_b = this.detachHelpTooltip) == null ? void 0 : _b.call(this);
+      this.detachHelpTooltip = null;
       if (this.draw) {
         this.map.removeInteraction(this.draw);
         this.draw = null;
@@ -49921,8 +50509,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     /** Ouvre la boîte ; résout avec le format choisi ou `null` si annulé. */
     open(defaultFormat = "geojson") {
       if (this.resolve) this.finish(null);
-      return new Promise((resolve) => {
-        this.resolve = resolve;
+      return new Promise((resolve2) => {
+        this.resolve = resolve2;
         this.select.value = defaultFormat;
         this.root.hidden = false;
         document.addEventListener("pointerdown", this.onDocPointerDown, true);
@@ -50011,6 +50599,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "history", null);
       __publicField(this, "stylePopup", null);
       __publicField(this, "textDraw", null);
+      __publicField(this, "detachTextTouchAssist", null);
       __publicField(this, "textPointerOnMap", true);
       __publicField(this, "textMapHoverBound", false);
       __publicField(this, "exportDialog", null);
@@ -50022,8 +50611,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.textPointerOnMap = true;
         (_a = this.getMap()) == null ? void 0 : _a.render();
       });
-      __publicField(this, "onTextMapPointerLeave", () => {
+      __publicField(this, "onTextMapPointerLeave", (evt) => {
         var _a;
+        if (isTouchPointerType(evt.pointerType)) return;
         this.textPointerOnMap = false;
         (_a = this.getMap()) == null ? void 0 : _a.render();
       });
@@ -50406,8 +50996,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.textDraw = new Draw({
         source: this.source,
         type: "Point",
-        style: () => this.textPointerOnMap ? baseStyle : []
+        style: () => this.textPointerOnMap ? baseStyle : [],
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      this.detachTextTouchAssist = attachTouchDrawAssist(map, this.textDraw, "point");
       this.textDraw.on("drawend", (evt) => {
         applySketchTextStyle(evt.feature, textDefaults);
         queueMicrotask(() => {
@@ -50430,7 +51022,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.emitSketchEngagement();
     }
     stopTextDraw() {
-      var _a;
+      var _a, _b;
       const map = this.getMap();
       if (this.textMapHoverBound) {
         const el = map == null ? void 0 : map.getTargetElement();
@@ -50439,12 +51031,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.textMapHoverBound = false;
         this.textPointerOnMap = true;
       }
+      (_a = this.detachTextTouchAssist) == null ? void 0 : _a.call(this);
+      this.detachTextTouchAssist = null;
       if (this.textDraw && map) {
         map.removeInteraction(this.textDraw);
         this.textDraw = null;
       }
       map == null ? void 0 : map.un("singleclick", this.onTextSelectClick);
-      (_a = this.stylePopup) == null ? void 0 : _a.hide();
+      (_b = this.stylePopup) == null ? void 0 : _b.hide();
       this.emitSketchEngagement();
     }
     runImport() {

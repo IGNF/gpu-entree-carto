@@ -198,3 +198,21 @@ const tools = EntreeCartoGeometryEditor.attachGeometryTools(map, {
 Équivalent direct : `new EntreeCartoGeometryEditor.SketchControl({…})` puis `map.addControl(…)`.
 
 `GeometryEditor` (formulaire) reste la façade gpu-site ; la carte principale utilise le wrapper Vue `SketchControl.vue`.
+
+## Aimantation
+
+L'aimantation aux éléments déjà dessinés (sommets et segments) est **désactivée par défaut**. Elle ne s'active que tant que **Ctrl** (ou Cmd sur Mac) est maintenu pendant le dessin ou la modification ; Ctrl + clic pose alors un point accroché. Au tactile, il n'y a jamais d'aimantation.
+
+## Suppression de sommet et aide au tracé (souris)
+
+- Modifier propose, sur tous les écrans, le sous-outil « Supprimer un sommet » : un clic ou un tap sur un sommet le supprime ; dans ce mode, un sommet ne peut pas être déplacé. À la souris, Alt+clic reste valable dans « Modification de forme ».
+- Pendant le tracé d'une ligne ou d'un polygone (croquis et mesures), une infobulle « Double-cliquez pour terminer » suit le curseur à la souris (absente au tactile, où la barre Terminer / Dernier point / Annuler est affichée).
+
+## Utilisation tactile
+
+Sur téléphone, tablette ou écran tactile (détection par événement : `pointerType` tactile/stylet, ou `(pointer: coarse)`), la souris garde son fonctionnement actuel.
+
+- **Loupe** : un appui prolongé (≈ 250 ms) fait apparaître une loupe (zoom ×2, croix rouge, éléments dessinés à 50 % d'opacité) au-dessus du doigt ; elle suit le doigt pendant tout le toucher, y compris quand la carte se déplace ou pivote.
+- **Dessin** (point, ligne, polygone, rectangle, disque, texte, mesures) : un tap pose un sommet ; appui prolongé puis glisser pour viser avec la loupe, le sommet est posé au relâchement ; un glissé immédiat déplace la carte.
+- **Barre d’actions** (lignes, polygones, mesures) : « Terminer », « Dernier point », « Annuler » (remplacent le double-clic).
+- **Modifier** : zones de toucher agrandies (sommets, poignées, accroche) ; un tap sélectionne l’élément et affiche ses poignées ; sous-outil « Supprimer un sommet » (remplace Alt+clic).

@@ -5,8 +5,7 @@ import type VectorSource from 'ol/source/Vector'
 import type { StyleLike } from 'ol/style/Style'
 import Circle from 'ol/geom/Circle'
 import Draw, { createBox } from 'ol/interaction/Draw'
-import Modify from 'ol/interaction/Modify'
-import Snap from 'ol/interaction/Snap'
+import { altKeyOnly, noModifierKeys, singleClick } from 'ol/events/condition'
 import type { Feature as OlFeature } from 'ol'
 import type { Coordinate } from 'ol/coordinate'
 import type { Geometry as OlGeometry } from 'ol/geom'
@@ -32,6 +31,21 @@ import {
   restoreFeatureVisual,
 } from './sketch/featureStyle'
 import { isSketchTextFeature } from './sketch/SketchTextPopup'
+import {
+  attachTouchDrawAssist,
+  TOUCH_DRAG_VERTEX_DELAY_MS,
+  type TouchDrawKind,
+} from './touch/TouchDrawActions'
+import {
+  environmentTolerance,
+  isTouchEnvironment,
+  isTouchPointerType,
+  touchTolerance,
+} from './touch/touchUtils'
+import { attachDrawHelpTooltip } from './DrawHelpTooltip'
+import { LockableModify } from './LockableModify'
+import { ModifierSnap, isSnapModifierPressed } from './ModifierSnap'
+import { placedSegmentsStyle } from './touch/placedSegmentsStyle'
 import { appendGeometryToolIcon, updateSaveToolBadge } from './geometryToolIcons'
 
 type DrawType = 'Point' | 'LineString' | 'Polygon' | 'Circle'
@@ -165,8 +179,13 @@ export class DrawToolsBar {
   private customStyle: StyleLike | null | undefined
   private activeId: string | null = null
   private draw: Draw | null = null
-  private modify: Modify | null = null
-  private snap: Snap | null = null
+  private detachTouchAssist: (() => void) | null = null
+  /** Libère la loupe tactile pendant « Modifier ». */
+  private detachHelpTooltip: (() => void) | null = null
+  /** Sous-outil « Supprimer un sommet » : un clic / tap sur un sommet le retire (sans le déplacer). */
+  private deleteVertexMode = false
+  private modify: LockableModify | null = null
+  private snap: ModifierSnap | null = null
   private readonly transform: ModifyTransformController
   private modifySubTools: ModifySubToolsBar | null = null
   /** Centre du disque/cercle en cours (1er clic) — fin de dessin seulement si rayon minimal. */
@@ -204,7 +223,9 @@ export class DrawToolsBar {
     this.map.render()
   }
 
-  private readonly onMapPointerLeave = (): void => {
+  private readonly onMapPointerLeave = (evt: PointerEvent): void => {
+    // Au doigt, pointerleave est émis à chaque relâchement : ne pas masquer le tracé en cours.
+    if (isTouchPointerType(evt.pointerType)) return
     this.pointerOnMap = false
     this.map.render()
   }
@@ -238,10 +259,11 @@ export class DrawToolsBar {
   }
   private findRemovableFeatureAt(evt: MapBrowserEvent): OlFeature<OlGeometry> | null {
     const res = this.map.getView().getResolution() ?? 1
-    const edgeTol = this.removeEdgeTolPx * res
+    const tolPx = touchTolerance(this.removeEdgeTolPx, evt)
+    const edgeTol = tolPx * res
     const hits = this.map.getFeaturesAtPixel(evt.pixel, {
       layerFilter: (layer) => layer === this.layer,
-      hitTolerance: this.removeEdgeTolPx,
+      hitTolerance: tolPx,
     }) as OlFeature[]
     for (const feature of hits) {
       if (!this.source.hasFeature(feature)) continue
@@ -348,14 +370,19 @@ export class DrawToolsBar {
     this.styleEditEnabled = Boolean(opts.onStyleEdit)
     this.drawStyle = opts.style ?? drawStyleFor(parseGeometryTypes(opts.geometryType))
 
-    this.modify = new Modify({
+    this.modify = new LockableModify({
       source: this.source,
+      // Doigt : zone de saisie des sommets agrandie ; Alt+clic ou clic / tap en mode « Supprimer un sommet ».
+      pixelTolerance: environmentTolerance(10, 24),
+      deleteCondition: (evt) => singleClick(evt) && (altKeyOnly(evt) || this.deleteVertexMode),
+      // Mode « Supprimer un sommet » : un appui sur un segment n'insère pas de sommet.
+      insertVertexCondition: () => !this.deleteVertexMode,
       // Cercle / disque / texte : gérés par ModifyTransformController
       filter: (feature) =>
         !(feature.getGeometry() instanceof Circle) && !isSketchTextFeature(feature),
     })
     this.modify.setActive(false)
-    this.snap = new Snap({ source: this.source })
+    this.snap = new ModifierSnap({ source: this.source, pixelTolerance: 10 })
     this.map.addInteraction(this.modify)
     this.map.addInteraction(this.snap)
     this.modify.on('modifyend', () => this.onChange())
@@ -395,6 +422,7 @@ export class DrawToolsBar {
   private subToolToEditMode(id: ModifySubToolId): ModifyEditMode {
     switch (id) {
       case 'modify-shape':
+      case 'modify-delete-vertex':
         return 'shape'
       case 'modify-translate':
         return 'translate'
@@ -410,11 +438,16 @@ export class DrawToolsBar {
     if (!this.modifySubTools?.isSubToolAvailable(id)) return
     if (id === 'modify-style' && !this.styleEditEnabled) return
     if (!active) {
+      this.deleteVertexMode = false
+      if (this.modify) this.modify.locked = false
       this.transform.setEditMode('idle')
       this.modify?.setActive(false)
       return
     }
     const mode = this.subToolToEditMode(id)
+    this.deleteVertexMode = id === 'modify-delete-vertex'
+    // Sommet non déplaçable en mode suppression (sinon le glissé annule le tap de suppression).
+    if (this.modify) this.modify.locked = this.deleteVertexMode
     this.transform.setEditMode(mode)
     this.modify?.setActive(mode === 'shape' && this.transform.usesVertexModify())
   }
@@ -577,6 +610,12 @@ export class DrawToolsBar {
     this.unbindMapHover()
     this.transform.setActive(false)
     this.modifySubTools?.setOpen(false)
+    this.detachTouchAssist?.()
+    this.detachTouchAssist = null
+    this.detachHelpTooltip?.()
+    this.detachHelpTooltip = null
+    this.deleteVertexMode = false
+    if (this.modify) this.modify.locked = false
     if (this.draw) {
       this.map.removeInteraction(this.draw)
       this.draw = null
@@ -661,15 +700,32 @@ export class DrawToolsBar {
           ? circleDrawStyle
           : this.drawStyle
 
-    const drawStyle = this.wrapDrawStyle(this.customStyle ?? sketchStyle)
+    const drawStyle = this.wrapDrawStyle(
+      placedSegmentsStyle(this.customStyle ?? sketchStyle, tool.drawType === 'Polygon'),
+    )
 
     this.draw = new Draw({
       source: this.source,
       type: tool.drawType,
       style: drawStyle,
       geometryFunction: tool.box ? createBox() : undefined,
+      // Ctrl maintenu = aimantation : le clic doit alors aussi poser un point (OL ignore les modificateurs).
+      condition: (evt) => noModifierKeys(evt) || isSnapModifierPressed(evt),
       finishCondition: tool.circleKind ? (evt) => this.circleFinishCondition(evt) : undefined,
+      // Tactile : appui bref puis glissé = ajustement fin du sommet (loupe) ; souris inchangée.
+      dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : undefined,
     })
+    const touchKind: TouchDrawKind =
+      tool.drawType === 'Point' ? 'point' : tool.drawType === 'Circle' ? 'shape' : 'path'
+    this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, touchKind)
+    if (tool.drawType === 'LineString' || tool.drawType === 'Polygon') {
+      this.detachHelpTooltip = attachDrawHelpTooltip(
+        this.map,
+        this.draw,
+        undefined,
+        tool.drawType === 'Polygon' ? 2 : 0,
+      )
+    }
     this.draw.on('drawstart', (evt) => {
       this.onStyleDismiss?.()
       if (replaceOnDraw) this.source.clear(true)

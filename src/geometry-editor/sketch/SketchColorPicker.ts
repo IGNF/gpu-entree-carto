@@ -21,8 +21,10 @@ export class SketchColorPicker {
     this.root.className = 'ec-sketch-color'
     this.root.innerHTML = `
       <span class="ec-sketch-color__label">${label}</span>
-      <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
-      <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      <span class="ec-sketch-color__pick">
+        <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
+        <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      </span>
       <label class="ec-sketch-color__hex-field">
         <span class="fr-sr-only">Code hexadécimal ${label}</span>
         <input type="text" class="ec-sketch-color__hex fr-input" maxlength="9" spellcheck="false" inputmode="text" autocomplete="off" />

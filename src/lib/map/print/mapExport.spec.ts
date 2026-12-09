@@ -54,4 +54,14 @@ describe('mergeMapLayerCanvases', () => {
     mergeMapLayerCanvases(viewportWithLayer([2000, 1600], 'matrix(0.5, 0, 0, 0.5, 10, -4)'), ctx, 2)
     expect(layerTransforms(calls)).toEqual([['setTransform', 1, 0, 0, 1, 20, -8]])
   })
+
+  it('opacityFactor multiplie l’opacité de la couche', () => {
+    const { ctx } = fakeCtx(1000, 800)
+    const alphas: number[] = []
+    ;(ctx as unknown as { drawImage: () => void }).drawImage = () => alphas.push(ctx.globalAlpha)
+    mergeMapLayerCanvases(viewportWithLayer([1000, 800], 'matrix(1, 0, 0, 1, 0, 0)'), ctx, 1, {
+      opacityFactor: () => 0.5,
+    })
+    expect(alphas).toEqual([0.5])
+  })
 })

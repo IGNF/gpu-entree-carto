@@ -336,8 +336,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!type || !listener) {
         return;
       }
-      const listeners = this.listeners_ || (this.listeners_ = {});
-      const listenersForType = listeners[type] || (listeners[type] = []);
+      const listeners2 = this.listeners_ || (this.listeners_ = {});
+      const listenersForType = listeners2[type] || (listeners2[type] = []);
       if (!listenersForType.includes(listener)) {
         listenersForType.push(listener);
       }
@@ -355,8 +355,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     dispatchEvent(event) {
       const isString = typeof event === "string";
       const type = isString ? event : event.type;
-      const listeners = this.listeners_ && this.listeners_[type];
-      if (!listeners) {
+      const listeners2 = this.listeners_ && this.listeners_[type];
+      if (!listeners2) {
         return;
       }
       const evt = isString ? new BaseEvent(event) : (
@@ -374,13 +374,13 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
       ++dispatching[type];
       let propagate;
-      for (let i = 0, ii = listeners.length; i < ii; ++i) {
-        if ("handleEvent" in listeners[i]) {
+      for (let i = 0, ii = listeners2.length; i < ii; ++i) {
+        if ("handleEvent" in listeners2[i]) {
           propagate = /** @type {import("../events.js").ListenerObject} */
-          listeners[i].handleEvent(evt);
+          listeners2[i].handleEvent(evt);
         } else {
           propagate = /** @type {import("../events.js").ListenerFunction} */
-          listeners[i].call(this, evt);
+          listeners2[i].call(this, evt);
         }
         if (propagate === false || evt.propagationStopped) {
           propagate = false;
@@ -436,18 +436,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!this.listeners_) {
         return;
       }
-      const listeners = this.listeners_[type];
-      if (!listeners) {
+      const listeners2 = this.listeners_[type];
+      if (!listeners2) {
         return;
       }
-      const index = listeners.indexOf(listener);
+      const index = listeners2.indexOf(listener);
       if (index !== -1) {
         if (this.pendingRemovals_ && type in this.pendingRemovals_) {
-          listeners[index] = VOID;
+          listeners2[index] = VOID;
           ++this.pendingRemovals_[type];
         } else {
-          listeners.splice(index, 1);
-          if (listeners.length === 0) {
+          listeners2.splice(index, 1);
+          if (listeners2.length === 0) {
             delete this.listeners_[type];
           }
         }
@@ -3774,10 +3774,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     };
   }
   function load(image, src) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       function handleLoad() {
         unlisten();
-        resolve(image);
+        resolve2(image);
       }
       function handleError() {
         unlisten();
@@ -3796,8 +3796,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       image.src = src;
     }
     return image.src && IMAGE_DECODE ? new Promise(
-      (resolve, reject) => image.decode().then(() => resolve(image)).catch(
-        (e) => image.complete && image.width ? resolve(image) : reject(e)
+      (resolve2, reject) => image.decode().then(() => resolve2(image)).catch(
+        (e) => image.complete && image.width ? resolve2(image) : reject(e)
       )
     ) : load(image);
   }
@@ -4148,14 +4148,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
      */
     ready() {
       if (!this.ready_) {
-        this.ready_ = new Promise((resolve) => {
+        this.ready_ = new Promise((resolve2) => {
           if (this.imageState_ === ImageState.LOADED || this.imageState_ === ImageState.ERROR) {
-            resolve();
+            resolve2();
           } else {
             const onChange = () => {
               if (this.imageState_ === ImageState.LOADED || this.imageState_ === ImageState.ERROR) {
                 this.removeEventListener(EventType.CHANGE, onChange);
-                resolve();
+                resolve2();
               }
             };
             this.addEventListener(EventType.CHANGE, onChange);
@@ -11631,7 +11631,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
      * @override
      */
     getFeatures(pixel) {
-      return new Promise((resolve) => {
+      return new Promise((resolve2) => {
         if (this.frameState && !this.hitDetectionImageData_ && !this.animatingOrInteracting_) {
           const size = this.frameState.size.slice();
           const center = this.renderedCenter_;
@@ -11727,7 +11727,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
             )
           );
         }
-        resolve(
+        resolve2(
           hitDetect(
             pixel,
             /** @type {Array<import("../../Feature.js").default>} */
@@ -22840,8 +22840,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.viewResolver = null;
       this.viewRejector = null;
       const self2 = this;
-      this.viewPromise_ = new Promise(function(resolve, reject) {
-        self2.viewResolver = resolve;
+      this.viewPromise_ = new Promise(function(resolve2, reject) {
+        self2.viewResolver = resolve2;
         self2.viewRejector = reject;
       });
     }
@@ -22897,12 +22897,12 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (state === "error") {
         return Promise.reject(new Error("Source failed to load"));
       }
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         const onChange = () => {
           const changedState = this.getState();
           if (changedState === "ready") {
             this.un("change", onChange);
-            resolve();
+            resolve2();
           } else if (changedState === "error") {
             this.un("change", onChange);
             reject(new Error("Source failed to load"));
@@ -26081,6 +26081,2557 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         throw new Error("Invalid type: " + type);
     }
   }
+  const EC_KIND_PROP = "ecKind";
+  function getCircleKind(feature) {
+    const k = feature.get(EC_KIND_PROP);
+    return k === "disc" ? "disc" : "circle";
+  }
+  function setCircleKind(feature, kind) {
+    feature.set(EC_KIND_PROP, kind);
+  }
+  function distToCircleCenter(circle, coord) {
+    const c = circle.getCenter();
+    return Math.hypot(coord[0] - c[0], coord[1] - c[1]);
+  }
+  function isNearCircleEdge(circle, coord, tol) {
+    return Math.abs(distToCircleCenter(circle, coord) - circle.getRadius()) <= tol;
+  }
+  function looksLikeCircleOrDisc(data) {
+    if (!data || typeof data !== "object") return false;
+    const o = data;
+    if (o.type !== "Circle" && o.type !== "Disc") return false;
+    if (!Array.isArray(o.center) || o.center.length < 2) return false;
+    if (typeof o.radius !== "number" || !(o.radius > 0)) return false;
+    return typeof o.center[0] === "number" && typeof o.center[1] === "number";
+  }
+  function looksLikeMultiCircleOrDisc(data) {
+    if (!data || typeof data !== "object") return false;
+    const o = data;
+    if (o.type !== "MultiCircle" && o.type !== "MultiDisc") return false;
+    if (!Array.isArray(o.geometries) || !o.geometries.length) return false;
+    return o.geometries.every(
+      (g) => g && typeof g === "object" && Array.isArray(g.center) && g.center.length >= 2 && typeof g.center[0] === "number" && typeof g.center[1] === "number" && typeof g.radius === "number" && g.radius > 0
+    );
+  }
+  function circleFromLonLatRadius(centerLonLat, radiusMeters, mapProjection = "EPSG:3857") {
+    const center = fromLonLat(centerLonLat, mapProjection);
+    return new Circle(center, radiusMeters);
+  }
+  function featureFromCircleJson(data, mapProjection = "EPSG:3857") {
+    const circle = circleFromLonLatRadius(data.center, data.radius, mapProjection);
+    const feature = new Feature({ geometry: circle });
+    setCircleKind(feature, data.type === "Disc" ? "disc" : "circle");
+    return feature;
+  }
+  function featuresFromMultiCircleJson(data, mapProjection = "EPSG:3857") {
+    const kind = data.type === "MultiDisc" ? "disc" : "circle";
+    const simpleType = kind === "disc" ? "Disc" : "Circle";
+    return data.geometries.map(
+      (g) => featureFromCircleJson({ type: simpleType, center: g.center, radius: g.radius }, mapProjection)
+    );
+  }
+  function circleParts(feature, precision, mapProjection) {
+    const geom = feature.getGeometry();
+    if (!(geom instanceof Circle)) return null;
+    const [lon, lat] = toLonLat(geom.getCenter(), mapProjection);
+    const f = 10 ** precision;
+    const round = (n) => Math.round(n * f) / f;
+    return {
+      center: [round(lon), round(lat)],
+      radius: round(geom.getRadius())
+    };
+  }
+  function serializeCircleFeature(feature, precision, mapProjection = "EPSG:3857") {
+    const parts = circleParts(feature, precision, mapProjection);
+    if (!parts) return null;
+    const kind = getCircleKind(feature);
+    return JSON.stringify({
+      type: kind === "disc" ? "Disc" : "Circle",
+      center: parts.center,
+      radius: parts.radius
+    });
+  }
+  function serializeMultiCircleFeatures(features, kind, precision, mapProjection = "EPSG:3857") {
+    const geometries = [];
+    for (const feature of features) {
+      if (!(feature.getGeometry() instanceof Circle)) continue;
+      if (getCircleKind(feature) !== kind) continue;
+      const parts = circleParts(feature, precision, mapProjection);
+      if (parts) geometries.push(parts);
+    }
+    if (!geometries.length) return null;
+    return JSON.stringify({
+      type: kind === "disc" ? "MultiDisc" : "MultiCircle",
+      geometries
+    });
+  }
+  function circleToPolygonFeature(feature) {
+    const geom = feature.getGeometry();
+    if (!(geom instanceof Circle)) return feature;
+    const poly = fromCircle(geom, 64);
+    const out = new Feature({ geometry: poly });
+    const props = feature.getProperties();
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "geometry") continue;
+      out.set(key, value);
+    }
+    return out;
+  }
+  function polygonApproxToCircleFeature(feature, kind) {
+    const geom = feature.getGeometry();
+    if (!(geom instanceof Polygon)) return feature;
+    const extent = geom.getExtent();
+    const center = getCenter(extent);
+    const radius = Math.max(getWidth(extent), getHeight(extent)) / 2;
+    if (!(radius > 0)) return feature;
+    const out = new Feature({ geometry: new Circle(center, radius) });
+    setCircleKind(out, kind);
+    const props = feature.getProperties();
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "geometry" || key === EC_KIND_PROP) continue;
+      out.set(key, value);
+    }
+    return out;
+  }
+  function restoreCircleFeaturesForKind(features, kind) {
+    return features.map((f) => {
+      const g = f.getGeometry();
+      if (g instanceof Circle) {
+        setCircleKind(f, kind);
+        return f;
+      }
+      if (g instanceof Polygon) {
+        return polygonApproxToCircleFeature(f, kind);
+      }
+      return f;
+    });
+  }
+  const blue = "#000091";
+  const SKETCH_AREA_FILL = "rgba(0, 0, 145, 0.2)";
+  const SKETCH_AREA_DRAW_FILL = "rgba(0, 0, 145, 0.15)";
+  const geometryFeatureStyle = new Style({
+    fill: new Fill({ color: SKETCH_AREA_FILL }),
+    stroke: new Stroke({ color: blue, width: 2 }),
+    image: new CircleStyle({
+      radius: 6,
+      fill: new Fill({ color: blue }),
+      stroke: new Stroke({ color: "#fff", width: 2 })
+    })
+  });
+  const circleOutlineStyle = new Style({
+    fill: new Fill({ color: "rgba(0,0,0,0)" }),
+    stroke: new Stroke({ color: blue, width: 2 })
+  });
+  const discFillStyle = new Style({
+    fill: new Fill({ color: SKETCH_AREA_FILL }),
+    stroke: new Stroke({ color: blue, width: 2 })
+  });
+  const geometryDrawStyle = new Style({
+    fill: new Fill({ color: SKETCH_AREA_DRAW_FILL }),
+    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
+    image: new CircleStyle({
+      radius: 5,
+      fill: new Fill({ color: blue })
+    })
+  });
+  const circleDrawStyle = new Style({
+    fill: new Fill({ color: "rgba(0,0,0,0)" }),
+    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
+    image: new CircleStyle({
+      radius: 5,
+      fill: new Fill({ color: blue })
+    })
+  });
+  const discDrawStyle = new Style({
+    fill: new Fill({ color: SKETCH_AREA_DRAW_FILL }),
+    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
+    image: new CircleStyle({
+      radius: 5,
+      fill: new Fill({ color: blue })
+    })
+  });
+  function geometryStyleFunction(feature) {
+    var _a;
+    const geom = (_a = feature.getGeometry) == null ? void 0 : _a.call(feature);
+    if (geom instanceof Circle) {
+      return getCircleKind(feature) === "disc" ? discFillStyle : circleOutlineStyle;
+    }
+    return geometryFeatureStyle;
+  }
+  const GEOMETRY_TYPE_NAMES = [
+    "Point",
+    "LineString",
+    "Polygon",
+    "MultiPoint",
+    "MultiLineString",
+    "MultiPolygon",
+    "Rectangle",
+    /** @deprecated Préférer `Disc` — encore accepté (outil Disc). */
+    "Circle",
+    "Disc",
+    /** @deprecated Préférer `MultiDisc` — encore accepté (outil Disc). */
+    "MultiCircle",
+    "MultiDisc",
+    "Geometry"
+  ];
+  const KNOWN = new Set(GEOMETRY_TYPE_NAMES);
+  const REPLACE_ON_DRAW = /* @__PURE__ */ new Set([
+    "Point",
+    "LineString",
+    "Polygon",
+    "Rectangle",
+    "Circle",
+    "Disc"
+  ]);
+  function isGeometryTypeName(value) {
+    return KNOWN.has(value);
+  }
+  function parseGeometryTypes(geometryType) {
+    const raw = String(geometryType ?? "Geometry").split(",").map((s) => s.trim()).filter(Boolean);
+    const names = raw.filter(isGeometryTypeName);
+    if (!names.length) return ["Geometry"];
+    return names;
+  }
+  function shouldReplaceOnDraw(types) {
+    return types.length === 1 && REPLACE_ON_DRAW.has(types[0]);
+  }
+  function primaryGeometryType(types) {
+    if (types.length === 1) return types[0];
+    return "Geometry";
+  }
+  function drawToolKeys(types) {
+    const keys = /* @__PURE__ */ new Set();
+    const addFrom = (t) => {
+      if (t === "Geometry") {
+        keys.add("Point");
+        keys.add("LineString");
+        keys.add("Polygon");
+        keys.add("Disc");
+        return;
+      }
+      if (t === "Point" || t === "MultiPoint") keys.add("Point");
+      else if (t === "LineString" || t === "MultiLineString") keys.add("LineString");
+      else if (t === "Polygon" || t === "MultiPolygon") keys.add("Polygon");
+      else if (t === "Rectangle") keys.add("Rectangle");
+      else if (t === "Disc" || t === "MultiDisc" || t === "Circle" || t === "MultiCircle") {
+        keys.add("Disc");
+      }
+    };
+    for (const t of types) addFrom(t);
+    return [...keys];
+  }
+  function modifySubToolsVisibilityFor(geometryType) {
+    const types = parseGeometryTypes(geometryType);
+    const pointOnly = types.length > 0 && types.every((t) => t === "Point" || t === "MultiPoint");
+    if (pointOnly) {
+      return { shape: false, translate: true, rotate: false, style: true };
+    }
+    const noRotate = types.some((t) => t === "Rectangle" || t === "Disc" || t === "MultiDisc");
+    return {
+      shape: true,
+      translate: true,
+      rotate: !noRotate,
+      style: true
+    };
+  }
+  function mergeMapLayerCanvases(mapViewport, targetCtx, pixelRatio = 1, options = {}) {
+    const { baseTransform, layerCanvases, opacityFactor } = options;
+    const applyLayerTransform = (m) => {
+      if (baseTransform) {
+        targetCtx.setTransform(...baseTransform);
+        targetCtx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      } else {
+        targetCtx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      }
+    };
+    const canvases = Array.from(
+      layerCanvases ?? mapViewport.querySelectorAll(".ol-layer canvas, canvas.ol-layer")
+    );
+    targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+    targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+    canvases.forEach((layerCanvas) => {
+      var _a, _b, _c, _d;
+      if (!(layerCanvas instanceof HTMLCanvasElement) || !layerCanvas.width || !layerCanvas.height) {
+        return;
+      }
+      const opacity = ((_a = layerCanvas.parentElement) == null ? void 0 : _a.style.opacity) || layerCanvas.style.opacity;
+      targetCtx.globalAlpha = (opacity === "" ? 1 : Number(opacity)) * ((opacityFactor == null ? void 0 : opacityFactor(layerCanvas)) ?? 1);
+      const backgroundColor = (_b = layerCanvas.parentElement) == null ? void 0 : _b.style.backgroundColor;
+      if (baseTransform) applyLayerTransform([pixelRatio, 0, 0, pixelRatio, 0, 0]);
+      if (backgroundColor) {
+        targetCtx.fillStyle = backgroundColor;
+        targetCtx.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
+      }
+      const transform2 = layerCanvas.style.transform;
+      if (transform2) {
+        const matrix = (_d = (_c = transform2.match(/^matrix\(([^)]*)\)$/)) == null ? void 0 : _c[1]) == null ? void 0 : _d.split(",").map(Number);
+        if ((matrix == null ? void 0 : matrix.length) === 6) {
+          applyLayerTransform(matrix.map((v) => v * pixelRatio));
+        }
+      } else {
+        const style = getComputedStyle(layerCanvas);
+        const scaleX = parseFloat(style.width) / layerCanvas.width;
+        const scaleY = parseFloat(style.height) / layerCanvas.height;
+        applyLayerTransform([scaleX * pixelRatio, 0, 0, scaleY * pixelRatio, 0, 0]);
+      }
+      targetCtx.drawImage(layerCanvas, 0, 0);
+    });
+    targetCtx.globalAlpha = 1;
+    targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  let touchSeen = false;
+  const listeners = /* @__PURE__ */ new Set();
+  function isTouchPointerType(pointerType) {
+    return pointerType === "touch" || pointerType === "pen";
+  }
+  function isTouchEvent(evt) {
+    if (!evt) return false;
+    const original = "originalEvent" in evt ? evt.originalEvent : evt;
+    return isTouchPointerType(original == null ? void 0 : original.pointerType);
+  }
+  function markTouchSeen() {
+    if (touchSeen) return;
+    touchSeen = true;
+    for (const cb of [...listeners]) cb();
+  }
+  function isTouchEnvironment() {
+    if (touchSeen) return true;
+    return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  }
+  function onTouchEnvironment(cb) {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  }
+  function touchTolerance(base, evt, max = 36) {
+    return isTouchEvent(evt) ? Math.min(base * 2, Math.max(base, max)) : base;
+  }
+  function environmentTolerance(base, max = 36) {
+    return isTouchEnvironment() ? Math.min(base * 2, Math.max(base, max)) : base;
+  }
+  const SIZE = 56;
+  const GAP = 64;
+  const ZOOM = 2;
+  const MARGIN = 4;
+  const BORDER = 2;
+  const FEATURE_OPACITY = 0.5;
+  function magnifierPlacement(finger, view, size = SIZE, gap = GAP) {
+    const half = size / 2;
+    const clampX = (x) => Math.max(MARGIN + half, Math.min(view.width - MARGIN - half, x));
+    let cx = clampX(finger.x);
+    let cy = finger.y - gap;
+    if (cy - half < MARGIN) {
+      cx = clampX(finger.x < view.width / 2 ? finger.x + gap : finger.x - gap);
+      cy = Math.max(MARGIN + half, finger.y);
+    }
+    return { left: cx - half, top: Math.min(cy, view.height - MARGIN - half) - half };
+  }
+  const END_EVENTS = ["pointerup", "pointercancel"];
+  const instances = /* @__PURE__ */ new WeakMap();
+  function acquireTouchMagnifier(map, gate) {
+    let magnifier = instances.get(map);
+    if (!magnifier) {
+      magnifier = new TouchMagnifier(map);
+      instances.set(map, magnifier);
+    }
+    return magnifier.acquire(gate);
+  }
+  class TouchMagnifier {
+    constructor(map) {
+      __publicField(this, "root");
+      __publicField(this, "canvas");
+      __publicField(this, "users", /* @__PURE__ */ new Set());
+      /** Le toucher en cours a passé la porte : la loupe est affichée jusqu'à son relâchement. */
+      __publicField(this, "armed", false);
+      __publicField(this, "bound", false);
+      __publicField(this, "pointers", /* @__PURE__ */ new Set());
+      __publicField(this, "finger", null);
+      __publicField(this, "raf", 0);
+      __publicField(this, "prevTouchAction", "");
+      __publicField(this, "onDown", (evt) => {
+        if (!isTouchPointerType(evt.pointerType)) return;
+        markTouchSeen();
+        if (evt.isPrimary) this.pointers.clear();
+        this.pointers.add(evt.pointerId);
+        const p = this.local(evt);
+        this.finger = p;
+        if (this.pointers.size === 1) {
+          this.armed = [...this.users].some((u) => !u.gate || u.gate([p.x, p.y]));
+        }
+        if (this.armed) this.show();
+      });
+      __publicField(this, "onMove", (evt) => {
+        if (!isTouchPointerType(evt.pointerType)) return;
+        if (!this.pointers.has(evt.pointerId)) {
+          if (!this.armed) return;
+          this.pointers.add(evt.pointerId);
+        }
+        this.finger = this.local(evt);
+      });
+      /** Fenêtre masquée / perdue : plus de pointeurs fiables. */
+      __publicField(this, "onInterrupt", () => {
+        this.pointers.clear();
+        this.hide();
+      });
+      /** Touché sur le canvas de la carte : pas de geste natif (sélection, callout, défilement). */
+      __publicField(this, "onTouchBlock", (evt) => {
+        if (evt.cancelable && evt.target instanceof HTMLCanvasElement) evt.preventDefault();
+      });
+      __publicField(this, "onContextMenu", (evt) => {
+        if (this.pointers.size) evt.preventDefault();
+      });
+      __publicField(this, "onEnd", (evt) => {
+        this.pointers.delete(evt.pointerId);
+        if (!this.pointers.size) this.hide();
+      });
+      __publicField(this, "frame", () => {
+        this.raf = 0;
+        if (this.root.hidden || !this.finger) return;
+        try {
+          this.render(this.finger);
+        } catch {
+        }
+        this.raf = requestAnimationFrame(this.frame);
+      });
+      this.map = map;
+      this.root = document.createElement("div");
+      this.root.className = "ec-touch-magnifier";
+      this.root.hidden = true;
+      this.root.setAttribute("aria-hidden", "true");
+      this.canvas = document.createElement("canvas");
+      this.canvas.className = "ec-touch-magnifier__canvas";
+      this.canvas.style.display = "block";
+      this.canvas.style.width = this.canvas.style.height = "100%";
+      this.root.append(this.canvas);
+    }
+    acquire(gate) {
+      const user = { gate };
+      this.users.add(user);
+      if (this.users.size === 1) this.bind();
+      return () => {
+        if (!this.users.delete(user)) return;
+        if (!this.users.size) this.unbind();
+      };
+    }
+    destroy() {
+      this.users.clear();
+      this.unbind();
+    }
+    viewport() {
+      return this.map.getViewport();
+    }
+    bind() {
+      if (this.bound) return;
+      const vp = this.viewport();
+      document.body.appendChild(this.root);
+      this.prevTouchAction = vp.style.touchAction;
+      vp.style.touchAction = "none";
+      vp.addEventListener("contextmenu", this.onContextMenu, true);
+      vp.style.setProperty("-webkit-touch-callout", "none");
+      vp.style.setProperty("-webkit-user-select", "none");
+      vp.style.setProperty("user-select", "none");
+      vp.addEventListener("touchstart", this.onTouchBlock, { capture: true, passive: false });
+      vp.addEventListener("touchmove", this.onTouchBlock, { capture: true, passive: false });
+      vp.addEventListener("pointerdown", this.onDown, true);
+      window.addEventListener("pointermove", this.onMove, true);
+      document.addEventListener("visibilitychange", this.onInterrupt);
+      for (const type of END_EVENTS) window.addEventListener(type, this.onEnd, true);
+      this.bound = true;
+    }
+    unbind() {
+      if (!this.bound) return;
+      const vp = this.viewport();
+      vp.removeEventListener("contextmenu", this.onContextMenu, true);
+      vp.removeEventListener("touchstart", this.onTouchBlock, true);
+      vp.removeEventListener("touchmove", this.onTouchBlock, true);
+      vp.removeEventListener("pointerdown", this.onDown, true);
+      window.removeEventListener("pointermove", this.onMove, true);
+      document.removeEventListener("visibilitychange", this.onInterrupt);
+      for (const type of END_EVENTS) window.removeEventListener(type, this.onEnd, true);
+      vp.style.touchAction = this.prevTouchAction;
+      vp.style.removeProperty("-webkit-touch-callout");
+      vp.style.removeProperty("-webkit-user-select");
+      vp.style.removeProperty("user-select");
+      this.root.remove();
+      this.hide();
+      this.pointers.clear();
+      this.bound = false;
+    }
+    local(evt) {
+      const rect = this.viewport().getBoundingClientRect();
+      return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+    }
+    show() {
+      this.root.hidden = false;
+      if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+    }
+    hide() {
+      this.armed = false;
+      this.root.hidden = true;
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.finger = null;
+    }
+    render(finger) {
+      const vp = this.viewport();
+      const rect = vp.getBoundingClientRect();
+      const place = magnifierPlacement(finger, { width: vp.clientWidth, height: vp.clientHeight });
+      this.root.style.width = this.root.style.height = `${SIZE}px`;
+      this.root.style.transform = `translate(${rect.left + place.left}px, ${rect.top + place.top}px)`;
+      const dpr = window.devicePixelRatio || 1;
+      const px = Math.round((SIZE - 2 * BORDER) * dpr);
+      if (this.canvas.width !== px) this.canvas.width = this.canvas.height = px;
+      const ctx = this.canvas.getContext("2d");
+      if (!ctx) return;
+      const canvases = [...vp.querySelectorAll("canvas")].filter((c) => !this.root.contains(c));
+      const firstFeature = canvases.findIndex(
+        (c) => {
+          var _a;
+          return /(^|\s)ec-sketch/.test(((_a = c.parentElement) == null ? void 0 : _a.className) ?? "");
+        }
+      );
+      mergeMapLayerCanvases(vp, ctx, dpr, {
+        baseTransform: [
+          ZOOM,
+          0,
+          0,
+          ZOOM,
+          px / 2 - ZOOM * finger.x * dpr,
+          px / 2 - ZOOM * finger.y * dpr
+        ],
+        layerCanvases: canvases,
+        opacityFactor: (c) => firstFeature >= 0 && canvases.indexOf(c) >= firstFeature ? FEATURE_OPACITY : 1
+      });
+      drawCrosshair(ctx, px / 2, dpr);
+    }
+  }
+  function drawCrosshair(ctx, center, dpr) {
+    const arm = 11 * dpr;
+    const stroke = (color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width * dpr;
+      ctx.lineCap = "butt";
+      ctx.beginPath();
+      ctx.moveTo(center - arm, center);
+      ctx.lineTo(center + arm, center);
+      ctx.moveTo(center, center - arm);
+      ctx.lineTo(center, center + arm);
+      ctx.stroke();
+    };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    stroke("#ffffff", 4);
+    stroke("#e1000f", 2);
+  }
+  const SKETCH_TEXT_PROP = "ec-sketch-text";
+  const DEFAULTS$1 = {
+    text: "Texte",
+    fontSize: 14,
+    fontColor: "#000091",
+    strokeColor: "#ffffff",
+    rotation: 0
+  };
+  function clampRotationDeg(value) {
+    if (!Number.isFinite(value)) return DEFAULTS$1.rotation;
+    let deg = (value % 360 + 360) % 360;
+    if (deg > 180) deg -= 360;
+    return Math.round(deg * 10) / 10;
+  }
+  function sketchTextHitRadiusPx(attrs) {
+    const halfH = attrs.fontSize * 1.33 * 0.55;
+    const halfW = Math.max(attrs.text.length * attrs.fontSize * 0.35, 14);
+    return Math.hypot(halfW, halfH) + 6;
+  }
+  function isSketchTextFeature(feature) {
+    return Boolean(feature.get(SKETCH_TEXT_PROP)) || Boolean(feature.get("text"));
+  }
+  function isNearSketchText(feature, coord, mapResolution) {
+    if (!isSketchTextFeature(feature)) return false;
+    const geom = feature.getGeometry();
+    if (!(geom instanceof Point)) return false;
+    const attrs = getSketchTextAttrs(feature);
+    const radius = sketchTextHitRadiusPx(attrs) * mapResolution;
+    const c = geom.getCoordinates();
+    return Math.hypot(coord[0] - c[0], coord[1] - c[1]) <= radius;
+  }
+  function sketchTextStyle(attrs = {}) {
+    const text = attrs.text || DEFAULTS$1.text;
+    const fontSize = attrs.fontSize ?? DEFAULTS$1.fontSize;
+    const fontColor = attrs.fontColor || DEFAULTS$1.fontColor;
+    const strokeColor = attrs.strokeColor || DEFAULTS$1.strokeColor;
+    const rotationDeg = attrs.rotation ?? DEFAULTS$1.rotation;
+    return new Style({
+      text: new Text({
+        text,
+        font: `${fontSize}pt Marianne, Calibri, sans-serif`,
+        fill: new Fill({ color: fontColor }),
+        stroke: new Stroke({ color: strokeColor, width: 3 }),
+        textAlign: "center",
+        textBaseline: "middle",
+        rotation: rotationDeg * Math.PI / 180,
+        rotateWithView: false
+      })
+    });
+  }
+  function getSketchTextAttrs(feature) {
+    var _a, _b;
+    const stored = feature.get(SKETCH_TEXT_PROP);
+    const fromStyle = feature.getStyle();
+    let text = (stored == null ? void 0 : stored.text) ?? String(feature.get("text") ?? DEFAULTS$1.text);
+    let fontSize = (stored == null ? void 0 : stored.fontSize) ?? DEFAULTS$1.fontSize;
+    let fontColor = (stored == null ? void 0 : stored.fontColor) ?? DEFAULTS$1.fontColor;
+    let strokeColor = (stored == null ? void 0 : stored.strokeColor) ?? DEFAULTS$1.strokeColor;
+    let rotation = (stored == null ? void 0 : stored.rotation) ?? DEFAULTS$1.rotation;
+    if (fromStyle instanceof Style) {
+      const t = fromStyle.getText();
+      if (t) {
+        const rawText = t.getText();
+        if (typeof rawText === "string" && rawText) text = rawText;
+        else if (Array.isArray(rawText) && rawText.length) text = rawText.join("");
+        const fill = (_a = t.getFill()) == null ? void 0 : _a.getColor();
+        if (typeof fill === "string") fontColor = fill;
+        const stroke = (_b = t.getStroke()) == null ? void 0 : _b.getColor();
+        if (typeof stroke === "string" && (stored == null ? void 0 : stored.strokeColor) === void 0) {
+          strokeColor = stroke;
+        }
+        const font = t.getFont() || "";
+        const m = /(\d+(?:\.\d+)?)\s*pt/i.exec(font);
+        if (m) fontSize = Number(m[1]);
+        if ((stored == null ? void 0 : stored.rotation) === void 0) {
+          const rad = t.getRotation();
+          if (typeof rad === "number" && Number.isFinite(rad)) {
+            rotation = clampRotationDeg(rad * 180 / Math.PI);
+          }
+        }
+      }
+    }
+    return {
+      text,
+      fontSize,
+      fontColor,
+      strokeColor,
+      rotation: clampRotationDeg(rotation)
+    };
+  }
+  function applySketchTextStyle(feature, attrs) {
+    const normalized = {
+      ...DEFAULTS$1,
+      ...attrs,
+      strokeColor: attrs.strokeColor || DEFAULTS$1.strokeColor,
+      rotation: clampRotationDeg(attrs.rotation)
+    };
+    feature.set(SKETCH_TEXT_PROP, { ...normalized });
+    feature.set("text", normalized.text);
+    feature.setStyle(sketchTextStyle(normalized));
+    feature.changed();
+  }
+  const FEATURE_STYLE_PROP = "ec-feature-style";
+  const DEFAULTS = {
+    kind: "polygon",
+    strokeColor: "#000091",
+    strokeWidth: 2,
+    fillColor: SKETCH_AREA_FILL,
+    radius: 6,
+    text: "Texte",
+    fontSize: 14,
+    fontColor: "#000091",
+    textStrokeColor: "#ffffff",
+    textStrokeWidth: 3,
+    rotation: 0,
+    lineDash: 0,
+    lineCap: "round",
+    lineJoin: "round",
+    lineDashOffset: 0,
+    miterLimit: 10,
+    fontFamily: "Marianne, Calibri, sans-serif",
+    fontBold: false,
+    fontItalic: false,
+    pointShape: "circle",
+    pointRotation: 0,
+    zIndex: 0
+  };
+  function defaultFeatureStyleAttrs(kind) {
+    const base = { ...DEFAULTS, kind };
+    if (kind === "disc") {
+      return { ...defaultFeatureStyleAttrs("polygon"), kind: "disc" };
+    }
+    if (kind === "circle") {
+      return { ...base, fillColor: "rgba(0, 0, 0, 0)" };
+    }
+    if (kind === "point") {
+      return { ...base, fillColor: "#000091", strokeColor: "#ffffff" };
+    }
+    if (kind === "text") {
+      return {
+        ...base,
+        strokeColor: "#ffffff",
+        strokeWidth: 0,
+        fillColor: "rgba(0, 0, 0, 0)"
+      };
+    }
+    if (kind === "line") {
+      return { ...base, fillColor: "rgba(0, 0, 0, 0)" };
+    }
+    return base;
+  }
+  function featureStyleKindOf(feature) {
+    if (isSketchTextFeature(feature)) return "text";
+    const geom = feature.getGeometry();
+    if (!geom) return "polygon";
+    if (geom instanceof Circle) {
+      return getCircleKind(feature) === "disc" ? "disc" : "circle";
+    }
+    const t = geom.getType();
+    if (t === "Point" || t === "MultiPoint") return "point";
+    if (t === "LineString" || t === "MultiLineString") return "line";
+    return "polygon";
+  }
+  function coerceAttrs(kind, partial) {
+    const defaults2 = defaultFeatureStyleAttrs(kind);
+    if (!partial || typeof partial !== "object") return defaults2;
+    const { fontWeight, fontStyle, ...rest } = partial;
+    const merged = { ...defaults2, ...rest, kind };
+    if (typeof rest.fontBold !== "boolean" && fontWeight != null) {
+      merged.fontBold = fontWeight === "bold" || fontWeight === "700" || fontWeight === "600" || fontWeight === "500";
+    }
+    if (typeof rest.fontItalic !== "boolean" && fontStyle != null) {
+      merged.fontItalic = fontStyle === "italic" || fontStyle === "oblique";
+    }
+    return merged;
+  }
+  function cssFont(attrs) {
+    const style = attrs.fontItalic ? "italic" : "normal";
+    const weight = attrs.fontBold ? "bold" : "normal";
+    return `${style} ${weight} ${attrs.fontSize}pt ${attrs.fontFamily}`;
+  }
+  function getFeatureStyleAttrs(feature) {
+    const kind = featureStyleKindOf(feature);
+    const stored = feature.get(FEATURE_STYLE_PROP);
+    const textStored = feature.get(SKETCH_TEXT_PROP);
+    const base = coerceAttrs(kind, stored);
+    return {
+      ...base,
+      kind,
+      text: (stored == null ? void 0 : stored.text) ?? (textStored == null ? void 0 : textStored.text) ?? String(feature.get("text") ?? base.text),
+      fontSize: (stored == null ? void 0 : stored.fontSize) ?? (textStored == null ? void 0 : textStored.fontSize) ?? base.fontSize,
+      fontColor: (stored == null ? void 0 : stored.fontColor) ?? (textStored == null ? void 0 : textStored.fontColor) ?? base.fontColor,
+      textStrokeColor: (stored == null ? void 0 : stored.textStrokeColor) ?? (textStored == null ? void 0 : textStored.strokeColor) ?? base.textStrokeColor,
+      rotation: clampRotationDeg((stored == null ? void 0 : stored.rotation) ?? (textStored == null ? void 0 : textStored.rotation) ?? base.rotation)
+    };
+  }
+  function strokeFromAttrs(attrs) {
+    const dash = attrs.lineDash > 0 ? [attrs.lineDash, attrs.lineDash] : void 0;
+    return new Stroke({
+      color: attrs.strokeColor,
+      width: attrs.strokeWidth,
+      lineCap: attrs.lineCap,
+      lineJoin: attrs.lineJoin,
+      lineDash: dash,
+      lineDashOffset: attrs.lineDashOffset,
+      miterLimit: attrs.miterLimit
+    });
+  }
+  function pointImageFromAttrs(attrs) {
+    const fill = new Fill({ color: attrs.fillColor });
+    const stroke = new Stroke({
+      color: attrs.strokeColor,
+      width: attrs.strokeWidth
+    });
+    const rotation = attrs.pointRotation * Math.PI / 180;
+    if (attrs.pointShape === "square") {
+      return new RegularShape({
+        fill,
+        stroke,
+        points: 4,
+        radius: attrs.radius,
+        angle: Math.PI / 4,
+        rotation
+      });
+    }
+    if (attrs.pointShape === "triangle") {
+      return new RegularShape({
+        fill,
+        stroke,
+        points: 3,
+        radius: attrs.radius,
+        rotation
+      });
+    }
+    if (attrs.pointShape === "star") {
+      return new RegularShape({
+        fill,
+        stroke,
+        points: 5,
+        radius: attrs.radius,
+        radius2: attrs.radius / 2,
+        rotation
+      });
+    }
+    return new CircleStyle({
+      radius: attrs.radius,
+      fill,
+      stroke
+    });
+  }
+  function buildFeatureStyle(attrs) {
+    if (attrs.kind === "text") {
+      return new Style({
+        zIndex: attrs.zIndex || void 0,
+        text: new Text({
+          text: attrs.text || DEFAULTS.text,
+          font: cssFont(attrs),
+          fill: new Fill({ color: attrs.fontColor }),
+          stroke: new Stroke({
+            color: attrs.textStrokeColor,
+            width: attrs.textStrokeWidth
+          }),
+          textAlign: "center",
+          textBaseline: "middle",
+          rotation: clampRotationDeg(attrs.rotation) * Math.PI / 180,
+          rotateWithView: false
+        })
+      });
+    }
+    if (attrs.kind === "point") {
+      return new Style({
+        zIndex: attrs.zIndex || void 0,
+        image: pointImageFromAttrs(attrs)
+      });
+    }
+    if (attrs.kind === "line") {
+      return new Style({
+        zIndex: attrs.zIndex || void 0,
+        stroke: strokeFromAttrs(attrs)
+      });
+    }
+    return new Style({
+      zIndex: attrs.zIndex || void 0,
+      fill: new Fill({ color: attrs.fillColor }),
+      stroke: strokeFromAttrs(attrs),
+      image: new CircleStyle({
+        radius: 5,
+        fill: new Fill({ color: attrs.strokeColor })
+      })
+    });
+  }
+  function restoreFeatureVisual(feature) {
+    if (feature.get(FEATURE_STYLE_PROP) || isSketchTextFeature(feature)) {
+      feature.setStyle(buildFeatureStyle(getFeatureStyleAttrs(feature)));
+    } else {
+      feature.setStyle(void 0);
+    }
+    feature.changed();
+  }
+  function applyFeatureHoverVisual(feature) {
+    const attrs = getFeatureStyleAttrs(feature);
+    const boosted = {
+      ...attrs,
+      strokeWidth: attrs.strokeWidth + 2,
+      textStrokeWidth: attrs.textStrokeWidth + 1,
+      radius: attrs.kind === "point" ? attrs.radius + 1.5 : attrs.radius,
+      zIndex: (attrs.zIndex || 0) + 500
+    };
+    feature.setStyle(buildFeatureStyle(boosted));
+    feature.changed();
+  }
+  function applyFeatureStyle(feature, attrs) {
+    const kind = attrs.kind || featureStyleKindOf(feature);
+    const normalized = coerceAttrs(kind, {
+      ...attrs,
+      kind,
+      rotation: clampRotationDeg(attrs.rotation)
+    });
+    feature.set(FEATURE_STYLE_PROP, { ...normalized });
+    if (kind === "text") {
+      feature.set(SKETCH_TEXT_PROP, {
+        text: normalized.text,
+        fontSize: normalized.fontSize,
+        fontColor: normalized.fontColor,
+        strokeColor: normalized.textStrokeColor,
+        rotation: normalized.rotation
+      });
+      feature.set("text", normalized.text);
+    }
+    feature.setStyle(buildFeatureStyle(normalized));
+    feature.changed();
+  }
+  function restoreFeatureStyleFromProperties(feature) {
+    const stored = feature.get(FEATURE_STYLE_PROP);
+    const text = feature.get(SKETCH_TEXT_PROP) || feature.get("text");
+    if (!stored && !text) return false;
+    applyFeatureStyle(feature, getFeatureStyleAttrs(feature));
+    return true;
+  }
+  function restoreFeaturesStyles(features) {
+    for (const f of features) restoreFeatureStyleFromProperties(f);
+  }
+  function featureStylePopupAnchorCandidates(feature) {
+    const geom = feature.getGeometry();
+    if (!geom) return [];
+    if (geom instanceof Point) return [geom.getCoordinates()];
+    if (geom instanceof MultiPoint) return geom.getCoordinates();
+    if (geom instanceof Circle) return [geom.getCenter()];
+    if (geom instanceof LineString) {
+      const coords = geom.getCoordinates();
+      return coords.length ? coords : [];
+    }
+    if (geom instanceof MultiLineString) {
+      return geom.getCoordinates().flat();
+    }
+    if (geom instanceof Polygon) {
+      const interior = geom.getInteriorPoint().getCoordinates().slice(0, 2);
+      const ring = geom.getCoordinates()[0] || [];
+      const verts = ring.length > 1 ? ring.slice(0, -1) : ring;
+      return [interior, ...verts];
+    }
+    if (geom instanceof MultiPolygon) {
+      const out = [];
+      for (const poly of geom.getPolygons()) {
+        const interior = poly.getInteriorPoint().getCoordinates().slice(0, 2);
+        out.push(interior);
+        const ring = poly.getCoordinates()[0] || [];
+        if (ring.length > 1) out.push(...ring.slice(0, -1));
+        else out.push(...ring);
+      }
+      return out;
+    }
+    const extent = geom.getExtent();
+    return [[(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2]];
+  }
+  function featureStylePopupAnchor(feature, mapSize, getPixel) {
+    const geom = feature.getGeometry();
+    if (geom instanceof Circle) {
+      return geom.getCenter();
+    }
+    if (geom instanceof LineString) {
+      const coords = geom.getCoordinates();
+      return coords.length ? coords[coords.length - 1] : null;
+    }
+    if (geom instanceof MultiLineString) {
+      const lines = geom.getCoordinates();
+      const lastLine = lines[lines.length - 1];
+      return (lastLine == null ? void 0 : lastLine.length) ? lastLine[lastLine.length - 1] : null;
+    }
+    const candidates = featureStylePopupAnchorCandidates(feature);
+    if (!candidates.length) return null;
+    if (!mapSize || !getPixel) {
+      return candidates[0];
+    }
+    const scored = candidates.map((c, index) => {
+      const p = getPixel(c);
+      const onScreen = Boolean(
+        p && p[0] >= 0 && p[1] >= 0 && p[0] <= mapSize[0] && p[1] <= mapSize[1]
+      );
+      return {
+        c,
+        p,
+        onScreen,
+        index,
+        // Plus haut à l’écran = meilleur pour une popup au-dessus
+        topRank: p ? p[1] : Number.POSITIVE_INFINITY
+      };
+    });
+    const pool = scored.filter((s) => s.onScreen);
+    const use = pool.length ? pool : scored;
+    const interior = use.find((s) => s.index === 0);
+    if (interior && interior.onScreen) return interior.c;
+    use.sort((a, b) => a.topRank - b.topRank || a.index - b.index);
+    return use[0].c;
+  }
+  function resolveStylePopupAnchor(feature, options) {
+    const geom = feature.getGeometry();
+    if (geom instanceof Circle && getCircleKind(feature) === "disc") {
+      return geom.getCenter().slice();
+    }
+    if (options == null ? void 0 : options.clickAnchor) return options.clickAnchor;
+    return featureStylePopupAnchor(feature, options == null ? void 0 : options.mapSize, options == null ? void 0 : options.getPixel);
+  }
+  const BLUE = "#000091";
+  function cursorUrl(svg) {
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 12 12, pointer`;
+  }
+  const TRANSLATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="${BLUE}" d="M13 5.83V11h5.17l-1.59-1.59L18 8l4 4-4 4-1.41-1.41L18.17 13H13v5.17l1.59-1.59L16 18l-4 4-4-4 1.41-1.41L11 18.17V13H5.83l1.59 1.59L6 16l-4-4 4-4 1.41 1.41L5.83 11H11V5.83L9.41 7.41 8 6l4-4 4 4-1.41 1.41L13 5.83z"/></svg>`;
+  const ROTATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="${BLUE}" d="M12 5V1L7 6l5 5V7c2.76 0 5 2.24 5 5 0 .65-.13 1.28-.36 1.86l1.53 1.53C18.7 14.34 19 13.2 19 12c0-3.87-3.13-7-7-7zM6 12c0-.65.13-1.28.36-1.86L4.83 8.61C4.3 9.66 4 10.8 4 12c0 3.87 3.13 7 7 7v4l5-5-5-5v4c-2.76 0-5-2.24-5-5z"/></svg>`;
+  const SKETCH_MODIFY_TRANSLATE_CURSOR = cursorUrl(TRANSLATE_SVG);
+  const SKETCH_MODIFY_ROTATE_CURSOR = cursorUrl(ROTATE_SVG);
+  const SKETCH_MODIFY_ROTATE_GRABBING_CURSOR = cursorUrl(ROTATE_SVG).replace(
+    "pointer",
+    "grabbing"
+  );
+  const HANDLE_BLUE = "#000091";
+  const RESIZE_FILL = "#fff";
+  const LINE_TRANSLATE_HIT_PX = 10;
+  const CIRCLE_EDGE_TOL_PX = 12;
+  const SHAPE_VERTEX_HIT_PX = 10;
+  const RESIZE_ICON = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">
+      <rect x="1" y="1" width="12" height="12" rx="1" fill="${RESIZE_FILL}" stroke="${HANDLE_BLUE}" stroke-width="2"/>
+    </svg>`
+  );
+  const RESIZE_HANDLE_STYLE = new Style({
+    image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 1.2 }),
+    zIndex: 1
+  });
+  const TOUCH_RESIZE_HANDLE_STYLE = new Style({
+    image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 2 }),
+    zIndex: 1
+  });
+  function rotateCoordinate(coord, angle, origin) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const dx = coord[0] - origin[0];
+    const dy = coord[1] - origin[1];
+    return [origin[0] + dx * cos - dy * sin, origin[1] + dx * sin + dy * cos];
+  }
+  function rotateGeometry(geom, angle, origin) {
+    if (geom instanceof Point) {
+      geom.setCoordinates(rotateCoordinate(geom.getCoordinates(), angle, origin));
+      return;
+    }
+    if (geom instanceof LineString) {
+      geom.setCoordinates(geom.getCoordinates().map((c) => rotateCoordinate(c, angle, origin)));
+      return;
+    }
+    if (geom instanceof Polygon) {
+      geom.setCoordinates(
+        geom.getCoordinates().map((ring) => ring.map((c) => rotateCoordinate(c, angle, origin)))
+      );
+    }
+  }
+  function featureCentroid(geom) {
+    return getCenter(geom.getExtent());
+  }
+  function angleBetween(origin, point) {
+    return Math.atan2(point[1] - origin[1], point[0] - origin[0]);
+  }
+  function resolutionOf(map) {
+    return map.getView().getResolution() ?? 1;
+  }
+  function distPointToSegment(p, a, b) {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    if (len2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+    let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+  }
+  function isNearGeometryVertex(feature, coord, res) {
+    const geom = feature.getGeometry();
+    if (!geom) return false;
+    const tol = SHAPE_VERTEX_HIT_PX * res;
+    if (geom instanceof Point) return true;
+    if (geom instanceof LineString) {
+      for (const c of geom.getCoordinates()) {
+        if (distToCenter(c, coord) <= tol) return true;
+      }
+      return false;
+    }
+    if (geom instanceof Polygon) {
+      const ring = geom.getLinearRing(0);
+      if (!ring) return false;
+      for (const c of ring.getCoordinates()) {
+        if (distToCenter(c, coord) <= tol) return true;
+      }
+    }
+    return false;
+  }
+  function distToLineString(line, coord) {
+    const coords = line.getCoordinates();
+    let min = Infinity;
+    for (let i = 0; i < coords.length - 1; i++) {
+      min = Math.min(min, distPointToSegment(coord, coords[i], coords[i + 1]));
+    }
+    return min;
+  }
+  function bboxPolygonFromExtent(extent) {
+    const [minX, minY, maxX, maxY] = extent;
+    return new Polygon([
+      [
+        [minX, minY],
+        [minX, maxY],
+        [maxX, maxY],
+        [maxX, minY],
+        [minX, minY]
+      ]
+    ]);
+  }
+  function applyBBoxResize(extent, role, coord) {
+    let [minX, minY, maxX, maxY] = extent;
+    const minSize = 1e-6;
+    switch (role) {
+      case "resize-nw":
+        minX = Math.min(coord[0], maxX - minSize);
+        maxY = Math.max(coord[1], minY + minSize);
+        break;
+      case "resize-n":
+        maxY = Math.max(coord[1], minY + minSize);
+        break;
+      case "resize-ne":
+        maxX = Math.max(coord[0], minX + minSize);
+        maxY = Math.max(coord[1], minY + minSize);
+        break;
+      case "resize-e":
+        maxX = Math.max(coord[0], minX + minSize);
+        break;
+      case "resize-se":
+        maxX = Math.max(coord[0], minX + minSize);
+        minY = Math.min(coord[1], maxY - minSize);
+        break;
+      case "resize-s":
+        minY = Math.min(coord[1], maxY - minSize);
+        break;
+      case "resize-sw":
+        minX = Math.min(coord[0], maxX - minSize);
+        minY = Math.min(coord[1], maxY - minSize);
+        break;
+      case "resize-w":
+        minX = Math.min(coord[0], maxX - minSize);
+        break;
+    }
+    return [minX, minY, maxX, maxY];
+  }
+  function cursorForResizeRole(role) {
+    switch (role) {
+      case "resize-radius":
+        return "nesw-resize";
+      case "resize-n":
+      case "resize-s":
+        return "ns-resize";
+      case "resize-e":
+      case "resize-w":
+        return "ew-resize";
+      case "resize-ne":
+      case "resize-sw":
+        return "nesw-resize";
+      case "resize-nw":
+      case "resize-se":
+        return "nwse-resize";
+      default:
+        return "pointer";
+    }
+  }
+  function distToCenter(center, coord) {
+    return Math.hypot(coord[0] - center[0], coord[1] - center[1]);
+  }
+  function featureSupportsRotation(feature, mode) {
+    const geom = feature.getGeometry();
+    if (!geom) return false;
+    if (isSketchTextFeature(feature)) return true;
+    if (mode !== "line-polygon") return false;
+    return geom instanceof LineString || geom instanceof Polygon;
+  }
+  class TransformPointer extends PointerInteraction {
+    constructor(ctrl) {
+      super({
+        handleDownEvent: (evt) => ctrl.handleDown(evt),
+        handleDragEvent: (evt) => ctrl.handleDrag(evt),
+        handleUpEvent: (evt) => ctrl.handleUp(evt),
+        handleMoveEvent: (evt) => ctrl.handleMove(evt)
+      });
+    }
+  }
+  class ModifyTransformController {
+    constructor(opts) {
+      __publicField(this, "map");
+      __publicField(this, "dataSource");
+      __publicField(this, "dataLayer");
+      __publicField(this, "onChange");
+      __publicField(this, "onStyleEdit");
+      __publicField(this, "onStyleDismiss");
+      __publicField(this, "styleEditEnabled");
+      __publicField(this, "mode");
+      __publicField(this, "editMode", "shape");
+      __publicField(this, "active", false);
+      __publicField(this, "handleSource", new VectorSource({ wrapX: false }));
+      __publicField(this, "handleLayer");
+      __publicField(this, "pointer");
+      __publicField(this, "hovered", null);
+      __publicField(this, "hoverHighlighted", null);
+      __publicField(this, "dragging", null);
+      __publicField(this, "onViewChange", () => {
+        if (!this.active || this.dragging || !this.hovered) return;
+        if (this.mode === "bbox" && this.editMode === "shape") {
+          this.placeBBoxHandles(this.hovered);
+        }
+      });
+      __publicField(this, "styleSingleClickKey", null);
+      __publicField(this, "touchSelectKey", null);
+      __publicField(this, "releaseMagnifier", null);
+      /**
+       * Doigt : pas de survol, donc un tap sélectionne le rectangle (poignées de redimensionnement) ;
+       * un tap dans le vide les masque. Sans effet à la souris (le survol s’en charge).
+       */
+      __publicField(this, "onTouchSelectClick", (evt) => {
+        if (!this.active || !isTouchEvent(evt)) return;
+        if (this.editMode !== "shape" || this.mode !== "bbox") return;
+        if (this.findHandleAtPixel(evt.pixel, evt)) return;
+        const feature = this.findDataFeatureAtPixel(evt.pixel);
+        if (feature) {
+          this.hovered = feature;
+          this.placeBBoxHandles(feature);
+        } else {
+          this.hovered = null;
+          this.clearHandles();
+        }
+      });
+      __publicField(this, "onStyleSingleClick", (evt) => {
+        var _a, _b;
+        if (!this.active || this.editMode !== "style" || !this.styleEditEnabled) return;
+        const feature = this.findDataFeatureAtPixel(evt.pixel);
+        if (feature) {
+          (_a = this.onStyleEdit) == null ? void 0 : _a.call(this, feature, evt.coordinate);
+          return;
+        }
+        (_b = this.onStyleDismiss) == null ? void 0 : _b.call(this);
+      });
+      this.map = opts.map;
+      this.dataSource = opts.source;
+      this.dataLayer = opts.layer;
+      this.mode = opts.mode;
+      this.onChange = opts.onChange;
+      this.onStyleEdit = opts.onStyleEdit ?? null;
+      this.onStyleDismiss = opts.onStyleDismiss ?? null;
+      this.styleEditEnabled = Boolean(opts.onStyleEdit);
+      this.handleLayer = new VectorLayer({
+        source: this.handleSource,
+        zIndex: 1e4,
+        className: "ec-geometry-editor__transform-handles",
+        style: () => isTouchEnvironment() ? TOUCH_RESIZE_HANDLE_STYLE : RESIZE_HANDLE_STYLE,
+        updateWhileAnimating: true,
+        updateWhileInteracting: true
+      });
+      this.handleLayer.set("ec-transform-handles", true);
+      this.pointer = new TransformPointer(this);
+    }
+    setMode(mode) {
+      this.mode = mode;
+      this.clearHandles();
+      this.hovered = null;
+    }
+    setEditMode(mode) {
+      var _a;
+      if (this.editMode === "style" && mode !== "style") {
+        (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
+      }
+      this.clearHoverHighlight();
+      this.editMode = mode;
+      this.clearHandles();
+      this.hovered = null;
+      const el = this.map.getTargetElement();
+      if (el) el.style.cursor = "";
+      this.syncStyleSingleClickListener();
+    }
+    getEditMode() {
+      return this.editMode;
+    }
+    setActive(active) {
+      var _a, _b;
+      if (this.active === active) return;
+      this.active = active;
+      if (active) {
+        this.map.addLayer(this.handleLayer);
+        this.map.addInteraction(this.pointer);
+        this.touchSelectKey = this.map.on("singleclick", this.onTouchSelectClick);
+        this.releaseMagnifier = acquireTouchMagnifier(this.map, (pixel) => this.shouldMagnify(pixel));
+        this.map.getView().on("change:center", this.onViewChange);
+        this.map.getView().on("change:resolution", this.onViewChange);
+        this.map.on("change:size", this.onViewChange);
+        this.syncStyleSingleClickListener();
+      } else {
+        this.syncStyleSingleClickListener();
+        this.map.removeInteraction(this.pointer);
+        if (this.touchSelectKey) unByKey(this.touchSelectKey);
+        this.touchSelectKey = null;
+        (_a = this.releaseMagnifier) == null ? void 0 : _a.call(this);
+        this.releaseMagnifier = null;
+        this.map.removeLayer(this.handleLayer);
+        this.map.getView().un("change:center", this.onViewChange);
+        this.map.getView().un("change:resolution", this.onViewChange);
+        this.map.un("change:size", this.onViewChange);
+        this.clearHandles();
+        this.clearHoverHighlight();
+        this.hovered = null;
+        this.dragging = null;
+        (_b = this.onStyleDismiss) == null ? void 0 : _b.call(this);
+        const el = this.map.getTargetElement();
+        if (el) el.style.cursor = "";
+      }
+    }
+    destroy() {
+      this.setActive(false);
+    }
+    syncStyleSingleClickListener() {
+      if (this.styleSingleClickKey) {
+        unByKey(this.styleSingleClickKey);
+        this.styleSingleClickKey = null;
+      }
+      if (this.active && this.editMode === "style" && this.styleEditEnabled) {
+        this.styleSingleClickKey = this.map.on("singleclick", this.onStyleSingleClick);
+      }
+    }
+    usesVertexModify() {
+      return this.mode === "line-polygon" || this.mode === "point";
+    }
+    clearHandles() {
+      this.handleSource.clear(true);
+    }
+    usesHoverHighlight() {
+      return this.editMode === "translate" || this.editMode === "rotate" || this.editMode === "style";
+    }
+    clearHoverHighlight() {
+      if (!this.hoverHighlighted) return;
+      restoreFeatureVisual(this.hoverHighlighted);
+      this.hoverHighlighted = null;
+    }
+    shouldHoverHighlightFeature(feature) {
+      if (this.editMode !== "rotate") return true;
+      if (isSketchTextFeature(feature)) return true;
+      const geom = feature.getGeometry();
+      if (geom instanceof Point) return false;
+      if (geom instanceof Circle && getCircleKind(feature) === "disc") return false;
+      return featureSupportsRotation(feature, this.mode);
+    }
+    syncHoverHighlight(feature) {
+      if (!feature || !this.usesHoverHighlight() || !this.shouldHoverHighlightFeature(feature)) {
+        this.clearHoverHighlight();
+        return;
+      }
+      if (this.hoverHighlighted === feature) return;
+      if (this.hoverHighlighted) restoreFeatureVisual(this.hoverHighlighted);
+      this.hoverHighlighted = feature;
+      applyFeatureHoverVisual(feature);
+    }
+    isHandleFeature(feature) {
+      return Boolean(feature.get("role")) && this.handleSource.hasFeature(feature);
+    }
+    /**
+     * Loupe seulement quand un sous-outil de manipulation est actif ET que le toucher vise un élément
+     * (poignée ou feature) : pas pour « Modifier » seul, ni pour un toucher dans le vide, ni pour le style.
+     */
+    shouldMagnify(pixel) {
+      if (!this.active || this.editMode === "idle" || this.editMode === "style") return false;
+      if (this.editMode === "shape" && this.mode === "bbox" && this.findHandleAtPixel(pixel)) {
+        return true;
+      }
+      return this.findDataFeatureAtPixel(pixel) !== null;
+    }
+    findHandleAtPixel(pixel, evt) {
+      let found = null;
+      this.map.forEachFeatureAtPixel(
+        pixel,
+        (feature) => {
+          if (this.isHandleFeature(feature)) {
+            found = feature;
+            return true;
+          }
+          return void 0;
+        },
+        {
+          layerFilter: (layer) => layer === this.handleLayer,
+          hitTolerance: touchTolerance(18, evt)
+        }
+      );
+      return found;
+    }
+    findDataFeatureAtPixel(pixel) {
+      let found = null;
+      this.map.forEachFeatureAtPixel(
+        pixel,
+        (feature) => {
+          if (this.isHandleFeature(feature)) return void 0;
+          const f = feature;
+          if (!this.dataSource.hasFeature(f)) return void 0;
+          const geom = f.getGeometry();
+          if (this.mode === "bbox") {
+            if (geom instanceof Polygon) {
+              found = f;
+              return true;
+            }
+            return void 0;
+          }
+          if (this.mode === "point") {
+            if (geom instanceof Point) {
+              found = f;
+              return true;
+            }
+            return void 0;
+          }
+          if (this.mode === "circle" || this.mode === "disc") {
+            if (geom instanceof Circle) {
+              found = f;
+              return true;
+            }
+            return void 0;
+          }
+          if (geom instanceof Circle) {
+            found = f;
+            return true;
+          }
+          const t = geom == null ? void 0 : geom.getType();
+          if (t === "LineString" || t === "Polygon" || t === "Point") {
+            found = f;
+            return true;
+          }
+          return void 0;
+        },
+        {
+          layerFilter: (layer) => layer === this.dataLayer,
+          hitTolerance: 28
+        }
+      );
+      if (found) return found;
+      const coord = this.map.getCoordinateFromPixel(pixel);
+      if (!coord) return null;
+      const res = resolutionOf(this.map);
+      for (const f of this.dataSource.getFeatures()) {
+        const feature = f;
+        if (!isNearSketchText(feature, coord, res)) continue;
+        if (this.mode === "point" || this.mode === "line-polygon") return feature;
+      }
+      return null;
+    }
+    placeBBoxHandles(feature) {
+      this.clearHandles();
+      const geom = feature.getGeometry();
+      if (!(geom instanceof Polygon) || this.mode !== "bbox") return;
+      const extent = geom.getExtent();
+      const [minX, minY, maxX, maxY] = extent;
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+      const add2 = (role, coord) => {
+        const f = new Feature({ geometry: new Point(coord) });
+        f.set("role", role);
+        this.handleSource.addFeature(f);
+      };
+      add2("resize-nw", [minX, maxY]);
+      add2("resize-n", [midX, maxY]);
+      add2("resize-ne", [maxX, maxY]);
+      add2("resize-e", [maxX, midY]);
+      add2("resize-se", [maxX, minY]);
+      add2("resize-s", [midX, minY]);
+      add2("resize-sw", [minX, minY]);
+      add2("resize-w", [minX, midY]);
+    }
+    isNearHoveredCircleEdge(coord, evt) {
+      var _a;
+      const geom = (_a = this.hovered) == null ? void 0 : _a.getGeometry();
+      if (!(geom instanceof Circle)) return false;
+      const tol = touchTolerance(CIRCLE_EDGE_TOL_PX, evt) * resolutionOf(this.map);
+      return isNearCircleEdge(geom, coord, tol);
+    }
+    canTranslateFeatureAt(feature, coord, lineTolPx = LINE_TRANSLATE_HIT_PX) {
+      const geom = feature.getGeometry();
+      if (!geom || !coord) return false;
+      const res = resolutionOf(this.map);
+      if (geom instanceof Point && isSketchTextFeature(feature)) {
+        return isNearSketchText(feature, coord, res);
+      }
+      if (geom instanceof Point) return true;
+      if (geom instanceof LineString) {
+        return distToLineString(geom, coord) <= lineTolPx * res;
+      }
+      if (geom instanceof Polygon) {
+        return geom.intersectsCoordinate(coord);
+      }
+      if (geom instanceof Circle) {
+        return distToCenter(geom.getCenter(), coord) <= geom.getRadius();
+      }
+      return false;
+    }
+    updateCursor(el, feature, coord) {
+      if (!feature || !coord) {
+        el.style.cursor = "";
+        return;
+      }
+      if (this.editMode === "style") {
+        el.style.cursor = "pointer";
+        return;
+      }
+      if (this.editMode === "rotate") {
+        if (featureSupportsRotation(feature, this.mode)) {
+          el.style.cursor = SKETCH_MODIFY_ROTATE_CURSOR;
+        } else {
+          el.style.cursor = "";
+        }
+        return;
+      }
+      const geom = feature.getGeometry();
+      if (this.editMode === "shape") {
+        if (isSketchTextFeature(feature)) {
+          el.style.cursor = "";
+          return;
+        }
+        if (geom instanceof Circle && this.isNearHoveredCircleEdge(coord)) {
+          el.style.cursor = cursorForResizeRole("resize-radius");
+          return;
+        }
+        const res = resolutionOf(this.map);
+        if (isNearGeometryVertex(feature, coord, res)) {
+          el.style.cursor = "pointer";
+          return;
+        }
+        el.style.cursor = "";
+        return;
+      }
+      if (this.editMode === "translate") {
+        el.style.cursor = SKETCH_MODIFY_TRANSLATE_CURSOR;
+        return;
+      }
+      el.style.cursor = "";
+    }
+    handleMove(evt) {
+      if (!this.active || this.dragging) return;
+      const el = this.map.getTargetElement();
+      if (!el) return;
+      if (this.editMode === "idle") {
+        this.hovered = null;
+        this.clearHandles();
+        this.clearHoverHighlight();
+        el.style.cursor = "";
+        return;
+      }
+      if (this.editMode === "shape" && this.mode === "bbox") {
+        const handle = this.findHandleAtPixel(evt.pixel, evt);
+        if (handle) {
+          el.style.cursor = cursorForResizeRole(handle.get("role"));
+          return;
+        }
+      }
+      const feature = this.findDataFeatureAtPixel(evt.pixel);
+      if (feature) {
+        this.hovered = feature;
+        if (this.editMode === "shape" && this.mode === "bbox") {
+          this.placeBBoxHandles(feature);
+        } else {
+          this.clearHandles();
+        }
+        this.syncHoverHighlight(feature);
+        this.updateCursor(el, feature, evt.coordinate);
+        return;
+      }
+      this.hovered = null;
+      this.clearHandles();
+      this.clearHoverHighlight();
+      el.style.cursor = "";
+    }
+    handleDown(evt) {
+      if (!this.active) return false;
+      if (this.editMode === "idle") return false;
+      this.clearHoverHighlight();
+      const coord = evt.coordinate;
+      if (!coord) return false;
+      const el = this.map.getTargetElement();
+      if (this.editMode === "style") {
+        return false;
+      }
+      if (this.editMode === "shape" && this.mode === "bbox") {
+        const handle = this.findHandleAtPixel(evt.pixel, evt);
+        if (handle && this.hovered) {
+          const role = handle.get("role");
+          const geom2 = this.hovered.getGeometry();
+          if (!geom2) return false;
+          this.dragging = {
+            role,
+            feature: this.hovered,
+            startCoord: coord.slice(),
+            startGeom: geom2.clone(),
+            origin: featureCentroid(geom2),
+            startAngle: 0,
+            startExtent: geom2.getExtent().slice(),
+            startTextRotation: 0
+          };
+          if (el) el.style.cursor = cursorForResizeRole(role);
+          return true;
+        }
+      }
+      const feature = this.findDataFeatureAtPixel(evt.pixel) ?? this.hovered;
+      if (!feature) return false;
+      this.hovered = feature;
+      if (this.editMode === "rotate") {
+        if (!featureSupportsRotation(feature, this.mode)) return false;
+        const geom2 = feature.getGeometry();
+        if (!geom2) return false;
+        this.dragging = {
+          role: "rotate",
+          feature,
+          startCoord: coord.slice(),
+          startGeom: geom2.clone(),
+          origin: featureCentroid(geom2),
+          startAngle: angleBetween(featureCentroid(geom2), coord),
+          startExtent: geom2.getExtent().slice(),
+          startTextRotation: isSketchTextFeature(feature) ? getSketchTextAttrs(feature).rotation : 0
+        };
+        if (el) el.style.cursor = SKETCH_MODIFY_ROTATE_GRABBING_CURSOR;
+        return true;
+      }
+      if (this.editMode === "shape") {
+        if (this.mode === "point") return false;
+        if (feature && this.isNearHoveredCircleEdge(coord, evt)) {
+          const geom2 = feature.getGeometry();
+          if (geom2 instanceof Circle) {
+            this.dragging = {
+              role: "resize-radius",
+              feature,
+              startCoord: coord.slice(),
+              startGeom: geom2.clone(),
+              origin: geom2.getCenter().slice(),
+              startAngle: 0,
+              startExtent: geom2.getExtent().slice(),
+              startTextRotation: 0
+            };
+            if (el) el.style.cursor = cursorForResizeRole("resize-radius");
+            return true;
+          }
+        }
+        return false;
+      }
+      if (this.editMode !== "translate") return false;
+      if (!this.canTranslateFeatureAt(feature, coord, touchTolerance(LINE_TRANSLATE_HIT_PX, evt))) {
+        return false;
+      }
+      const geom = feature.getGeometry();
+      if (!geom) return false;
+      let origin;
+      if (geom instanceof Point) {
+        origin = geom.getCoordinates().slice();
+      } else if (geom instanceof Circle) {
+        origin = geom.getCenter().slice();
+      } else {
+        origin = featureCentroid(geom);
+      }
+      this.dragging = {
+        role: "translate",
+        feature,
+        startCoord: coord.slice(),
+        startGeom: geom.clone(),
+        origin,
+        startAngle: 0,
+        startExtent: geom.getExtent().slice(),
+        startTextRotation: isSketchTextFeature(feature) ? getSketchTextAttrs(feature).rotation : 0
+      };
+      if (el) el.style.cursor = SKETCH_MODIFY_TRANSLATE_CURSOR;
+      return true;
+    }
+    handleDrag(evt) {
+      if (!this.dragging) return;
+      const coord = evt.coordinate;
+      if (!coord) return;
+      const {
+        role,
+        feature,
+        startCoord,
+        startGeom,
+        origin,
+        startAngle,
+        startExtent,
+        startTextRotation
+      } = this.dragging;
+      if (role === "translate") {
+        const next = startGeom.clone();
+        next.translate(coord[0] - startCoord[0], coord[1] - startCoord[1]);
+        feature.setGeometry(next);
+        return;
+      }
+      if (role === "resize-radius" && startGeom instanceof Circle) {
+        const next = startGeom.clone();
+        next.setRadius(Math.max(distToCenter(origin, coord), 1e-3));
+        feature.setGeometry(next);
+        return;
+      }
+      if (role === "rotate" && startGeom instanceof Point && isSketchTextFeature(feature)) {
+        const deltaDeg = (angleBetween(origin, coord) - startAngle) * 180 / Math.PI;
+        const styleAttrs = getFeatureStyleAttrs(feature);
+        applyFeatureStyle(feature, {
+          ...styleAttrs,
+          kind: "text",
+          rotation: startTextRotation - deltaDeg
+        });
+        return;
+      }
+      if (role === "rotate" && this.mode === "line-polygon") {
+        const angle = angleBetween(origin, coord) - startAngle;
+        const next = startGeom.clone();
+        rotateGeometry(next, angle, origin);
+        feature.setGeometry(next);
+        return;
+      }
+      if (this.mode === "bbox" && role.startsWith("resize-")) {
+        feature.setGeometry(bboxPolygonFromExtent(applyBBoxResize(startExtent, role, coord)));
+        this.placeBBoxHandles(feature);
+      }
+    }
+    handleUp(_evt) {
+      if (!this.dragging) return false;
+      this.dragging = null;
+      this.onChange();
+      const el = this.map.getTargetElement();
+      if (el && this.hovered) {
+        this.updateCursor(el, this.hovered, _evt.coordinate);
+      }
+      return false;
+    }
+  }
+  function transformModeFor(geometryType) {
+    const types = parseGeometryTypes(geometryType);
+    if (types.length !== 1) return "line-polygon";
+    const primary = types[0];
+    if (primary === "Rectangle") return "bbox";
+    if (primary === "Point" || primary === "MultiPoint") return "point";
+    if (primary === "Circle" || primary === "MultiCircle") return "circle";
+    if (primary === "Disc" || primary === "MultiDisc") return "disc";
+    return "line-polygon";
+  }
+  const REMIX_BY_TOOL_CLASS = {
+    "ec-geometry-editor__tool--tools-toggle": "ri-tools-fill",
+    "ec-geometry-editor__tool--measure-distance": "ri-ruler-line",
+    "ec-geometry-editor__tool--measure-area": "ri-custom-size",
+    "ec-geometry-editor__tool--save": "ri-save-line",
+    "ec-geometry-editor__tool--undo": "ri-corner-up-left-line",
+    "ec-geometry-editor__tool--redo": "ri-corner-up-right-line",
+    "ec-geometry-editor__tool--point": "ri-map-pin-5-line",
+    "ec-geometry-editor__tool--line": "ri-draw-line",
+    "ec-geometry-editor__tool--polygon": "ri-pentagon-line",
+    "ec-geometry-editor__tool--rectangle": "ri-rectangle-line",
+    "ec-geometry-editor__tool--circle": "ri-circle-line",
+    "ec-geometry-editor__tool--disc": "ri-circle-line",
+    "ec-geometry-editor__tool--text": "ri-text",
+    "ec-geometry-editor__tool--modify": "ri-edit-line",
+    "ec-geometry-editor__tool--modify-shape": "ri-shape-line",
+    "ec-geometry-editor__tool--modify-translate": "ri-drag-move-2-line",
+    "ec-geometry-editor__tool--modify-rotate": "ri-restart-line",
+    "ec-geometry-editor__tool--modify-style": "ri-palette-line",
+    "ec-geometry-editor__tool--remove": "ri-close-circle-line",
+    "ec-geometry-editor__tool--clear-all": "ri-delete-bin-6-fill",
+    "ec-geometry-editor__tool--export": "ri-upload-line",
+    "ec-geometry-editor__tool--import": "ri-download-line",
+    "ec-geometry-editor__tool--settings": "ri-settings-3-line"
+  };
+  function remixIconClassForToolModifier(iconClass) {
+    return REMIX_BY_TOOL_CLASS[iconClass] ?? null;
+  }
+  function appendGeometryToolIcon(button, iconClass) {
+    const remix = remixIconClassForToolModifier(iconClass);
+    if (!remix) return;
+    const icon = document.createElement("i");
+    icon.className = `${remix} ec-geometry-editor__tool-icon`;
+    icon.setAttribute("aria-hidden", "true");
+    button.appendChild(icon);
+  }
+  function updateSaveToolBadge(badge, state) {
+    badge.hidden = state === "idle";
+    badge.dataset.state = state;
+    badge.replaceChildren();
+    if (state === "dirty") {
+      const icon = document.createElement("i");
+      icon.className = "ri-alert-line";
+      icon.setAttribute("aria-hidden", "true");
+      badge.appendChild(icon);
+    } else if (state === "saved") {
+      const icon = document.createElement("i");
+      icon.className = "ri-checkbox-circle-fill";
+      icon.setAttribute("aria-hidden", "true");
+      badge.appendChild(icon);
+    }
+  }
+  const SUB_TOOLS = [
+    {
+      id: "modify-shape",
+      label: "Modification de forme",
+      iconClass: "ec-geometry-editor__tool--modify-shape"
+    },
+    {
+      // Un clic / tap sur un sommet le supprime (icône « supprimer » existante) ; Alt+clic reste valable.
+      id: "modify-delete-vertex",
+      label: "Supprimer un sommet",
+      iconClass: "ec-geometry-editor__tool--remove"
+    },
+    {
+      id: "modify-translate",
+      label: "Déplacement",
+      iconClass: "ec-geometry-editor__tool--modify-translate"
+    },
+    {
+      id: "modify-rotate",
+      label: "Rotation",
+      iconClass: "ec-geometry-editor__tool--modify-rotate"
+    },
+    {
+      id: "modify-style",
+      label: "Modifier le style",
+      iconClass: "ec-geometry-editor__tool--modify-style"
+    }
+  ];
+  const DEFAULT_VISIBILITY = {
+    shape: true,
+    translate: true,
+    rotate: true,
+    style: true
+  };
+  function visibilityKey(id) {
+    switch (id) {
+      case "modify-shape":
+      case "modify-delete-vertex":
+        return "shape";
+      case "modify-translate":
+        return "translate";
+      case "modify-rotate":
+        return "rotate";
+      case "modify-style":
+        return "style";
+    }
+  }
+  class ModifySubToolsBar {
+    constructor(host, layoutToolbar, onSelect, styleEnabled = true, visibility = DEFAULT_VISIBILITY) {
+      __publicField(this, "root");
+      __publicField(this, "layoutToolbar");
+      __publicField(this, "activeId");
+      __publicField(this, "open", false);
+      __publicField(this, "scrollBound", false);
+      __publicField(this, "wheelBound", false);
+      __publicField(this, "visibility");
+      __publicField(this, "onToolbarScroll", () => {
+        this.reposition();
+      });
+      __publicField(this, "onModifyWheel", (evt) => {
+        if (!this.open) return;
+        const toolbar = this.layoutToolbar;
+        const sub = this.root;
+        const subCanScroll = sub.scrollHeight > sub.clientHeight + 1;
+        if (subCanScroll) {
+          const atTop = sub.scrollTop <= 0;
+          const atBottom = sub.scrollTop + sub.clientHeight >= sub.scrollHeight - 1;
+          if (evt.deltaY > 0 && !atBottom || evt.deltaY < 0 && !atTop) {
+            sub.scrollTop += evt.deltaY;
+            evt.preventDefault();
+            evt.stopPropagation();
+            return;
+          }
+        }
+        if (toolbar.scrollHeight <= toolbar.clientHeight) return;
+        toolbar.scrollTop += evt.deltaY;
+        this.reposition();
+        evt.preventDefault();
+        evt.stopPropagation();
+      });
+      this.onSelect = onSelect;
+      this.styleEnabled = styleEnabled;
+      this.root = host;
+      this.layoutToolbar = layoutToolbar;
+      this.visibility = { ...DEFAULT_VISIBILITY, ...visibility };
+      this.activeId = this.getDefaultSubToolId();
+      this.root.hidden = true;
+      for (const tool of SUB_TOOLS) {
+        if (!this.isSubToolVisible(tool.id)) continue;
+        this.root.appendChild(this.createSubToolButton(tool));
+      }
+      this.syncLayout();
+    }
+    createSubToolButton(tool) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `ec-geometry-editor__tool ${tool.iconClass}`;
+      btn.dataset.subToolId = tool.id;
+      btn.setAttribute("aria-label", tool.label);
+      btn.setAttribute("aria-pressed", "false");
+      appendGeometryToolIcon(btn, tool.iconClass);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const already = this.activeId === tool.id;
+        if (already) {
+          this.setActive(null);
+          this.onSelect(tool.id, false);
+        } else {
+          this.setActive(tool.id);
+          this.onSelect(tool.id, true);
+        }
+      });
+      return btn;
+    }
+    isSubToolVisible(id) {
+      if (id === "modify-style") {
+        return this.styleEnabled && this.visibility.style;
+      }
+      return this.visibility[visibilityKey(id)];
+    }
+    isSubToolAvailable(id) {
+      return this.isSubToolVisible(id);
+    }
+    getDefaultSubToolId() {
+      for (const tool of SUB_TOOLS) {
+        if (this.isSubToolVisible(tool.id)) return tool.id;
+      }
+      return "modify-translate";
+    }
+    setStyleEnabled(enabled) {
+      if (enabled === this.styleEnabled) return;
+      this.styleEnabled = enabled;
+      const styleBtn = this.root.querySelector(
+        ".ec-geometry-editor__tool--modify-style"
+      );
+      if (!enabled) {
+        if (this.activeId === "modify-style") {
+          this.setActive(null);
+          this.onSelect("modify-style", false);
+        }
+        styleBtn == null ? void 0 : styleBtn.remove();
+      } else if (!styleBtn && this.visibility.style) {
+        const tool = SUB_TOOLS.find((t) => t.id === "modify-style");
+        this.root.appendChild(this.createSubToolButton(tool));
+      }
+      if (this.activeId && !this.isSubToolVisible(this.activeId)) {
+        this.setActive(this.getDefaultSubToolId());
+      }
+      this.syncLayout();
+    }
+    setOpen(open) {
+      this.open = open;
+      this.root.hidden = !open;
+      if (open) {
+        this.bindScroll();
+        if (this.activeId) this.setActive(this.activeId);
+        this.reposition();
+      } else {
+        this.unbindScroll();
+        this.clearPosition();
+      }
+    }
+    isOpen() {
+      return this.open;
+    }
+    setActive(id) {
+      if (id !== null && !this.isSubToolVisible(id)) {
+        id = this.getDefaultSubToolId();
+      }
+      this.activeId = id;
+      for (const btn of this.root.querySelectorAll("button[data-sub-tool-id]")) {
+        const on = id !== null && btn.dataset.subToolId === id;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.classList.toggle("is-active", on);
+      }
+    }
+    getActive() {
+      return this.activeId;
+    }
+    /** Sous-outil par défaut à l’ouverture du panneau « Modifier ». */
+    resetToDefaultSubTool() {
+      this.setActive(this.getDefaultSubToolId());
+    }
+    bindScroll() {
+      if (!this.scrollBound) {
+        this.layoutToolbar.addEventListener("scroll", this.onToolbarScroll, { passive: true });
+        this.scrollBound = true;
+      }
+      if (!this.wheelBound) {
+        this.root.addEventListener("wheel", this.onModifyWheel, { passive: false });
+        this.wheelBound = true;
+      }
+    }
+    unbindScroll() {
+      if (this.scrollBound) {
+        this.layoutToolbar.removeEventListener("scroll", this.onToolbarScroll);
+        this.scrollBound = false;
+      }
+      if (this.wheelBound) {
+        this.root.removeEventListener("wheel", this.onModifyWheel);
+        this.wheelBound = false;
+      }
+    }
+    /** Zone visible (scrollport) de la barre principale, en coordonnées cluster. */
+    toolbarVisibleSpanInCluster(clusterRect) {
+      const toolbarRect = this.layoutToolbar.getBoundingClientRect();
+      return {
+        top: toolbarRect.top - clusterRect.top,
+        bottom: toolbarRect.bottom - clusterRect.top
+      };
+    }
+    clearPosition() {
+      this.root.style.top = "";
+      this.root.style.left = "";
+      this.root.style.right = "";
+      this.root.style.bottom = "";
+      this.root.style.maxHeight = "";
+      this.root.style.maxWidth = "";
+    }
+    /** Aligne la barre sur le bouton « Modifier » (hors flux flex du cluster). */
+    reposition() {
+      var _a;
+      if (!this.open || this.root.hidden) return;
+      const modifyBtn = this.layoutToolbar.querySelector(
+        'button[data-tool-id="modify"]'
+      );
+      const cluster = this.root.parentElement;
+      if (!modifyBtn || !cluster) return;
+      const gap = parseGapPx(cluster);
+      const clusterRect = cluster.getBoundingClientRect();
+      const btnRect = modifyBtn.getBoundingClientRect();
+      const corner = ((_a = cluster.parentElement) == null ? void 0 : _a.dataset.corner) ?? "";
+      const toolbarHorizontal = this.layoutToolbar.dataset.layout === "horizontal";
+      const mirror = corner === "top-right" || corner === "bottom-right";
+      const visible = this.toolbarVisibleSpanInCluster(clusterRect);
+      this.root.style.bottom = "";
+      this.root.style.maxHeight = "";
+      this.root.style.maxWidth = "";
+      if (toolbarHorizontal) {
+        let top2 = btnRect.bottom - clusterRect.top + gap;
+        const left = btnRect.left - clusterRect.left;
+        if (top2 < visible.top) top2 = visible.top;
+        const maxHeight2 = Math.max(0, visible.bottom - top2);
+        this.root.style.top = `${top2}px`;
+        this.root.style.left = `${left}px`;
+        this.root.style.right = "auto";
+        this.root.style.maxHeight = `${maxHeight2}px`;
+        return;
+      }
+      let top = btnRect.top - clusterRect.top;
+      if (top < visible.top) top = visible.top;
+      const maxHeight = Math.max(0, visible.bottom - top);
+      this.root.style.top = `${top}px`;
+      this.root.style.maxHeight = `${maxHeight}px`;
+      if (mirror) {
+        this.root.style.left = "auto";
+        this.root.style.right = `${clusterRect.right - btnRect.left + gap}px`;
+      } else {
+        this.root.style.right = "auto";
+        this.root.style.left = `${btnRect.right - clusterRect.left + gap}px`;
+      }
+    }
+    syncLayout() {
+      const toolbarHorizontal = this.layoutToolbar.dataset.layout === "horizontal";
+      this.root.dataset.orientation = toolbarHorizontal ? "row" : "column";
+      this.root.classList.toggle("ec-geometry-editor__modify-toolbar--row", toolbarHorizontal);
+      this.root.classList.toggle("ec-geometry-editor__modify-toolbar--column", !toolbarHorizontal);
+      const cluster = this.root.parentElement;
+      cluster == null ? void 0 : cluster.classList.toggle("ec-geometry-editor__toolbar-cluster--stack", toolbarHorizontal);
+      this.reposition();
+    }
+    destroy() {
+      this.unbindScroll();
+      this.root.replaceChildren();
+      this.clearPosition();
+      this.root.hidden = true;
+      this.open = false;
+    }
+  }
+  function parseGapPx(el) {
+    const raw = getComputedStyle(el).gap || getComputedStyle(el).columnGap;
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? n : 4;
+  }
+  const TOUCH_DRAG_VERTEX_DELAY_MS = 250;
+  function placedVertexCount(geometry) {
+    var _a;
+    const type = geometry == null ? void 0 : geometry.getType();
+    const coords = (_a = geometry == null ? void 0 : geometry.getCoordinates) == null ? void 0 : _a.call(geometry);
+    if (type === "LineString" && Array.isArray(coords)) return coords.length - 1;
+    if (type === "Polygon" && Array.isArray(coords) && Array.isArray(coords[0])) {
+      return coords[0].length - 2;
+    }
+    return 0;
+  }
+  function minVerticesToFinish(geometry) {
+    return (geometry == null ? void 0 : geometry.getType()) === "Polygon" ? 3 : 2;
+  }
+  function attachTouchDrawAssist(map, draw, kind = "path") {
+    const releaseMagnifier = acquireTouchMagnifier(map);
+    if (kind === "point") return releaseMagnifier;
+    const root = document.createElement("div");
+    root.className = "ec-touch-draw-actions";
+    root.hidden = true;
+    root.setAttribute("role", "toolbar");
+    root.setAttribute("aria-label", "Actions du tracé en cours");
+    const button = (label, title, run, primary = false) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = primary ? "fr-btn fr-btn--sm" : "fr-btn fr-btn--sm fr-btn--secondary";
+      btn.textContent = label;
+      btn.title = title;
+      btn.setAttribute("aria-label", title);
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        run();
+      });
+      root.appendChild(btn);
+      return btn;
+    };
+    const finish = kind === "path" ? button("Terminer", "Terminer le tracé", () => draw.finishDrawing(), true) : null;
+    if (kind === "path")
+      button("Dernier point", "Annuler le dernier point", () => draw.removeLastPoint());
+    button("Annuler", "Abandonner le tracé", () => draw.abortDrawing());
+    const viewport = map.getViewport();
+    const host = viewport.querySelector(".ol-overlaycontainer-stopevent") ?? viewport;
+    host.appendChild(root);
+    let drawing = false;
+    let geometry = null;
+    const sync = () => {
+      root.hidden = !(drawing && isTouchEnvironment());
+      if (finish) finish.disabled = placedVertexCount(geometry) < minVerticesToFinish(geometry);
+    };
+    const onStart = (evt) => {
+      drawing = true;
+      geometry = evt.feature.getGeometry() ?? null;
+      geometry == null ? void 0 : geometry.on("change", sync);
+      sync();
+    };
+    const onStop = () => {
+      geometry == null ? void 0 : geometry.un("change", sync);
+      geometry = null;
+      drawing = false;
+      sync();
+    };
+    const onPointerDown = (evt) => {
+      if (evt.pointerType === "touch" || evt.pointerType === "pen") {
+        markTouchSeen();
+        sync();
+      }
+    };
+    draw.on("drawstart", onStart);
+    draw.on("drawend", onStop);
+    draw.on("drawabort", onStop);
+    viewport.addEventListener("pointerdown", onPointerDown, true);
+    const offTouch = onTouchEnvironment(sync);
+    return () => {
+      onStop();
+      draw.un("drawstart", onStart);
+      draw.un("drawend", onStop);
+      draw.un("drawabort", onStop);
+      viewport.removeEventListener("pointerdown", onPointerDown, true);
+      offTouch();
+      root.remove();
+      releaseMagnifier();
+    };
+  }
+  const Property$1 = {
+    ELEMENT: "element",
+    MAP: "map",
+    OFFSET: "offset",
+    POSITION: "position",
+    POSITIONING: "positioning"
+  };
+  class Overlay extends BaseObject {
+    /**
+     * @param {Options} options Overlay options.
+     */
+    constructor(options) {
+      super();
+      this.on;
+      this.once;
+      this.un;
+      this.options = options;
+      this.id = options.id;
+      this.insertFirst = options.insertFirst !== void 0 ? options.insertFirst : true;
+      this.stopEvent = options.stopEvent !== void 0 ? options.stopEvent : true;
+      this.element = document.createElement("div");
+      this.element.className = options.className !== void 0 ? options.className : "ol-overlay-container " + CLASS_SELECTABLE;
+      this.element.style.position = "absolute";
+      this.element.style.pointerEvents = "auto";
+      this.autoPan = options.autoPan === true ? {} : options.autoPan || void 0;
+      this.rendered = {
+        transform_: "",
+        visible: true
+      };
+      this.mapPostrenderListenerKey = null;
+      this.addChangeListener(Property$1.ELEMENT, this.handleElementChanged);
+      this.addChangeListener(Property$1.MAP, this.handleMapChanged);
+      this.addChangeListener(Property$1.OFFSET, this.handleOffsetChanged);
+      this.addChangeListener(Property$1.POSITION, this.handlePositionChanged);
+      this.addChangeListener(Property$1.POSITIONING, this.handlePositioningChanged);
+      if (options.element !== void 0) {
+        this.setElement(options.element);
+      }
+      this.setOffset(options.offset !== void 0 ? options.offset : [0, 0]);
+      this.setPositioning(options.positioning || "top-left");
+      if (options.position !== void 0) {
+        this.setPosition(options.position);
+      }
+    }
+    /**
+     * Get the DOM element of this overlay.
+     * @return {HTMLElement|undefined} The Element containing the overlay.
+     * @observable
+     * @api
+     */
+    getElement() {
+      return (
+        /** @type {HTMLElement|undefined} */
+        this.get(Property$1.ELEMENT)
+      );
+    }
+    /**
+     * Get the overlay identifier which is set on constructor.
+     * @return {number|string|undefined} Id.
+     * @api
+     */
+    getId() {
+      return this.id;
+    }
+    /**
+     * Get the map associated with this overlay.
+     * @return {import("./Map.js").default|null} The map that the
+     * overlay is part of.
+     * @observable
+     * @api
+     */
+    getMap() {
+      return (
+        /** @type {import("./Map.js").default|null} */
+        this.get(Property$1.MAP) || null
+      );
+    }
+    /**
+     * Get the offset of this overlay.
+     * @return {Array<number>} The offset.
+     * @observable
+     * @api
+     */
+    getOffset() {
+      return (
+        /** @type {Array<number>} */
+        this.get(Property$1.OFFSET)
+      );
+    }
+    /**
+     * Get the current position of this overlay.
+     * @return {import("./coordinate.js").Coordinate|undefined} The spatial point that the overlay is
+     *     anchored at.
+     * @observable
+     * @api
+     */
+    getPosition() {
+      return (
+        /** @type {import("./coordinate.js").Coordinate|undefined} */
+        this.get(Property$1.POSITION)
+      );
+    }
+    /**
+     * Get the current positioning of this overlay.
+     * @return {Positioning} How the overlay is positioned
+     *     relative to its point on the map.
+     * @observable
+     * @api
+     */
+    getPositioning() {
+      return (
+        /** @type {Positioning} */
+        this.get(Property$1.POSITIONING)
+      );
+    }
+    /**
+     * @protected
+     */
+    handleElementChanged() {
+      removeChildren(this.element);
+      const element = this.getElement();
+      if (element) {
+        this.element.appendChild(element);
+      }
+    }
+    /**
+     * @protected
+     */
+    handleMapChanged() {
+      var _a;
+      if (this.mapPostrenderListenerKey) {
+        (_a = this.element) == null ? void 0 : _a.remove();
+        unlistenByKey(this.mapPostrenderListenerKey);
+        this.mapPostrenderListenerKey = null;
+      }
+      const map = this.getMap();
+      if (map) {
+        this.mapPostrenderListenerKey = listen(
+          map,
+          MapEventType.POSTRENDER,
+          this.render,
+          this
+        );
+        this.updatePixelPosition();
+        const container = this.stopEvent ? map.getOverlayContainerStopEvent() : map.getOverlayContainer();
+        if (container) {
+          if (this.insertFirst) {
+            container.insertBefore(this.element, container.childNodes[0] || null);
+          } else {
+            container.appendChild(this.element);
+          }
+        }
+        this.performAutoPan();
+      }
+    }
+    /**
+     * @protected
+     */
+    render() {
+      this.updatePixelPosition();
+    }
+    /**
+     * @protected
+     */
+    handleOffsetChanged() {
+      this.updatePixelPosition();
+    }
+    /**
+     * @protected
+     */
+    handlePositionChanged() {
+      this.updatePixelPosition();
+      this.performAutoPan();
+    }
+    /**
+     * @protected
+     */
+    handlePositioningChanged() {
+      this.updatePixelPosition();
+    }
+    /**
+     * Set the DOM element to be associated with this overlay.
+     * @param {HTMLElement|undefined} element The Element containing the overlay.
+     * @observable
+     * @api
+     */
+    setElement(element) {
+      this.set(Property$1.ELEMENT, element);
+    }
+    /**
+     * Set the map to be associated with this overlay.
+     * @param {import("./Map.js").default|null} map The map that the
+     * overlay is part of. Pass `null` to just remove the overlay from the current map.
+     * @observable
+     * @api
+     */
+    setMap(map) {
+      this.set(Property$1.MAP, map);
+    }
+    /**
+     * Set the offset for this overlay.
+     * @param {Array<number>} offset Offset.
+     * @observable
+     * @api
+     */
+    setOffset(offset) {
+      this.set(Property$1.OFFSET, offset);
+    }
+    /**
+     * Set the position for this overlay. If the position is `undefined` the
+     * overlay is hidden.
+     * @param {import("./coordinate.js").Coordinate|undefined} position The spatial point that the overlay
+     *     is anchored at.
+     * @observable
+     * @api
+     */
+    setPosition(position) {
+      this.set(Property$1.POSITION, position);
+    }
+    /**
+     * Pan the map so that the overlay is entirely visible in the current viewport
+     * (if necessary) using the configured autoPan parameters
+     * @protected
+     */
+    performAutoPan() {
+      if (this.autoPan) {
+        this.panIntoView(this.autoPan);
+      }
+    }
+    /**
+     * Pan the map so that the overlay is entirely visible in the current viewport
+     * (if necessary).
+     * @param {PanIntoViewOptions} [panIntoViewOptions] Options for the pan action
+     * @api
+     */
+    panIntoView(panIntoViewOptions) {
+      const map = this.getMap();
+      if (!map || !map.getTargetElement() || !this.get(Property$1.POSITION)) {
+        return;
+      }
+      const mapSize = map.getSize();
+      const element = this.getElement();
+      if (!mapSize || !element) {
+        return;
+      }
+      const targetElement = map.getTargetElement();
+      if (!targetElement) {
+        return;
+      }
+      const mapRect = this.getRect(targetElement, mapSize);
+      const overlayRect = this.getRect(element, [
+        outerWidth(element),
+        outerHeight(element)
+      ]);
+      panIntoViewOptions = panIntoViewOptions || {};
+      const myMargin = panIntoViewOptions.margin === void 0 ? 20 : panIntoViewOptions.margin;
+      if (!containsExtent(mapRect, overlayRect)) {
+        const offsetLeft = overlayRect[0] - mapRect[0];
+        const offsetRight = mapRect[2] - overlayRect[2];
+        const offsetTop = overlayRect[1] - mapRect[1];
+        const offsetBottom = mapRect[3] - overlayRect[3];
+        const delta = [0, 0];
+        if (offsetLeft < 0) {
+          delta[0] = offsetLeft - myMargin;
+        } else if (offsetRight < 0) {
+          delta[0] = Math.abs(offsetRight) + myMargin;
+        }
+        if (offsetTop < 0) {
+          delta[1] = offsetTop - myMargin;
+        } else if (offsetBottom < 0) {
+          delta[1] = Math.abs(offsetBottom) + myMargin;
+        }
+        if (delta[0] !== 0 || delta[1] !== 0) {
+          const center = (
+            /** @type {import("./coordinate.js").Coordinate} */
+            map.getView().getCenterInternal()
+          );
+          const centerPx = map.getPixelFromCoordinateInternal(center);
+          if (!centerPx) {
+            return;
+          }
+          const newCenterPx = [centerPx[0] + delta[0], centerPx[1] + delta[1]];
+          const panOptions = panIntoViewOptions.animation || {};
+          map.getView().animateInternal({
+            center: (
+              /** @type {import("./coordinate.js").Coordinate} */
+              map.getCoordinateFromPixelInternal(newCenterPx)
+            ),
+            duration: panOptions.duration,
+            easing: panOptions.easing
+          });
+        }
+      }
+    }
+    /**
+     * Get the extent of an element relative to the document
+     * @param {HTMLElement} element The element.
+     * @param {import("./size.js").Size} size The size of the element.
+     * @return {import("./extent.js").Extent} The extent.
+     * @protected
+     */
+    getRect(element, size) {
+      const box = element.getBoundingClientRect();
+      const offsetX = box.left + window.pageXOffset;
+      const offsetY = box.top + window.pageYOffset;
+      return [offsetX, offsetY, offsetX + size[0], offsetY + size[1]];
+    }
+    /**
+     * Set the positioning for this overlay.
+     * @param {Positioning} positioning how the overlay is
+     *     positioned relative to its point on the map.
+     * @observable
+     * @api
+     */
+    setPositioning(positioning) {
+      this.set(Property$1.POSITIONING, positioning);
+    }
+    /**
+     * Modify the visibility of the element.
+     * @param {boolean} visible Element visibility.
+     * @protected
+     */
+    setVisible(visible) {
+      if (this.rendered.visible !== visible) {
+        this.element.style.display = visible ? "" : "none";
+        this.rendered.visible = visible;
+      }
+    }
+    /**
+     * Update pixel position.
+     * @protected
+     */
+    updatePixelPosition() {
+      const map = this.getMap();
+      const position = this.getPosition();
+      if (!map || !map.isRendered() || !position) {
+        this.setVisible(false);
+        return;
+      }
+      const pixel = map.getPixelFromCoordinate(position, { wrapX: true });
+      const mapSize = map.getSize();
+      this.updateRenderedPosition(pixel, mapSize);
+    }
+    /**
+     * @param {import("./pixel.js").Pixel} pixel The pixel location.
+     * @param {import("./size.js").Size|undefined} mapSize The map size.
+     * @protected
+     */
+    updateRenderedPosition(pixel, mapSize) {
+      const style = this.element.style;
+      const offset = this.getOffset();
+      const positioning = this.getPositioning();
+      this.setVisible(true);
+      const x = `${pixel[0] + offset[0]}px`;
+      const y = `${pixel[1] + offset[1]}px`;
+      let posX = "0%";
+      let posY = "0%";
+      if (positioning == "bottom-right" || positioning == "center-right" || positioning == "top-right") {
+        posX = "-100%";
+      } else if (positioning == "bottom-center" || positioning == "center-center" || positioning == "top-center") {
+        posX = "-50%";
+      }
+      if (positioning == "bottom-left" || positioning == "bottom-center" || positioning == "bottom-right") {
+        posY = "-100%";
+      } else if (positioning == "center-left" || positioning == "center-center" || positioning == "center-right") {
+        posY = "-50%";
+      }
+      const transform2 = `translate(${posX}, ${posY}) translate(${x}, ${y})`;
+      if (this.rendered.transform_ != transform2) {
+        this.rendered.transform_ = transform2;
+        style.transform = transform2;
+      }
+    }
+    /**
+     * returns the options this Overlay has been created with
+     * @return {Options} overlay options
+     */
+    getOptions() {
+      return this.options;
+    }
+  }
+  function attachDrawHelpTooltip(map, draw, text = "Double-cliquez pour terminer", minPlaced = 0) {
+    const element = document.createElement("div");
+    element.className = "ec-draw-help";
+    element.setAttribute("aria-hidden", "true");
+    element.textContent = text;
+    element.hidden = true;
+    const overlay = new Overlay({
+      element,
+      positioning: "top-center",
+      offset: [0, 18],
+      stopEvent: false
+    });
+    map.addOverlay(overlay);
+    let drawing = false;
+    let geometry = null;
+    const hide = () => {
+      element.hidden = true;
+      overlay.setPosition(void 0);
+    };
+    const onMove = (evt) => {
+      if (!drawing) return;
+      if (isTouchEvent(evt) || placedVertexCount(geometry) < minPlaced) return hide();
+      element.hidden = false;
+      overlay.setPosition(evt.coordinate);
+    };
+    const onStart = (evt) => {
+      geometry = evt.feature.getGeometry() ?? null;
+      drawing = true;
+    };
+    const onStop = () => {
+      drawing = false;
+      geometry = null;
+      hide();
+    };
+    const viewport = map.getViewport();
+    viewport.addEventListener("pointerleave", hide);
+    map.on("pointermove", onMove);
+    draw.on("drawstart", onStart);
+    draw.on("drawend", onStop);
+    draw.on("drawabort", onStop);
+    return () => {
+      onStop();
+      viewport.removeEventListener("pointerleave", hide);
+      map.un("pointermove", onMove);
+      draw.un("drawstart", onStart);
+      draw.un("drawend", onStop);
+      draw.un("drawabort", onStop);
+      map.removeOverlay(overlay);
+    };
+  }
   const CIRCLE_CENTER_INDEX = 0;
   const CIRCLE_CIRCUMFERENCE_INDEX = 1;
   const tempExtent = [0, 0, 0, 0];
@@ -28166,6 +30717,16 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       return style["Point"];
     };
   }
+  class LockableModify extends Modify {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "locked", false);
+    }
+    handleDragEvent(evt) {
+      if (this.locked) return;
+      super.handleDragEvent(evt);
+    }
+  }
   const SnapEventType = {
     /**
      * Triggered upon snapping to vertex or edge
@@ -28832,1704 +31393,55 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.addFeature(feature, false);
     }
   }
-  const EC_KIND_PROP = "ecKind";
-  function getCircleKind(feature) {
-    const k = feature.get(EC_KIND_PROP);
-    return k === "disc" ? "disc" : "circle";
+  function isSnapModifierPressed(evt) {
+    const e = evt.originalEvent;
+    return !!((e == null ? void 0 : e.ctrlKey) || (e == null ? void 0 : e.metaKey));
   }
-  function setCircleKind(feature, kind) {
-    feature.set(EC_KIND_PROP, kind);
-  }
-  function distToCircleCenter(circle, coord) {
-    const c = circle.getCenter();
-    return Math.hypot(coord[0] - c[0], coord[1] - c[1]);
-  }
-  function isNearCircleEdge(circle, coord, tol) {
-    return Math.abs(distToCircleCenter(circle, coord) - circle.getRadius()) <= tol;
-  }
-  function looksLikeCircleOrDisc(data) {
-    if (!data || typeof data !== "object") return false;
-    const o = data;
-    if (o.type !== "Circle" && o.type !== "Disc") return false;
-    if (!Array.isArray(o.center) || o.center.length < 2) return false;
-    if (typeof o.radius !== "number" || !(o.radius > 0)) return false;
-    return typeof o.center[0] === "number" && typeof o.center[1] === "number";
-  }
-  function looksLikeMultiCircleOrDisc(data) {
-    if (!data || typeof data !== "object") return false;
-    const o = data;
-    if (o.type !== "MultiCircle" && o.type !== "MultiDisc") return false;
-    if (!Array.isArray(o.geometries) || !o.geometries.length) return false;
-    return o.geometries.every(
-      (g) => g && typeof g === "object" && Array.isArray(g.center) && g.center.length >= 2 && typeof g.center[0] === "number" && typeof g.center[1] === "number" && typeof g.radius === "number" && g.radius > 0
-    );
-  }
-  function circleFromLonLatRadius(centerLonLat, radiusMeters, mapProjection = "EPSG:3857") {
-    const center = fromLonLat(centerLonLat, mapProjection);
-    return new Circle(center, radiusMeters);
-  }
-  function featureFromCircleJson(data, mapProjection = "EPSG:3857") {
-    const circle = circleFromLonLatRadius(data.center, data.radius, mapProjection);
-    const feature = new Feature({ geometry: circle });
-    setCircleKind(feature, data.type === "Disc" ? "disc" : "circle");
-    return feature;
-  }
-  function featuresFromMultiCircleJson(data, mapProjection = "EPSG:3857") {
-    const kind = data.type === "MultiDisc" ? "disc" : "circle";
-    const simpleType = kind === "disc" ? "Disc" : "Circle";
-    return data.geometries.map(
-      (g) => featureFromCircleJson({ type: simpleType, center: g.center, radius: g.radius }, mapProjection)
-    );
-  }
-  function circleParts(feature, precision, mapProjection) {
-    const geom = feature.getGeometry();
-    if (!(geom instanceof Circle)) return null;
-    const [lon, lat] = toLonLat(geom.getCenter(), mapProjection);
-    const f = 10 ** precision;
-    const round = (n) => Math.round(n * f) / f;
-    return {
-      center: [round(lon), round(lat)],
-      radius: round(geom.getRadius())
-    };
-  }
-  function serializeCircleFeature(feature, precision, mapProjection = "EPSG:3857") {
-    const parts = circleParts(feature, precision, mapProjection);
-    if (!parts) return null;
-    const kind = getCircleKind(feature);
-    return JSON.stringify({
-      type: kind === "disc" ? "Disc" : "Circle",
-      center: parts.center,
-      radius: parts.radius
-    });
-  }
-  function serializeMultiCircleFeatures(features, kind, precision, mapProjection = "EPSG:3857") {
-    const geometries = [];
-    for (const feature of features) {
-      if (!(feature.getGeometry() instanceof Circle)) continue;
-      if (getCircleKind(feature) !== kind) continue;
-      const parts = circleParts(feature, precision, mapProjection);
-      if (parts) geometries.push(parts);
+  class ModifierSnap extends Snap {
+    handleEvent(evt) {
+      if (isTouchEvent(evt) || !isSnapModifierPressed(evt)) return true;
+      return super.handleEvent(evt);
     }
-    if (!geometries.length) return null;
-    return JSON.stringify({
-      type: kind === "disc" ? "MultiDisc" : "MultiCircle",
-      geometries
-    });
   }
-  function circleToPolygonFeature(feature) {
-    const geom = feature.getGeometry();
-    if (!(geom instanceof Circle)) return feature;
-    const poly = fromCircle(geom, 64);
-    const out = new Feature({ geometry: poly });
-    const props = feature.getProperties();
-    for (const [key, value] of Object.entries(props)) {
-      if (key === "geometry") continue;
-      out.set(key, value);
-    }
-    return out;
+  function resolve(base, feature, resolution) {
+    const r = typeof base === "function" ? base(feature, resolution) : base;
+    const list = Array.isArray(r) ? r : [r];
+    return list.filter((x) => x instanceof Style);
   }
-  function polygonApproxToCircleFeature(feature, kind) {
-    const geom = feature.getGeometry();
-    if (!(geom instanceof Polygon)) return feature;
-    const extent = geom.getExtent();
-    const center = getCenter(extent);
-    const radius = Math.max(getWidth(extent), getHeight(extent)) / 2;
-    if (!(radius > 0)) return feature;
-    const out = new Feature({ geometry: new Circle(center, radius) });
-    setCircleKind(out, kind);
-    const props = feature.getProperties();
-    for (const [key, value] of Object.entries(props)) {
-      if (key === "geometry" || key === EC_KIND_PROP) continue;
-      out.set(key, value);
-    }
-    return out;
-  }
-  function restoreCircleFeaturesForKind(features, kind) {
-    return features.map((f) => {
-      const g = f.getGeometry();
-      if (g instanceof Circle) {
-        setCircleKind(f, kind);
-        return f;
-      }
-      if (g instanceof Polygon) {
-        return polygonApproxToCircleFeature(f, kind);
-      }
-      return f;
-    });
-  }
-  const blue = "#000091";
-  const SKETCH_AREA_FILL = "rgba(0, 0, 145, 0.2)";
-  const SKETCH_AREA_DRAW_FILL = "rgba(0, 0, 145, 0.15)";
-  const geometryFeatureStyle = new Style({
-    fill: new Fill({ color: SKETCH_AREA_FILL }),
-    stroke: new Stroke({ color: blue, width: 2 }),
-    image: new CircleStyle({
-      radius: 6,
-      fill: new Fill({ color: blue }),
-      stroke: new Stroke({ color: "#fff", width: 2 })
-    })
-  });
-  const circleOutlineStyle = new Style({
-    fill: new Fill({ color: "rgba(0,0,0,0)" }),
-    stroke: new Stroke({ color: blue, width: 2 })
-  });
-  const discFillStyle = new Style({
-    fill: new Fill({ color: SKETCH_AREA_FILL }),
-    stroke: new Stroke({ color: blue, width: 2 })
-  });
-  const geometryDrawStyle = new Style({
-    fill: new Fill({ color: SKETCH_AREA_DRAW_FILL }),
-    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
-    image: new CircleStyle({
-      radius: 5,
-      fill: new Fill({ color: blue })
-    })
-  });
-  const circleDrawStyle = new Style({
-    fill: new Fill({ color: "rgba(0,0,0,0)" }),
-    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
-    image: new CircleStyle({
-      radius: 5,
-      fill: new Fill({ color: blue })
-    })
-  });
-  const discDrawStyle = new Style({
-    fill: new Fill({ color: SKETCH_AREA_DRAW_FILL }),
-    stroke: new Stroke({ color: blue, width: 2, lineDash: [6, 4] }),
-    image: new CircleStyle({
-      radius: 5,
-      fill: new Fill({ color: blue })
-    })
-  });
-  function geometryStyleFunction(feature) {
-    var _a;
-    const geom = (_a = feature.getGeometry) == null ? void 0 : _a.call(feature);
-    if (geom instanceof Circle) {
-      return getCircleKind(feature) === "disc" ? discFillStyle : circleOutlineStyle;
-    }
-    return geometryFeatureStyle;
-  }
-  const GEOMETRY_TYPE_NAMES = [
-    "Point",
-    "LineString",
-    "Polygon",
-    "MultiPoint",
-    "MultiLineString",
-    "MultiPolygon",
-    "Rectangle",
-    /** @deprecated Préférer `Disc` — encore accepté (outil Disc). */
-    "Circle",
-    "Disc",
-    /** @deprecated Préférer `MultiDisc` — encore accepté (outil Disc). */
-    "MultiCircle",
-    "MultiDisc",
-    "Geometry"
-  ];
-  const KNOWN = new Set(GEOMETRY_TYPE_NAMES);
-  const REPLACE_ON_DRAW = /* @__PURE__ */ new Set([
-    "Point",
-    "LineString",
-    "Polygon",
-    "Rectangle",
-    "Circle",
-    "Disc"
-  ]);
-  function isGeometryTypeName(value) {
-    return KNOWN.has(value);
-  }
-  function parseGeometryTypes(geometryType) {
-    const raw = String(geometryType ?? "Geometry").split(",").map((s) => s.trim()).filter(Boolean);
-    const names = raw.filter(isGeometryTypeName);
-    if (!names.length) return ["Geometry"];
-    return names;
-  }
-  function shouldReplaceOnDraw(types) {
-    return types.length === 1 && REPLACE_ON_DRAW.has(types[0]);
-  }
-  function primaryGeometryType(types) {
-    if (types.length === 1) return types[0];
-    return "Geometry";
-  }
-  function drawToolKeys(types) {
-    const keys = /* @__PURE__ */ new Set();
-    const addFrom = (t) => {
-      if (t === "Geometry") {
-        keys.add("Point");
-        keys.add("LineString");
-        keys.add("Polygon");
-        keys.add("Disc");
-        return;
-      }
-      if (t === "Point" || t === "MultiPoint") keys.add("Point");
-      else if (t === "LineString" || t === "MultiLineString") keys.add("LineString");
-      else if (t === "Polygon" || t === "MultiPolygon") keys.add("Polygon");
-      else if (t === "Rectangle") keys.add("Rectangle");
-      else if (t === "Disc" || t === "MultiDisc" || t === "Circle" || t === "MultiCircle") {
-        keys.add("Disc");
-      }
-    };
-    for (const t of types) addFrom(t);
-    return [...keys];
-  }
-  function modifySubToolsVisibilityFor(geometryType) {
-    const types = parseGeometryTypes(geometryType);
-    const pointOnly = types.length > 0 && types.every((t) => t === "Point" || t === "MultiPoint");
-    if (pointOnly) {
-      return { shape: false, translate: true, rotate: false, style: true };
-    }
-    const noRotate = types.some((t) => t === "Rectangle" || t === "Disc" || t === "MultiDisc");
-    return {
-      shape: true,
-      translate: true,
-      rotate: !noRotate,
-      style: true
-    };
-  }
-  const SKETCH_TEXT_PROP = "ec-sketch-text";
-  const DEFAULTS$1 = {
-    text: "Texte",
-    fontSize: 14,
-    fontColor: "#000091",
-    strokeColor: "#ffffff",
-    rotation: 0
-  };
-  function clampRotationDeg(value) {
-    if (!Number.isFinite(value)) return DEFAULTS$1.rotation;
-    let deg = (value % 360 + 360) % 360;
-    if (deg > 180) deg -= 360;
-    return Math.round(deg * 10) / 10;
-  }
-  function sketchTextHitRadiusPx(attrs) {
-    const halfH = attrs.fontSize * 1.33 * 0.55;
-    const halfW = Math.max(attrs.text.length * attrs.fontSize * 0.35, 14);
-    return Math.hypot(halfW, halfH) + 6;
-  }
-  function isSketchTextFeature(feature) {
-    return Boolean(feature.get(SKETCH_TEXT_PROP)) || Boolean(feature.get("text"));
-  }
-  function isNearSketchText(feature, coord, mapResolution) {
-    if (!isSketchTextFeature(feature)) return false;
-    const geom = feature.getGeometry();
-    if (!(geom instanceof Point)) return false;
-    const attrs = getSketchTextAttrs(feature);
-    const radius = sketchTextHitRadiusPx(attrs) * mapResolution;
-    const c = geom.getCoordinates();
-    return Math.hypot(coord[0] - c[0], coord[1] - c[1]) <= radius;
-  }
-  function sketchTextStyle(attrs = {}) {
-    const text = attrs.text || DEFAULTS$1.text;
-    const fontSize = attrs.fontSize ?? DEFAULTS$1.fontSize;
-    const fontColor = attrs.fontColor || DEFAULTS$1.fontColor;
-    const strokeColor = attrs.strokeColor || DEFAULTS$1.strokeColor;
-    const rotationDeg = attrs.rotation ?? DEFAULTS$1.rotation;
+  function withStroke(style, dash, geometry) {
+    const stroke = style.getStroke();
     return new Style({
-      text: new Text({
-        text,
-        font: `${fontSize}pt Marianne, Calibri, sans-serif`,
-        fill: new Fill({ color: fontColor }),
-        stroke: new Stroke({ color: strokeColor, width: 3 }),
-        textAlign: "center",
-        textBaseline: "middle",
-        rotation: rotationDeg * Math.PI / 180,
-        rotateWithView: false
-      })
+      geometry,
+      stroke: stroke ? new Stroke({
+        color: stroke.getColor() ?? void 0,
+        width: stroke.getWidth(),
+        lineDash: dash ? stroke.getLineDash() ?? void 0 : void 0
+      }) : void 0
     });
   }
-  function getSketchTextAttrs(feature) {
-    var _a, _b;
-    const stored = feature.get(SKETCH_TEXT_PROP);
-    const fromStyle = feature.getStyle();
-    let text = (stored == null ? void 0 : stored.text) ?? String(feature.get("text") ?? DEFAULTS$1.text);
-    let fontSize = (stored == null ? void 0 : stored.fontSize) ?? DEFAULTS$1.fontSize;
-    let fontColor = (stored == null ? void 0 : stored.fontColor) ?? DEFAULTS$1.fontColor;
-    let strokeColor = (stored == null ? void 0 : stored.strokeColor) ?? DEFAULTS$1.strokeColor;
-    let rotation = (stored == null ? void 0 : stored.rotation) ?? DEFAULTS$1.rotation;
-    if (fromStyle instanceof Style) {
-      const t = fromStyle.getText();
-      if (t) {
-        const rawText = t.getText();
-        if (typeof rawText === "string" && rawText) text = rawText;
-        else if (Array.isArray(rawText) && rawText.length) text = rawText.join("");
-        const fill = (_a = t.getFill()) == null ? void 0 : _a.getColor();
-        if (typeof fill === "string") fontColor = fill;
-        const stroke = (_b = t.getStroke()) == null ? void 0 : _b.getColor();
-        if (typeof stroke === "string" && (stored == null ? void 0 : stored.strokeColor) === void 0) {
-          strokeColor = stroke;
-        }
-        const font = t.getFont() || "";
-        const m = /(\d+(?:\.\d+)?)\s*pt/i.exec(font);
-        if (m) fontSize = Number(m[1]);
-        if ((stored == null ? void 0 : stored.rotation) === void 0) {
-          const rad = t.getRotation();
-          if (typeof rad === "number" && Number.isFinite(rad)) {
-            rotation = clampRotationDeg(rad * 180 / Math.PI);
-          }
-        }
-      }
-    }
-    return {
-      text,
-      fontSize,
-      fontColor,
-      strokeColor,
-      rotation: clampRotationDeg(rotation)
-    };
-  }
-  function applySketchTextStyle(feature, attrs) {
-    const normalized = {
-      ...DEFAULTS$1,
-      ...attrs,
-      strokeColor: attrs.strokeColor || DEFAULTS$1.strokeColor,
-      rotation: clampRotationDeg(attrs.rotation)
-    };
-    feature.set(SKETCH_TEXT_PROP, { ...normalized });
-    feature.set("text", normalized.text);
-    feature.setStyle(sketchTextStyle(normalized));
-    feature.changed();
-  }
-  const FEATURE_STYLE_PROP = "ec-feature-style";
-  const DEFAULTS = {
-    kind: "polygon",
-    strokeColor: "#000091",
-    strokeWidth: 2,
-    fillColor: SKETCH_AREA_FILL,
-    radius: 6,
-    text: "Texte",
-    fontSize: 14,
-    fontColor: "#000091",
-    textStrokeColor: "#ffffff",
-    textStrokeWidth: 3,
-    rotation: 0,
-    lineDash: 0,
-    lineCap: "round",
-    lineJoin: "round",
-    lineDashOffset: 0,
-    miterLimit: 10,
-    fontFamily: "Marianne, Calibri, sans-serif",
-    fontBold: false,
-    fontItalic: false,
-    pointShape: "circle",
-    pointRotation: 0,
-    zIndex: 0
-  };
-  function defaultFeatureStyleAttrs(kind) {
-    const base = { ...DEFAULTS, kind };
-    if (kind === "disc") {
-      return { ...defaultFeatureStyleAttrs("polygon"), kind: "disc" };
-    }
-    if (kind === "circle") {
-      return { ...base, fillColor: "rgba(0, 0, 0, 0)" };
-    }
-    if (kind === "point") {
-      return { ...base, fillColor: "#000091", strokeColor: "#ffffff" };
-    }
-    if (kind === "text") {
-      return {
-        ...base,
-        strokeColor: "#ffffff",
-        strokeWidth: 0,
-        fillColor: "rgba(0, 0, 0, 0)"
-      };
-    }
-    if (kind === "line") {
-      return { ...base, fillColor: "rgba(0, 0, 0, 0)" };
-    }
-    return base;
-  }
-  function featureStyleKindOf(feature) {
-    if (isSketchTextFeature(feature)) return "text";
-    const geom = feature.getGeometry();
-    if (!geom) return "polygon";
-    if (geom instanceof Circle) {
-      return getCircleKind(feature) === "disc" ? "disc" : "circle";
-    }
-    const t = geom.getType();
-    if (t === "Point" || t === "MultiPoint") return "point";
-    if (t === "LineString" || t === "MultiLineString") return "line";
-    return "polygon";
-  }
-  function coerceAttrs(kind, partial) {
-    const defaults2 = defaultFeatureStyleAttrs(kind);
-    if (!partial || typeof partial !== "object") return defaults2;
-    const { fontWeight, fontStyle, ...rest } = partial;
-    const merged = { ...defaults2, ...rest, kind };
-    if (typeof rest.fontBold !== "boolean" && fontWeight != null) {
-      merged.fontBold = fontWeight === "bold" || fontWeight === "700" || fontWeight === "600" || fontWeight === "500";
-    }
-    if (typeof rest.fontItalic !== "boolean" && fontStyle != null) {
-      merged.fontItalic = fontStyle === "italic" || fontStyle === "oblique";
-    }
-    return merged;
-  }
-  function cssFont(attrs) {
-    const style = attrs.fontItalic ? "italic" : "normal";
-    const weight = attrs.fontBold ? "bold" : "normal";
-    return `${style} ${weight} ${attrs.fontSize}pt ${attrs.fontFamily}`;
-  }
-  function getFeatureStyleAttrs(feature) {
-    const kind = featureStyleKindOf(feature);
-    const stored = feature.get(FEATURE_STYLE_PROP);
-    const textStored = feature.get(SKETCH_TEXT_PROP);
-    const base = coerceAttrs(kind, stored);
-    return {
-      ...base,
-      kind,
-      text: (stored == null ? void 0 : stored.text) ?? (textStored == null ? void 0 : textStored.text) ?? String(feature.get("text") ?? base.text),
-      fontSize: (stored == null ? void 0 : stored.fontSize) ?? (textStored == null ? void 0 : textStored.fontSize) ?? base.fontSize,
-      fontColor: (stored == null ? void 0 : stored.fontColor) ?? (textStored == null ? void 0 : textStored.fontColor) ?? base.fontColor,
-      textStrokeColor: (stored == null ? void 0 : stored.textStrokeColor) ?? (textStored == null ? void 0 : textStored.strokeColor) ?? base.textStrokeColor,
-      rotation: clampRotationDeg((stored == null ? void 0 : stored.rotation) ?? (textStored == null ? void 0 : textStored.rotation) ?? base.rotation)
-    };
-  }
-  function strokeFromAttrs(attrs) {
-    const dash = attrs.lineDash > 0 ? [attrs.lineDash, attrs.lineDash] : void 0;
-    return new Stroke({
-      color: attrs.strokeColor,
-      width: attrs.strokeWidth,
-      lineCap: attrs.lineCap,
-      lineJoin: attrs.lineJoin,
-      lineDash: dash,
-      lineDashOffset: attrs.lineDashOffset,
-      miterLimit: attrs.miterLimit
-    });
-  }
-  function pointImageFromAttrs(attrs) {
-    const fill = new Fill({ color: attrs.fillColor });
-    const stroke = new Stroke({
-      color: attrs.strokeColor,
-      width: attrs.strokeWidth
-    });
-    const rotation = attrs.pointRotation * Math.PI / 180;
-    if (attrs.pointShape === "square") {
-      return new RegularShape({
-        fill,
-        stroke,
-        points: 4,
-        radius: attrs.radius,
-        angle: Math.PI / 4,
-        rotation
-      });
-    }
-    if (attrs.pointShape === "triangle") {
-      return new RegularShape({
-        fill,
-        stroke,
-        points: 3,
-        radius: attrs.radius,
-        rotation
-      });
-    }
-    if (attrs.pointShape === "star") {
-      return new RegularShape({
-        fill,
-        stroke,
-        points: 5,
-        radius: attrs.radius,
-        radius2: attrs.radius / 2,
-        rotation
-      });
-    }
-    return new CircleStyle({
-      radius: attrs.radius,
-      fill,
-      stroke
-    });
-  }
-  function buildFeatureStyle(attrs) {
-    if (attrs.kind === "text") {
-      return new Style({
-        zIndex: attrs.zIndex || void 0,
-        text: new Text({
-          text: attrs.text || DEFAULTS.text,
-          font: cssFont(attrs),
-          fill: new Fill({ color: attrs.fontColor }),
-          stroke: new Stroke({
-            color: attrs.textStrokeColor,
-            width: attrs.textStrokeWidth
-          }),
-          textAlign: "center",
-          textBaseline: "middle",
-          rotation: clampRotationDeg(attrs.rotation) * Math.PI / 180,
-          rotateWithView: false
-        })
-      });
-    }
-    if (attrs.kind === "point") {
-      return new Style({
-        zIndex: attrs.zIndex || void 0,
-        image: pointImageFromAttrs(attrs)
-      });
-    }
-    if (attrs.kind === "line") {
-      return new Style({
-        zIndex: attrs.zIndex || void 0,
-        stroke: strokeFromAttrs(attrs)
-      });
-    }
-    return new Style({
-      zIndex: attrs.zIndex || void 0,
-      fill: new Fill({ color: attrs.fillColor }),
-      stroke: strokeFromAttrs(attrs),
-      image: new CircleStyle({
-        radius: 5,
-        fill: new Fill({ color: attrs.strokeColor })
-      })
-    });
-  }
-  function restoreFeatureVisual(feature) {
-    if (feature.get(FEATURE_STYLE_PROP) || isSketchTextFeature(feature)) {
-      feature.setStyle(buildFeatureStyle(getFeatureStyleAttrs(feature)));
-    } else {
-      feature.setStyle(void 0);
-    }
-    feature.changed();
-  }
-  function applyFeatureHoverVisual(feature) {
-    const attrs = getFeatureStyleAttrs(feature);
-    const boosted = {
-      ...attrs,
-      strokeWidth: attrs.strokeWidth + 2,
-      textStrokeWidth: attrs.textStrokeWidth + 1,
-      radius: attrs.kind === "point" ? attrs.radius + 1.5 : attrs.radius,
-      zIndex: (attrs.zIndex || 0) + 500
-    };
-    feature.setStyle(buildFeatureStyle(boosted));
-    feature.changed();
-  }
-  function applyFeatureStyle(feature, attrs) {
-    const kind = attrs.kind || featureStyleKindOf(feature);
-    const normalized = coerceAttrs(kind, {
-      ...attrs,
-      kind,
-      rotation: clampRotationDeg(attrs.rotation)
-    });
-    feature.set(FEATURE_STYLE_PROP, { ...normalized });
-    if (kind === "text") {
-      feature.set(SKETCH_TEXT_PROP, {
-        text: normalized.text,
-        fontSize: normalized.fontSize,
-        fontColor: normalized.fontColor,
-        strokeColor: normalized.textStrokeColor,
-        rotation: normalized.rotation
-      });
-      feature.set("text", normalized.text);
-    }
-    feature.setStyle(buildFeatureStyle(normalized));
-    feature.changed();
-  }
-  function restoreFeatureStyleFromProperties(feature) {
-    const stored = feature.get(FEATURE_STYLE_PROP);
-    const text = feature.get(SKETCH_TEXT_PROP) || feature.get("text");
-    if (!stored && !text) return false;
-    applyFeatureStyle(feature, getFeatureStyleAttrs(feature));
-    return true;
-  }
-  function restoreFeaturesStyles(features) {
-    for (const f of features) restoreFeatureStyleFromProperties(f);
-  }
-  function featureStylePopupAnchorCandidates(feature) {
-    const geom = feature.getGeometry();
-    if (!geom) return [];
-    if (geom instanceof Point) return [geom.getCoordinates()];
-    if (geom instanceof MultiPoint) return geom.getCoordinates();
-    if (geom instanceof Circle) return [geom.getCenter()];
-    if (geom instanceof LineString) {
-      const coords = geom.getCoordinates();
-      return coords.length ? coords : [];
-    }
-    if (geom instanceof MultiLineString) {
-      return geom.getCoordinates().flat();
-    }
-    if (geom instanceof Polygon) {
-      const interior = geom.getInteriorPoint().getCoordinates().slice(0, 2);
-      const ring = geom.getCoordinates()[0] || [];
-      const verts = ring.length > 1 ? ring.slice(0, -1) : ring;
-      return [interior, ...verts];
-    }
-    if (geom instanceof MultiPolygon) {
-      const out = [];
-      for (const poly of geom.getPolygons()) {
-        const interior = poly.getInteriorPoint().getCoordinates().slice(0, 2);
-        out.push(interior);
-        const ring = poly.getCoordinates()[0] || [];
-        if (ring.length > 1) out.push(...ring.slice(0, -1));
-        else out.push(...ring);
-      }
-      return out;
-    }
-    const extent = geom.getExtent();
-    return [[(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2]];
-  }
-  function featureStylePopupAnchor(feature, mapSize, getPixel) {
-    const geom = feature.getGeometry();
-    if (geom instanceof Circle) {
-      return geom.getCenter();
-    }
-    if (geom instanceof LineString) {
-      const coords = geom.getCoordinates();
-      return coords.length ? coords[coords.length - 1] : null;
-    }
-    if (geom instanceof MultiLineString) {
-      const lines = geom.getCoordinates();
-      const lastLine = lines[lines.length - 1];
-      return (lastLine == null ? void 0 : lastLine.length) ? lastLine[lastLine.length - 1] : null;
-    }
-    const candidates = featureStylePopupAnchorCandidates(feature);
-    if (!candidates.length) return null;
-    if (!mapSize || !getPixel) {
-      return candidates[0];
-    }
-    const scored = candidates.map((c, index) => {
-      const p = getPixel(c);
-      const onScreen = Boolean(
-        p && p[0] >= 0 && p[1] >= 0 && p[0] <= mapSize[0] && p[1] <= mapSize[1]
-      );
-      return {
-        c,
-        p,
-        onScreen,
-        index,
-        // Plus haut à l’écran = meilleur pour une popup au-dessus
-        topRank: p ? p[1] : Number.POSITIVE_INFINITY
-      };
-    });
-    const pool = scored.filter((s) => s.onScreen);
-    const use = pool.length ? pool : scored;
-    const interior = use.find((s) => s.index === 0);
-    if (interior && interior.onScreen) return interior.c;
-    use.sort((a, b) => a.topRank - b.topRank || a.index - b.index);
-    return use[0].c;
-  }
-  function resolveStylePopupAnchor(feature, options) {
-    const geom = feature.getGeometry();
-    if (geom instanceof Circle && getCircleKind(feature) === "disc") {
-      return geom.getCenter().slice();
-    }
-    if (options == null ? void 0 : options.clickAnchor) return options.clickAnchor;
-    return featureStylePopupAnchor(feature, options == null ? void 0 : options.mapSize, options == null ? void 0 : options.getPixel);
-  }
-  const BLUE = "#000091";
-  function cursorUrl(svg) {
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 12 12, pointer`;
-  }
-  const TRANSLATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="${BLUE}" d="M13 5.83V11h5.17l-1.59-1.59L18 8l4 4-4 4-1.41-1.41L18.17 13H13v5.17l1.59-1.59L16 18l-4 4-4-4 1.41-1.41L11 18.17V13H5.83l1.59 1.59L6 16l-4-4 4-4 1.41 1.41L5.83 11H11V5.83L9.41 7.41 8 6l4-4 4 4-1.41 1.41L13 5.83z"/></svg>`;
-  const ROTATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="${BLUE}" d="M12 5V1L7 6l5 5V7c2.76 0 5 2.24 5 5 0 .65-.13 1.28-.36 1.86l1.53 1.53C18.7 14.34 19 13.2 19 12c0-3.87-3.13-7-7-7zM6 12c0-.65.13-1.28.36-1.86L4.83 8.61C4.3 9.66 4 10.8 4 12c0 3.87 3.13 7 7 7v4l5-5-5-5v4c-2.76 0-5-2.24-5-5z"/></svg>`;
-  const SKETCH_MODIFY_TRANSLATE_CURSOR = cursorUrl(TRANSLATE_SVG);
-  const SKETCH_MODIFY_ROTATE_CURSOR = cursorUrl(ROTATE_SVG);
-  const SKETCH_MODIFY_ROTATE_GRABBING_CURSOR = cursorUrl(ROTATE_SVG).replace(
-    "pointer",
-    "grabbing"
-  );
-  const HANDLE_BLUE = "#000091";
-  const RESIZE_FILL = "#fff";
-  const LINE_TRANSLATE_HIT_PX = 10;
-  const CIRCLE_EDGE_TOL_PX = 12;
-  const SHAPE_VERTEX_HIT_PX = 10;
-  const RESIZE_ICON = "data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">
-      <rect x="1" y="1" width="12" height="12" rx="1" fill="${RESIZE_FILL}" stroke="${HANDLE_BLUE}" stroke-width="2"/>
-    </svg>`
-  );
-  const RESIZE_HANDLE_STYLE = new Style({
-    image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 1.2 }),
-    zIndex: 1
-  });
-  function rotateCoordinate(coord, angle, origin) {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const dx = coord[0] - origin[0];
-    const dy = coord[1] - origin[1];
-    return [origin[0] + dx * cos - dy * sin, origin[1] + dx * sin + dy * cos];
-  }
-  function rotateGeometry(geom, angle, origin) {
-    if (geom instanceof Point) {
-      geom.setCoordinates(rotateCoordinate(geom.getCoordinates(), angle, origin));
-      return;
-    }
-    if (geom instanceof LineString) {
-      geom.setCoordinates(geom.getCoordinates().map((c) => rotateCoordinate(c, angle, origin)));
-      return;
-    }
-    if (geom instanceof Polygon) {
-      geom.setCoordinates(
-        geom.getCoordinates().map((ring) => ring.map((c) => rotateCoordinate(c, angle, origin)))
-      );
-    }
-  }
-  function featureCentroid(geom) {
-    return getCenter(geom.getExtent());
-  }
-  function angleBetween(origin, point) {
-    return Math.atan2(point[1] - origin[1], point[0] - origin[0]);
-  }
-  function resolutionOf(map) {
-    return map.getView().getResolution() ?? 1;
-  }
-  function distPointToSegment(p, a, b) {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len2 = dx * dx + dy * dy;
-    if (len2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1]);
-    let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;
-    t = Math.max(0, Math.min(1, t));
-    return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-  }
-  function isNearGeometryVertex(feature, coord, res) {
-    const geom = feature.getGeometry();
-    if (!geom) return false;
-    const tol = SHAPE_VERTEX_HIT_PX * res;
-    if (geom instanceof Point) return true;
-    if (geom instanceof LineString) {
-      for (const c of geom.getCoordinates()) {
-        if (distToCenter(c, coord) <= tol) return true;
-      }
-      return false;
-    }
-    if (geom instanceof Polygon) {
-      const ring = geom.getLinearRing(0);
-      if (!ring) return false;
-      for (const c of ring.getCoordinates()) {
-        if (distToCenter(c, coord) <= tol) return true;
-      }
-    }
-    return false;
-  }
-  function distToLineString(line, coord) {
-    const coords = line.getCoordinates();
-    let min = Infinity;
-    for (let i = 0; i < coords.length - 1; i++) {
-      min = Math.min(min, distPointToSegment(coord, coords[i], coords[i + 1]));
-    }
-    return min;
-  }
-  function bboxPolygonFromExtent(extent) {
-    const [minX, minY, maxX, maxY] = extent;
-    return new Polygon([
-      [
-        [minX, minY],
-        [minX, maxY],
-        [maxX, maxY],
-        [maxX, minY],
-        [minX, minY]
-      ]
-    ]);
-  }
-  function applyBBoxResize(extent, role, coord) {
-    let [minX, minY, maxX, maxY] = extent;
-    const minSize = 1e-6;
-    switch (role) {
-      case "resize-nw":
-        minX = Math.min(coord[0], maxX - minSize);
-        maxY = Math.max(coord[1], minY + minSize);
-        break;
-      case "resize-n":
-        maxY = Math.max(coord[1], minY + minSize);
-        break;
-      case "resize-ne":
-        maxX = Math.max(coord[0], minX + minSize);
-        maxY = Math.max(coord[1], minY + minSize);
-        break;
-      case "resize-e":
-        maxX = Math.max(coord[0], minX + minSize);
-        break;
-      case "resize-se":
-        maxX = Math.max(coord[0], minX + minSize);
-        minY = Math.min(coord[1], maxY - minSize);
-        break;
-      case "resize-s":
-        minY = Math.min(coord[1], maxY - minSize);
-        break;
-      case "resize-sw":
-        minX = Math.min(coord[0], maxX - minSize);
-        minY = Math.min(coord[1], maxY - minSize);
-        break;
-      case "resize-w":
-        minX = Math.min(coord[0], maxX - minSize);
-        break;
-    }
-    return [minX, minY, maxX, maxY];
-  }
-  function cursorForResizeRole(role) {
-    switch (role) {
-      case "resize-radius":
-        return "nesw-resize";
-      case "resize-n":
-      case "resize-s":
-        return "ns-resize";
-      case "resize-e":
-      case "resize-w":
-        return "ew-resize";
-      case "resize-ne":
-      case "resize-sw":
-        return "nesw-resize";
-      case "resize-nw":
-      case "resize-se":
-        return "nwse-resize";
-      default:
-        return "pointer";
-    }
-  }
-  function distToCenter(center, coord) {
-    return Math.hypot(coord[0] - center[0], coord[1] - center[1]);
-  }
-  function featureSupportsRotation(feature, mode) {
-    const geom = feature.getGeometry();
-    if (!geom) return false;
-    if (isSketchTextFeature(feature)) return true;
-    if (mode !== "line-polygon") return false;
-    return geom instanceof LineString || geom instanceof Polygon;
-  }
-  class TransformPointer extends PointerInteraction {
-    constructor(ctrl) {
-      super({
-        handleDownEvent: (evt) => ctrl.handleDown(evt),
-        handleDragEvent: (evt) => ctrl.handleDrag(evt),
-        handleUpEvent: (evt) => ctrl.handleUp(evt),
-        handleMoveEvent: (evt) => ctrl.handleMove(evt)
-      });
-    }
-  }
-  class ModifyTransformController {
-    constructor(opts) {
-      __publicField(this, "map");
-      __publicField(this, "dataSource");
-      __publicField(this, "dataLayer");
-      __publicField(this, "onChange");
-      __publicField(this, "onStyleEdit");
-      __publicField(this, "onStyleDismiss");
-      __publicField(this, "styleEditEnabled");
-      __publicField(this, "mode");
-      __publicField(this, "editMode", "shape");
-      __publicField(this, "active", false);
-      __publicField(this, "handleSource", new VectorSource({ wrapX: false }));
-      __publicField(this, "handleLayer");
-      __publicField(this, "pointer");
-      __publicField(this, "hovered", null);
-      __publicField(this, "hoverHighlighted", null);
-      __publicField(this, "dragging", null);
-      __publicField(this, "onViewChange", () => {
-        if (!this.active || this.dragging || !this.hovered) return;
-        if (this.mode === "bbox" && this.editMode === "shape") {
-          this.placeBBoxHandles(this.hovered);
-        }
-      });
-      __publicField(this, "styleSingleClickKey", null);
-      __publicField(this, "onStyleSingleClick", (evt) => {
-        var _a, _b;
-        if (!this.active || this.editMode !== "style" || !this.styleEditEnabled) return;
-        const feature = this.findDataFeatureAtPixel(evt.pixel);
-        if (feature) {
-          (_a = this.onStyleEdit) == null ? void 0 : _a.call(this, feature, evt.coordinate);
-          return;
-        }
-        (_b = this.onStyleDismiss) == null ? void 0 : _b.call(this);
-      });
-      this.map = opts.map;
-      this.dataSource = opts.source;
-      this.dataLayer = opts.layer;
-      this.mode = opts.mode;
-      this.onChange = opts.onChange;
-      this.onStyleEdit = opts.onStyleEdit ?? null;
-      this.onStyleDismiss = opts.onStyleDismiss ?? null;
-      this.styleEditEnabled = Boolean(opts.onStyleEdit);
-      this.handleLayer = new VectorLayer({
-        source: this.handleSource,
-        zIndex: 1e4,
-        className: "ec-geometry-editor__transform-handles",
-        style: RESIZE_HANDLE_STYLE,
-        updateWhileAnimating: true,
-        updateWhileInteracting: true
-      });
-      this.handleLayer.set("ec-transform-handles", true);
-      this.pointer = new TransformPointer(this);
-    }
-    setMode(mode) {
-      this.mode = mode;
-      this.clearHandles();
-      this.hovered = null;
-    }
-    setEditMode(mode) {
-      var _a;
-      if (this.editMode === "style" && mode !== "style") {
-        (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
-      }
-      this.clearHoverHighlight();
-      this.editMode = mode;
-      this.clearHandles();
-      this.hovered = null;
-      const el = this.map.getTargetElement();
-      if (el) el.style.cursor = "";
-      this.syncStyleSingleClickListener();
-    }
-    getEditMode() {
-      return this.editMode;
-    }
-    setActive(active) {
-      var _a;
-      if (this.active === active) return;
-      this.active = active;
-      if (active) {
-        this.map.addLayer(this.handleLayer);
-        this.map.addInteraction(this.pointer);
-        this.map.getView().on("change:center", this.onViewChange);
-        this.map.getView().on("change:resolution", this.onViewChange);
-        this.map.on("change:size", this.onViewChange);
-        this.syncStyleSingleClickListener();
-      } else {
-        this.syncStyleSingleClickListener();
-        this.map.removeInteraction(this.pointer);
-        this.map.removeLayer(this.handleLayer);
-        this.map.getView().un("change:center", this.onViewChange);
-        this.map.getView().un("change:resolution", this.onViewChange);
-        this.map.un("change:size", this.onViewChange);
-        this.clearHandles();
-        this.clearHoverHighlight();
-        this.hovered = null;
-        this.dragging = null;
-        (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
-        const el = this.map.getTargetElement();
-        if (el) el.style.cursor = "";
-      }
-    }
-    destroy() {
-      this.setActive(false);
-    }
-    syncStyleSingleClickListener() {
-      if (this.styleSingleClickKey) {
-        unByKey(this.styleSingleClickKey);
-        this.styleSingleClickKey = null;
-      }
-      if (this.active && this.editMode === "style" && this.styleEditEnabled) {
-        this.styleSingleClickKey = this.map.on("singleclick", this.onStyleSingleClick);
-      }
-    }
-    usesVertexModify() {
-      return this.mode === "line-polygon" || this.mode === "point";
-    }
-    clearHandles() {
-      this.handleSource.clear(true);
-    }
-    usesHoverHighlight() {
-      return this.editMode === "translate" || this.editMode === "rotate" || this.editMode === "style";
-    }
-    clearHoverHighlight() {
-      if (!this.hoverHighlighted) return;
-      restoreFeatureVisual(this.hoverHighlighted);
-      this.hoverHighlighted = null;
-    }
-    shouldHoverHighlightFeature(feature) {
-      if (this.editMode !== "rotate") return true;
-      if (isSketchTextFeature(feature)) return true;
+  function placedSegmentsStyle(base, polygon = false) {
+    return (feature, resolution) => {
+      const styles = resolve(base, feature, resolution);
       const geom = feature.getGeometry();
-      if (geom instanceof Point) return false;
-      if (geom instanceof Circle && getCircleKind(feature) === "disc") return false;
-      return featureSupportsRotation(feature, this.mode);
-    }
-    syncHoverHighlight(feature) {
-      if (!feature || !this.usesHoverHighlight() || !this.shouldHoverHighlightFeature(feature)) {
-        this.clearHoverHighlight();
-        return;
+      if ((geom == null ? void 0 : geom.getType()) === "LineString") {
+        const coords = geom.getCoordinates();
+        if (coords.length < 3) return styles;
+        const last = coords.length - 1;
+        return styles.flatMap((s) => [
+          withStroke(s, false, new LineString(coords.slice(0, last))),
+          withStroke(s, true, new LineString(coords.slice(last - 1)))
+        ]);
       }
-      if (this.hoverHighlighted === feature) return;
-      if (this.hoverHighlighted) restoreFeatureVisual(this.hoverHighlighted);
-      this.hoverHighlighted = feature;
-      applyFeatureHoverVisual(feature);
-    }
-    isHandleFeature(feature) {
-      return Boolean(feature.get("role")) && this.handleSource.hasFeature(feature);
-    }
-    findHandleAtPixel(pixel) {
-      let found = null;
-      this.map.forEachFeatureAtPixel(
-        pixel,
-        (feature) => {
-          if (this.isHandleFeature(feature)) {
-            found = feature;
-            return true;
-          }
-          return void 0;
-        },
-        {
-          layerFilter: (layer) => layer === this.handleLayer,
-          hitTolerance: 18
-        }
-      );
-      return found;
-    }
-    findDataFeatureAtPixel(pixel) {
-      let found = null;
-      this.map.forEachFeatureAtPixel(
-        pixel,
-        (feature) => {
-          if (this.isHandleFeature(feature)) return void 0;
-          const f = feature;
-          if (!this.dataSource.hasFeature(f)) return void 0;
-          const geom = f.getGeometry();
-          if (this.mode === "bbox") {
-            if (geom instanceof Polygon) {
-              found = f;
-              return true;
-            }
-            return void 0;
-          }
-          if (this.mode === "point") {
-            if (geom instanceof Point) {
-              found = f;
-              return true;
-            }
-            return void 0;
-          }
-          if (this.mode === "circle" || this.mode === "disc") {
-            if (geom instanceof Circle) {
-              found = f;
-              return true;
-            }
-            return void 0;
-          }
-          if (geom instanceof Circle) {
-            found = f;
-            return true;
-          }
-          const t = geom == null ? void 0 : geom.getType();
-          if (t === "LineString" || t === "Polygon" || t === "Point") {
-            found = f;
-            return true;
-          }
-          return void 0;
-        },
-        {
-          layerFilter: (layer) => layer === this.dataLayer,
-          hitTolerance: 28
-        }
-      );
-      if (found) return found;
-      const coord = this.map.getCoordinateFromPixel(pixel);
-      if (!coord) return null;
-      const res = resolutionOf(this.map);
-      for (const f of this.dataSource.getFeatures()) {
-        const feature = f;
-        if (!isNearSketchText(feature, coord, res)) continue;
-        if (this.mode === "point" || this.mode === "line-polygon") return feature;
-      }
-      return null;
-    }
-    placeBBoxHandles(feature) {
-      this.clearHandles();
-      const geom = feature.getGeometry();
-      if (!(geom instanceof Polygon) || this.mode !== "bbox") return;
-      const extent = geom.getExtent();
-      const [minX, minY, maxX, maxY] = extent;
-      const midX = (minX + maxX) / 2;
-      const midY = (minY + maxY) / 2;
-      const add2 = (role, coord) => {
-        const f = new Feature({ geometry: new Point(coord) });
-        f.set("role", role);
-        this.handleSource.addFeature(f);
-      };
-      add2("resize-nw", [minX, maxY]);
-      add2("resize-n", [midX, maxY]);
-      add2("resize-ne", [maxX, maxY]);
-      add2("resize-e", [maxX, midY]);
-      add2("resize-se", [maxX, minY]);
-      add2("resize-s", [midX, minY]);
-      add2("resize-sw", [minX, minY]);
-      add2("resize-w", [minX, midY]);
-    }
-    isNearHoveredCircleEdge(coord) {
-      var _a;
-      const geom = (_a = this.hovered) == null ? void 0 : _a.getGeometry();
-      if (!(geom instanceof Circle)) return false;
-      const tol = CIRCLE_EDGE_TOL_PX * resolutionOf(this.map);
-      return isNearCircleEdge(geom, coord, tol);
-    }
-    canTranslateFeatureAt(feature, coord) {
-      const geom = feature.getGeometry();
-      if (!geom || !coord) return false;
-      const res = resolutionOf(this.map);
-      if (geom instanceof Point && isSketchTextFeature(feature)) {
-        return isNearSketchText(feature, coord, res);
-      }
-      if (geom instanceof Point) return true;
-      if (geom instanceof LineString) {
-        return distToLineString(geom, coord) <= LINE_TRANSLATE_HIT_PX * res;
-      }
-      if (geom instanceof Polygon) {
-        return geom.intersectsCoordinate(coord);
-      }
-      if (geom instanceof Circle) {
-        return distToCenter(geom.getCenter(), coord) <= geom.getRadius();
-      }
-      return false;
-    }
-    updateCursor(el, feature, coord) {
-      if (!feature || !coord) {
-        el.style.cursor = "";
-        return;
-      }
-      if (this.editMode === "style") {
-        el.style.cursor = "pointer";
-        return;
-      }
-      if (this.editMode === "rotate") {
-        if (featureSupportsRotation(feature, this.mode)) {
-          el.style.cursor = SKETCH_MODIFY_ROTATE_CURSOR;
-        } else {
-          el.style.cursor = "";
-        }
-        return;
-      }
-      const geom = feature.getGeometry();
-      if (this.editMode === "shape") {
-        if (isSketchTextFeature(feature)) {
-          el.style.cursor = "";
-          return;
-        }
-        if (geom instanceof Circle && this.isNearHoveredCircleEdge(coord)) {
-          el.style.cursor = cursorForResizeRole("resize-radius");
-          return;
-        }
-        const res = resolutionOf(this.map);
-        if (isNearGeometryVertex(feature, coord, res)) {
-          el.style.cursor = "pointer";
-          return;
-        }
-        el.style.cursor = "";
-        return;
-      }
-      if (this.editMode === "translate") {
-        el.style.cursor = SKETCH_MODIFY_TRANSLATE_CURSOR;
-        return;
-      }
-      el.style.cursor = "";
-    }
-    handleMove(evt) {
-      if (!this.active || this.dragging) return;
-      const el = this.map.getTargetElement();
-      if (!el) return;
-      if (this.editMode === "idle") {
-        this.hovered = null;
-        this.clearHandles();
-        this.clearHoverHighlight();
-        el.style.cursor = "";
-        return;
-      }
-      if (this.editMode === "shape" && this.mode === "bbox") {
-        const handle = this.findHandleAtPixel(evt.pixel);
-        if (handle) {
-          el.style.cursor = cursorForResizeRole(handle.get("role"));
-          return;
-        }
-      }
-      const feature = this.findDataFeatureAtPixel(evt.pixel);
-      if (feature) {
-        this.hovered = feature;
-        if (this.editMode === "shape" && this.mode === "bbox") {
-          this.placeBBoxHandles(feature);
-        } else {
-          this.clearHandles();
-        }
-        this.syncHoverHighlight(feature);
-        this.updateCursor(el, feature, evt.coordinate);
-        return;
-      }
-      this.hovered = null;
-      this.clearHandles();
-      this.clearHoverHighlight();
-      el.style.cursor = "";
-    }
-    handleDown(evt) {
-      if (!this.active) return false;
-      if (this.editMode === "idle") return false;
-      this.clearHoverHighlight();
-      const coord = evt.coordinate;
-      if (!coord) return false;
-      const el = this.map.getTargetElement();
-      if (this.editMode === "style") {
-        return false;
-      }
-      if (this.editMode === "shape" && this.mode === "bbox") {
-        const handle = this.findHandleAtPixel(evt.pixel);
-        if (handle && this.hovered) {
-          const role = handle.get("role");
-          const geom2 = this.hovered.getGeometry();
-          if (!geom2) return false;
-          this.dragging = {
-            role,
-            feature: this.hovered,
-            startCoord: coord.slice(),
-            startGeom: geom2.clone(),
-            origin: featureCentroid(geom2),
-            startAngle: 0,
-            startExtent: geom2.getExtent().slice(),
-            startTextRotation: 0
-          };
-          if (el) el.style.cursor = cursorForResizeRole(role);
-          return true;
-        }
-      }
-      const feature = this.findDataFeatureAtPixel(evt.pixel) ?? this.hovered;
-      if (!feature) return false;
-      this.hovered = feature;
-      if (this.editMode === "rotate") {
-        if (!featureSupportsRotation(feature, this.mode)) return false;
-        const geom2 = feature.getGeometry();
-        if (!geom2) return false;
-        this.dragging = {
-          role: "rotate",
-          feature,
-          startCoord: coord.slice(),
-          startGeom: geom2.clone(),
-          origin: featureCentroid(geom2),
-          startAngle: angleBetween(featureCentroid(geom2), coord),
-          startExtent: geom2.getExtent().slice(),
-          startTextRotation: isSketchTextFeature(feature) ? getSketchTextAttrs(feature).rotation : 0
-        };
-        if (el) el.style.cursor = SKETCH_MODIFY_ROTATE_GRABBING_CURSOR;
-        return true;
-      }
-      if (this.editMode === "shape") {
-        if (this.mode === "point") return false;
-        if (feature && this.isNearHoveredCircleEdge(coord)) {
-          const geom2 = feature.getGeometry();
-          if (geom2 instanceof Circle) {
-            this.dragging = {
-              role: "resize-radius",
-              feature,
-              startCoord: coord.slice(),
-              startGeom: geom2.clone(),
-              origin: geom2.getCenter().slice(),
-              startAngle: 0,
-              startExtent: geom2.getExtent().slice(),
-              startTextRotation: 0
-            };
-            if (el) el.style.cursor = cursorForResizeRole("resize-radius");
-            return true;
-          }
-        }
-        return false;
-      }
-      if (this.editMode !== "translate") return false;
-      if (!this.canTranslateFeatureAt(feature, coord)) return false;
-      const geom = feature.getGeometry();
-      if (!geom) return false;
-      let origin;
-      if (geom instanceof Point) {
-        origin = geom.getCoordinates().slice();
-      } else if (geom instanceof Circle) {
-        origin = geom.getCenter().slice();
-      } else {
-        origin = featureCentroid(geom);
-      }
-      this.dragging = {
-        role: "translate",
-        feature,
-        startCoord: coord.slice(),
-        startGeom: geom.clone(),
-        origin,
-        startAngle: 0,
-        startExtent: geom.getExtent().slice(),
-        startTextRotation: isSketchTextFeature(feature) ? getSketchTextAttrs(feature).rotation : 0
-      };
-      if (el) el.style.cursor = SKETCH_MODIFY_TRANSLATE_CURSOR;
-      return true;
-    }
-    handleDrag(evt) {
-      if (!this.dragging) return;
-      const coord = evt.coordinate;
-      if (!coord) return;
-      const {
-        role,
-        feature,
-        startCoord,
-        startGeom,
-        origin,
-        startAngle,
-        startExtent,
-        startTextRotation
-      } = this.dragging;
-      if (role === "translate") {
-        const next = startGeom.clone();
-        next.translate(coord[0] - startCoord[0], coord[1] - startCoord[1]);
-        feature.setGeometry(next);
-        return;
-      }
-      if (role === "resize-radius" && startGeom instanceof Circle) {
-        const next = startGeom.clone();
-        next.setRadius(Math.max(distToCenter(origin, coord), 1e-3));
-        feature.setGeometry(next);
-        return;
-      }
-      if (role === "rotate" && startGeom instanceof Point && isSketchTextFeature(feature)) {
-        const deltaDeg = (angleBetween(origin, coord) - startAngle) * 180 / Math.PI;
-        const styleAttrs = getFeatureStyleAttrs(feature);
-        applyFeatureStyle(feature, {
-          ...styleAttrs,
-          kind: "text",
-          rotation: startTextRotation - deltaDeg
+      if (polygon && (geom == null ? void 0 : geom.getType()) === "Polygon") {
+        const ring = geom.getCoordinates()[0] ?? [];
+        if (ring.length < 3) return styles;
+        return styles.flatMap((s) => {
+          const fill = new Style({ fill: s.getFill() ?? void 0 });
+          return [fill, withStroke(s, true, new LineString([ring[ring.length - 2], ring[0]]))];
         });
-        return;
       }
-      if (role === "rotate" && this.mode === "line-polygon") {
-        const angle = angleBetween(origin, coord) - startAngle;
-        const next = startGeom.clone();
-        rotateGeometry(next, angle, origin);
-        feature.setGeometry(next);
-        return;
-      }
-      if (this.mode === "bbox" && role.startsWith("resize-")) {
-        feature.setGeometry(bboxPolygonFromExtent(applyBBoxResize(startExtent, role, coord)));
-        this.placeBBoxHandles(feature);
-      }
-    }
-    handleUp(_evt) {
-      if (!this.dragging) return false;
-      this.dragging = null;
-      this.onChange();
-      const el = this.map.getTargetElement();
-      if (el && this.hovered) {
-        this.updateCursor(el, this.hovered, _evt.coordinate);
-      }
-      return false;
-    }
-  }
-  function transformModeFor(geometryType) {
-    const types = parseGeometryTypes(geometryType);
-    if (types.length !== 1) return "line-polygon";
-    const primary = types[0];
-    if (primary === "Rectangle") return "bbox";
-    if (primary === "Point" || primary === "MultiPoint") return "point";
-    if (primary === "Circle" || primary === "MultiCircle") return "circle";
-    if (primary === "Disc" || primary === "MultiDisc") return "disc";
-    return "line-polygon";
-  }
-  const REMIX_BY_TOOL_CLASS = {
-    "ec-geometry-editor__tool--tools-toggle": "ri-tools-fill",
-    "ec-geometry-editor__tool--measure-distance": "ri-ruler-line",
-    "ec-geometry-editor__tool--measure-area": "ri-custom-size",
-    "ec-geometry-editor__tool--save": "ri-save-line",
-    "ec-geometry-editor__tool--undo": "ri-corner-up-left-line",
-    "ec-geometry-editor__tool--redo": "ri-corner-up-right-line",
-    "ec-geometry-editor__tool--point": "ri-map-pin-5-line",
-    "ec-geometry-editor__tool--line": "ri-draw-line",
-    "ec-geometry-editor__tool--polygon": "ri-pentagon-line",
-    "ec-geometry-editor__tool--rectangle": "ri-rectangle-line",
-    "ec-geometry-editor__tool--circle": "ri-circle-line",
-    "ec-geometry-editor__tool--disc": "ri-circle-line",
-    "ec-geometry-editor__tool--text": "ri-text",
-    "ec-geometry-editor__tool--modify": "ri-edit-line",
-    "ec-geometry-editor__tool--modify-shape": "ri-shape-line",
-    "ec-geometry-editor__tool--modify-translate": "ri-drag-move-2-line",
-    "ec-geometry-editor__tool--modify-rotate": "ri-restart-line",
-    "ec-geometry-editor__tool--modify-style": "ri-palette-line",
-    "ec-geometry-editor__tool--remove": "ri-close-circle-line",
-    "ec-geometry-editor__tool--clear-all": "ri-delete-bin-6-fill",
-    "ec-geometry-editor__tool--export": "ri-upload-line",
-    "ec-geometry-editor__tool--import": "ri-download-line",
-    "ec-geometry-editor__tool--settings": "ri-settings-3-line"
-  };
-  function remixIconClassForToolModifier(iconClass) {
-    return REMIX_BY_TOOL_CLASS[iconClass] ?? null;
-  }
-  function appendGeometryToolIcon(button, iconClass) {
-    const remix = remixIconClassForToolModifier(iconClass);
-    if (!remix) return;
-    const icon = document.createElement("i");
-    icon.className = `${remix} ec-geometry-editor__tool-icon`;
-    icon.setAttribute("aria-hidden", "true");
-    button.appendChild(icon);
-  }
-  function updateSaveToolBadge(badge, state) {
-    badge.hidden = state === "idle";
-    badge.dataset.state = state;
-    badge.replaceChildren();
-    if (state === "dirty") {
-      const icon = document.createElement("i");
-      icon.className = "ri-alert-line";
-      icon.setAttribute("aria-hidden", "true");
-      badge.appendChild(icon);
-    } else if (state === "saved") {
-      const icon = document.createElement("i");
-      icon.className = "ri-checkbox-circle-fill";
-      icon.setAttribute("aria-hidden", "true");
-      badge.appendChild(icon);
-    }
-  }
-  const SUB_TOOLS = [
-    {
-      id: "modify-shape",
-      label: "Modification de forme",
-      iconClass: "ec-geometry-editor__tool--modify-shape"
-    },
-    {
-      id: "modify-translate",
-      label: "Déplacement",
-      iconClass: "ec-geometry-editor__tool--modify-translate"
-    },
-    {
-      id: "modify-rotate",
-      label: "Rotation",
-      iconClass: "ec-geometry-editor__tool--modify-rotate"
-    },
-    {
-      id: "modify-style",
-      label: "Modifier le style",
-      iconClass: "ec-geometry-editor__tool--modify-style"
-    }
-  ];
-  const DEFAULT_VISIBILITY = {
-    shape: true,
-    translate: true,
-    rotate: true,
-    style: true
-  };
-  function visibilityKey(id) {
-    switch (id) {
-      case "modify-shape":
-        return "shape";
-      case "modify-translate":
-        return "translate";
-      case "modify-rotate":
-        return "rotate";
-      case "modify-style":
-        return "style";
-    }
-  }
-  class ModifySubToolsBar {
-    constructor(host, layoutToolbar, onSelect, styleEnabled = true, visibility = DEFAULT_VISIBILITY) {
-      __publicField(this, "root");
-      __publicField(this, "layoutToolbar");
-      __publicField(this, "activeId");
-      __publicField(this, "open", false);
-      __publicField(this, "scrollBound", false);
-      __publicField(this, "wheelBound", false);
-      __publicField(this, "visibility");
-      __publicField(this, "onToolbarScroll", () => {
-        this.reposition();
-      });
-      __publicField(this, "onModifyWheel", (evt) => {
-        if (!this.open) return;
-        const toolbar = this.layoutToolbar;
-        const sub = this.root;
-        const subCanScroll = sub.scrollHeight > sub.clientHeight + 1;
-        if (subCanScroll) {
-          const atTop = sub.scrollTop <= 0;
-          const atBottom = sub.scrollTop + sub.clientHeight >= sub.scrollHeight - 1;
-          if (evt.deltaY > 0 && !atBottom || evt.deltaY < 0 && !atTop) {
-            sub.scrollTop += evt.deltaY;
-            evt.preventDefault();
-            evt.stopPropagation();
-            return;
-          }
-        }
-        if (toolbar.scrollHeight <= toolbar.clientHeight) return;
-        toolbar.scrollTop += evt.deltaY;
-        this.reposition();
-        evt.preventDefault();
-        evt.stopPropagation();
-      });
-      this.onSelect = onSelect;
-      this.styleEnabled = styleEnabled;
-      this.root = host;
-      this.layoutToolbar = layoutToolbar;
-      this.visibility = { ...DEFAULT_VISIBILITY, ...visibility };
-      this.activeId = this.getDefaultSubToolId();
-      this.root.hidden = true;
-      for (const tool of SUB_TOOLS) {
-        if (!this.isSubToolVisible(tool.id)) continue;
-        this.root.appendChild(this.createSubToolButton(tool));
-      }
-      this.syncLayout();
-    }
-    createSubToolButton(tool) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `ec-geometry-editor__tool ${tool.iconClass}`;
-      btn.dataset.subToolId = tool.id;
-      btn.setAttribute("aria-label", tool.label);
-      btn.setAttribute("aria-pressed", "false");
-      appendGeometryToolIcon(btn, tool.iconClass);
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const already = this.activeId === tool.id;
-        if (already) {
-          this.setActive(null);
-          this.onSelect(tool.id, false);
-        } else {
-          this.setActive(tool.id);
-          this.onSelect(tool.id, true);
-        }
-      });
-      return btn;
-    }
-    isSubToolVisible(id) {
-      if (id === "modify-style") {
-        return this.styleEnabled && this.visibility.style;
-      }
-      return this.visibility[visibilityKey(id)];
-    }
-    isSubToolAvailable(id) {
-      return this.isSubToolVisible(id);
-    }
-    getDefaultSubToolId() {
-      for (const tool of SUB_TOOLS) {
-        if (this.isSubToolVisible(tool.id)) return tool.id;
-      }
-      return "modify-translate";
-    }
-    setStyleEnabled(enabled) {
-      if (enabled === this.styleEnabled) return;
-      this.styleEnabled = enabled;
-      const styleBtn = this.root.querySelector(
-        ".ec-geometry-editor__tool--modify-style"
-      );
-      if (!enabled) {
-        if (this.activeId === "modify-style") {
-          this.setActive(null);
-          this.onSelect("modify-style", false);
-        }
-        styleBtn == null ? void 0 : styleBtn.remove();
-      } else if (!styleBtn && this.visibility.style) {
-        const tool = SUB_TOOLS.find((t) => t.id === "modify-style");
-        this.root.appendChild(this.createSubToolButton(tool));
-      }
-      if (this.activeId && !this.isSubToolVisible(this.activeId)) {
-        this.setActive(this.getDefaultSubToolId());
-      }
-      this.syncLayout();
-    }
-    setOpen(open) {
-      this.open = open;
-      this.root.hidden = !open;
-      if (open) {
-        this.bindScroll();
-        if (this.activeId) this.setActive(this.activeId);
-        this.reposition();
-      } else {
-        this.unbindScroll();
-        this.clearPosition();
-      }
-    }
-    isOpen() {
-      return this.open;
-    }
-    setActive(id) {
-      if (id !== null && !this.isSubToolVisible(id)) {
-        id = this.getDefaultSubToolId();
-      }
-      this.activeId = id;
-      for (const btn of this.root.querySelectorAll("button[data-sub-tool-id]")) {
-        const on = id !== null && btn.dataset.subToolId === id;
-        btn.setAttribute("aria-pressed", on ? "true" : "false");
-        btn.classList.toggle("is-active", on);
-      }
-    }
-    getActive() {
-      return this.activeId;
-    }
-    /** Sous-outil par défaut à l’ouverture du panneau « Modifier ». */
-    resetToDefaultSubTool() {
-      this.setActive(this.getDefaultSubToolId());
-    }
-    bindScroll() {
-      if (!this.scrollBound) {
-        this.layoutToolbar.addEventListener("scroll", this.onToolbarScroll, { passive: true });
-        this.scrollBound = true;
-      }
-      if (!this.wheelBound) {
-        this.root.addEventListener("wheel", this.onModifyWheel, { passive: false });
-        this.wheelBound = true;
-      }
-    }
-    unbindScroll() {
-      if (this.scrollBound) {
-        this.layoutToolbar.removeEventListener("scroll", this.onToolbarScroll);
-        this.scrollBound = false;
-      }
-      if (this.wheelBound) {
-        this.root.removeEventListener("wheel", this.onModifyWheel);
-        this.wheelBound = false;
-      }
-    }
-    /** Zone visible (scrollport) de la barre principale, en coordonnées cluster. */
-    toolbarVisibleSpanInCluster(clusterRect) {
-      const toolbarRect = this.layoutToolbar.getBoundingClientRect();
-      return {
-        top: toolbarRect.top - clusterRect.top,
-        bottom: toolbarRect.bottom - clusterRect.top
-      };
-    }
-    clearPosition() {
-      this.root.style.top = "";
-      this.root.style.left = "";
-      this.root.style.right = "";
-      this.root.style.bottom = "";
-      this.root.style.maxHeight = "";
-      this.root.style.maxWidth = "";
-    }
-    /** Aligne la barre sur le bouton « Modifier » (hors flux flex du cluster). */
-    reposition() {
-      var _a;
-      if (!this.open || this.root.hidden) return;
-      const modifyBtn = this.layoutToolbar.querySelector(
-        'button[data-tool-id="modify"]'
-      );
-      const cluster = this.root.parentElement;
-      if (!modifyBtn || !cluster) return;
-      const gap = parseGapPx(cluster);
-      const clusterRect = cluster.getBoundingClientRect();
-      const btnRect = modifyBtn.getBoundingClientRect();
-      const corner = ((_a = cluster.parentElement) == null ? void 0 : _a.dataset.corner) ?? "";
-      const toolbarHorizontal = this.layoutToolbar.dataset.layout === "horizontal";
-      const mirror = corner === "top-right" || corner === "bottom-right";
-      const visible = this.toolbarVisibleSpanInCluster(clusterRect);
-      this.root.style.bottom = "";
-      this.root.style.maxHeight = "";
-      this.root.style.maxWidth = "";
-      if (toolbarHorizontal) {
-        let top2 = btnRect.bottom - clusterRect.top + gap;
-        const left = btnRect.left - clusterRect.left;
-        if (top2 < visible.top) top2 = visible.top;
-        const maxHeight2 = Math.max(0, visible.bottom - top2);
-        this.root.style.top = `${top2}px`;
-        this.root.style.left = `${left}px`;
-        this.root.style.right = "auto";
-        this.root.style.maxHeight = `${maxHeight2}px`;
-        return;
-      }
-      let top = btnRect.top - clusterRect.top;
-      if (top < visible.top) top = visible.top;
-      const maxHeight = Math.max(0, visible.bottom - top);
-      this.root.style.top = `${top}px`;
-      this.root.style.maxHeight = `${maxHeight}px`;
-      if (mirror) {
-        this.root.style.left = "auto";
-        this.root.style.right = `${clusterRect.right - btnRect.left + gap}px`;
-      } else {
-        this.root.style.right = "auto";
-        this.root.style.left = `${btnRect.right - clusterRect.left + gap}px`;
-      }
-    }
-    syncLayout() {
-      const toolbarHorizontal = this.layoutToolbar.dataset.layout === "horizontal";
-      this.root.dataset.orientation = toolbarHorizontal ? "row" : "column";
-      this.root.classList.toggle("ec-geometry-editor__modify-toolbar--row", toolbarHorizontal);
-      this.root.classList.toggle("ec-geometry-editor__modify-toolbar--column", !toolbarHorizontal);
-      const cluster = this.root.parentElement;
-      cluster == null ? void 0 : cluster.classList.toggle("ec-geometry-editor__toolbar-cluster--stack", toolbarHorizontal);
-      this.reposition();
-    }
-    destroy() {
-      this.unbindScroll();
-      this.root.replaceChildren();
-      this.clearPosition();
-      this.root.hidden = true;
-      this.open = false;
-    }
-  }
-  function parseGapPx(el) {
-    const raw = getComputedStyle(el).gap || getComputedStyle(el).columnGap;
-    const n = parseFloat(raw);
-    return Number.isFinite(n) ? n : 4;
+      return styles;
+    };
   }
   const modifyTool = {
     id: "modify",
@@ -30622,6 +31534,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "customStyle");
       __publicField(this, "activeId", null);
       __publicField(this, "draw", null);
+      __publicField(this, "detachTouchAssist", null);
+      /** Libère la loupe tactile pendant « Modifier ». */
+      __publicField(this, "detachHelpTooltip", null);
+      /** Sous-outil « Supprimer un sommet » : un clic / tap sur un sommet le retire (sans le déplacer). */
+      __publicField(this, "deleteVertexMode", false);
       __publicField(this, "modify", null);
       __publicField(this, "snap", null);
       __publicField(this, "transform");
@@ -30638,7 +31555,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.pointerOnMap = true;
         this.map.render();
       });
-      __publicField(this, "onMapPointerLeave", () => {
+      __publicField(this, "onMapPointerLeave", (evt) => {
+        if (isTouchPointerType(evt.pointerType)) return;
         this.pointerOnMap = false;
         this.map.render();
       });
@@ -30684,13 +31602,18 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.customStyle = opts.style;
       this.styleEditEnabled = Boolean(opts.onStyleEdit);
       this.drawStyle = opts.style ?? drawStyleFor(parseGeometryTypes(opts.geometryType));
-      this.modify = new Modify({
+      this.modify = new LockableModify({
         source: this.source,
+        // Doigt : zone de saisie des sommets agrandie ; Alt+clic ou clic / tap en mode « Supprimer un sommet ».
+        pixelTolerance: environmentTolerance(10, 24),
+        deleteCondition: (evt) => singleClick(evt) && (altKeyOnly(evt) || this.deleteVertexMode),
+        // Mode « Supprimer un sommet » : un appui sur un segment n'insère pas de sommet.
+        insertVertexCondition: () => !this.deleteVertexMode,
         // Cercle / disque / texte : gérés par ModifyTransformController
         filter: (feature) => !(feature.getGeometry() instanceof Circle) && !isSketchTextFeature(feature)
       });
       this.modify.setActive(false);
-      this.snap = new Snap({ source: this.source });
+      this.snap = new ModifierSnap({ source: this.source, pixelTolerance: 10 });
       this.map.addInteraction(this.modify);
       this.map.addInteraction(this.snap);
       this.modify.on("modifyend", () => this.onChange());
@@ -30748,10 +31671,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     findRemovableFeatureAt(evt) {
       const res = this.map.getView().getResolution() ?? 1;
-      const edgeTol = this.removeEdgeTolPx * res;
+      const tolPx = touchTolerance(this.removeEdgeTolPx, evt);
+      const edgeTol = tolPx * res;
       const hits = this.map.getFeaturesAtPixel(evt.pixel, {
         layerFilter: (layer) => layer === this.layer,
-        hitTolerance: this.removeEdgeTolPx
+        hitTolerance: tolPx
       });
       for (const feature of hits) {
         if (!this.source.hasFeature(feature)) continue;
@@ -30799,6 +31723,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     subToolToEditMode(id) {
       switch (id) {
         case "modify-shape":
+        case "modify-delete-vertex":
           return "shape";
         case "modify-translate":
           return "translate";
@@ -30814,11 +31739,15 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (!((_a = this.modifySubTools) == null ? void 0 : _a.isSubToolAvailable(id))) return;
       if (id === "modify-style" && !this.styleEditEnabled) return;
       if (!active) {
+        this.deleteVertexMode = false;
+        if (this.modify) this.modify.locked = false;
         this.transform.setEditMode("idle");
         (_b = this.modify) == null ? void 0 : _b.setActive(false);
         return;
       }
       const mode = this.subToolToEditMode(id);
+      this.deleteVertexMode = id === "modify-delete-vertex";
+      if (this.modify) this.modify.locked = this.deleteVertexMode;
       this.transform.setEditMode(mode);
       (_c = this.modify) == null ? void 0 : _c.setActive(mode === "shape" && this.transform.usesVertexModify());
     }
@@ -30951,7 +31880,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       if (target) target.style.cursor = "";
     }
     clearTransient() {
-      var _a, _b, _c, _d;
+      var _a, _b, _c, _d, _e, _f;
       const prev = this.activeId;
       (_a = this.onStyleDismiss) == null ? void 0 : _a.call(this);
       this.circleDrawCenter = null;
@@ -30959,19 +31888,25 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.unbindMapHover();
       this.transform.setActive(false);
       (_b = this.modifySubTools) == null ? void 0 : _b.setOpen(false);
+      (_c = this.detachTouchAssist) == null ? void 0 : _c.call(this);
+      this.detachTouchAssist = null;
+      (_d = this.detachHelpTooltip) == null ? void 0 : _d.call(this);
+      this.detachHelpTooltip = null;
+      this.deleteVertexMode = false;
+      if (this.modify) this.modify.locked = false;
       if (this.draw) {
         this.map.removeInteraction(this.draw);
         this.draw = null;
       }
       this.map.un("singleclick", this.onRemoveClick);
       this.activeId = null;
-      (_c = this.modify) == null ? void 0 : _c.setActive(false);
+      (_e = this.modify) == null ? void 0 : _e.setActive(false);
       for (const btn of this.target.querySelectorAll("button")) {
         btn.setAttribute("aria-pressed", "false");
         btn.classList.remove("is-active");
       }
       if (prev && this.extraTools.some((t) => t.id === prev && t.mode === "toggle")) {
-        (_d = this.onExtraTool) == null ? void 0 : _d.call(this, prev, false);
+        (_f = this.onExtraTool) == null ? void 0 : _f.call(this, prev, false);
       }
       this.notifyToolState();
     }
@@ -31028,14 +31963,30 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       const types = parseGeometryTypes(this.geometryType);
       const replaceOnDraw = shouldReplaceOnDraw(types);
       const sketchStyle = tool.circleKind === "disc" ? discDrawStyle : tool.circleKind === "circle" ? circleDrawStyle : this.drawStyle;
-      const drawStyle = this.wrapDrawStyle(this.customStyle ?? sketchStyle);
+      const drawStyle = this.wrapDrawStyle(
+        placedSegmentsStyle(this.customStyle ?? sketchStyle, tool.drawType === "Polygon")
+      );
       this.draw = new Draw({
         source: this.source,
         type: tool.drawType,
         style: drawStyle,
         geometryFunction: tool.box ? createBox() : void 0,
-        finishCondition: tool.circleKind ? (evt) => this.circleFinishCondition(evt) : void 0
+        // Ctrl maintenu = aimantation : le clic doit alors aussi poser un point (OL ignore les modificateurs).
+        condition: (evt) => noModifierKeys(evt) || isSnapModifierPressed(evt),
+        finishCondition: tool.circleKind ? (evt) => this.circleFinishCondition(evt) : void 0,
+        // Tactile : appui bref puis glissé = ajustement fin du sommet (loupe) ; souris inchangée.
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      const touchKind = tool.drawType === "Point" ? "point" : tool.drawType === "Circle" ? "shape" : "path";
+      this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, touchKind);
+      if (tool.drawType === "LineString" || tool.drawType === "Polygon") {
+        this.detachHelpTooltip = attachDrawHelpTooltip(
+          this.map,
+          this.draw,
+          void 0,
+          tool.drawType === "Polygon" ? 2 : 0
+        );
+      }
       this.draw.on("drawstart", (evt) => {
         var _a2;
         (_a2 = this.onStyleDismiss) == null ? void 0 : _a2.call(this);
@@ -40139,387 +41090,6 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
     }
   }
-  const Property$1 = {
-    ELEMENT: "element",
-    MAP: "map",
-    OFFSET: "offset",
-    POSITION: "position",
-    POSITIONING: "positioning"
-  };
-  class Overlay extends BaseObject {
-    /**
-     * @param {Options} options Overlay options.
-     */
-    constructor(options) {
-      super();
-      this.on;
-      this.once;
-      this.un;
-      this.options = options;
-      this.id = options.id;
-      this.insertFirst = options.insertFirst !== void 0 ? options.insertFirst : true;
-      this.stopEvent = options.stopEvent !== void 0 ? options.stopEvent : true;
-      this.element = document.createElement("div");
-      this.element.className = options.className !== void 0 ? options.className : "ol-overlay-container " + CLASS_SELECTABLE;
-      this.element.style.position = "absolute";
-      this.element.style.pointerEvents = "auto";
-      this.autoPan = options.autoPan === true ? {} : options.autoPan || void 0;
-      this.rendered = {
-        transform_: "",
-        visible: true
-      };
-      this.mapPostrenderListenerKey = null;
-      this.addChangeListener(Property$1.ELEMENT, this.handleElementChanged);
-      this.addChangeListener(Property$1.MAP, this.handleMapChanged);
-      this.addChangeListener(Property$1.OFFSET, this.handleOffsetChanged);
-      this.addChangeListener(Property$1.POSITION, this.handlePositionChanged);
-      this.addChangeListener(Property$1.POSITIONING, this.handlePositioningChanged);
-      if (options.element !== void 0) {
-        this.setElement(options.element);
-      }
-      this.setOffset(options.offset !== void 0 ? options.offset : [0, 0]);
-      this.setPositioning(options.positioning || "top-left");
-      if (options.position !== void 0) {
-        this.setPosition(options.position);
-      }
-    }
-    /**
-     * Get the DOM element of this overlay.
-     * @return {HTMLElement|undefined} The Element containing the overlay.
-     * @observable
-     * @api
-     */
-    getElement() {
-      return (
-        /** @type {HTMLElement|undefined} */
-        this.get(Property$1.ELEMENT)
-      );
-    }
-    /**
-     * Get the overlay identifier which is set on constructor.
-     * @return {number|string|undefined} Id.
-     * @api
-     */
-    getId() {
-      return this.id;
-    }
-    /**
-     * Get the map associated with this overlay.
-     * @return {import("./Map.js").default|null} The map that the
-     * overlay is part of.
-     * @observable
-     * @api
-     */
-    getMap() {
-      return (
-        /** @type {import("./Map.js").default|null} */
-        this.get(Property$1.MAP) || null
-      );
-    }
-    /**
-     * Get the offset of this overlay.
-     * @return {Array<number>} The offset.
-     * @observable
-     * @api
-     */
-    getOffset() {
-      return (
-        /** @type {Array<number>} */
-        this.get(Property$1.OFFSET)
-      );
-    }
-    /**
-     * Get the current position of this overlay.
-     * @return {import("./coordinate.js").Coordinate|undefined} The spatial point that the overlay is
-     *     anchored at.
-     * @observable
-     * @api
-     */
-    getPosition() {
-      return (
-        /** @type {import("./coordinate.js").Coordinate|undefined} */
-        this.get(Property$1.POSITION)
-      );
-    }
-    /**
-     * Get the current positioning of this overlay.
-     * @return {Positioning} How the overlay is positioned
-     *     relative to its point on the map.
-     * @observable
-     * @api
-     */
-    getPositioning() {
-      return (
-        /** @type {Positioning} */
-        this.get(Property$1.POSITIONING)
-      );
-    }
-    /**
-     * @protected
-     */
-    handleElementChanged() {
-      removeChildren(this.element);
-      const element = this.getElement();
-      if (element) {
-        this.element.appendChild(element);
-      }
-    }
-    /**
-     * @protected
-     */
-    handleMapChanged() {
-      var _a;
-      if (this.mapPostrenderListenerKey) {
-        (_a = this.element) == null ? void 0 : _a.remove();
-        unlistenByKey(this.mapPostrenderListenerKey);
-        this.mapPostrenderListenerKey = null;
-      }
-      const map = this.getMap();
-      if (map) {
-        this.mapPostrenderListenerKey = listen(
-          map,
-          MapEventType.POSTRENDER,
-          this.render,
-          this
-        );
-        this.updatePixelPosition();
-        const container = this.stopEvent ? map.getOverlayContainerStopEvent() : map.getOverlayContainer();
-        if (container) {
-          if (this.insertFirst) {
-            container.insertBefore(this.element, container.childNodes[0] || null);
-          } else {
-            container.appendChild(this.element);
-          }
-        }
-        this.performAutoPan();
-      }
-    }
-    /**
-     * @protected
-     */
-    render() {
-      this.updatePixelPosition();
-    }
-    /**
-     * @protected
-     */
-    handleOffsetChanged() {
-      this.updatePixelPosition();
-    }
-    /**
-     * @protected
-     */
-    handlePositionChanged() {
-      this.updatePixelPosition();
-      this.performAutoPan();
-    }
-    /**
-     * @protected
-     */
-    handlePositioningChanged() {
-      this.updatePixelPosition();
-    }
-    /**
-     * Set the DOM element to be associated with this overlay.
-     * @param {HTMLElement|undefined} element The Element containing the overlay.
-     * @observable
-     * @api
-     */
-    setElement(element) {
-      this.set(Property$1.ELEMENT, element);
-    }
-    /**
-     * Set the map to be associated with this overlay.
-     * @param {import("./Map.js").default|null} map The map that the
-     * overlay is part of. Pass `null` to just remove the overlay from the current map.
-     * @observable
-     * @api
-     */
-    setMap(map) {
-      this.set(Property$1.MAP, map);
-    }
-    /**
-     * Set the offset for this overlay.
-     * @param {Array<number>} offset Offset.
-     * @observable
-     * @api
-     */
-    setOffset(offset) {
-      this.set(Property$1.OFFSET, offset);
-    }
-    /**
-     * Set the position for this overlay. If the position is `undefined` the
-     * overlay is hidden.
-     * @param {import("./coordinate.js").Coordinate|undefined} position The spatial point that the overlay
-     *     is anchored at.
-     * @observable
-     * @api
-     */
-    setPosition(position) {
-      this.set(Property$1.POSITION, position);
-    }
-    /**
-     * Pan the map so that the overlay is entirely visible in the current viewport
-     * (if necessary) using the configured autoPan parameters
-     * @protected
-     */
-    performAutoPan() {
-      if (this.autoPan) {
-        this.panIntoView(this.autoPan);
-      }
-    }
-    /**
-     * Pan the map so that the overlay is entirely visible in the current viewport
-     * (if necessary).
-     * @param {PanIntoViewOptions} [panIntoViewOptions] Options for the pan action
-     * @api
-     */
-    panIntoView(panIntoViewOptions) {
-      const map = this.getMap();
-      if (!map || !map.getTargetElement() || !this.get(Property$1.POSITION)) {
-        return;
-      }
-      const mapSize = map.getSize();
-      const element = this.getElement();
-      if (!mapSize || !element) {
-        return;
-      }
-      const targetElement = map.getTargetElement();
-      if (!targetElement) {
-        return;
-      }
-      const mapRect = this.getRect(targetElement, mapSize);
-      const overlayRect = this.getRect(element, [
-        outerWidth(element),
-        outerHeight(element)
-      ]);
-      panIntoViewOptions = panIntoViewOptions || {};
-      const myMargin = panIntoViewOptions.margin === void 0 ? 20 : panIntoViewOptions.margin;
-      if (!containsExtent(mapRect, overlayRect)) {
-        const offsetLeft = overlayRect[0] - mapRect[0];
-        const offsetRight = mapRect[2] - overlayRect[2];
-        const offsetTop = overlayRect[1] - mapRect[1];
-        const offsetBottom = mapRect[3] - overlayRect[3];
-        const delta = [0, 0];
-        if (offsetLeft < 0) {
-          delta[0] = offsetLeft - myMargin;
-        } else if (offsetRight < 0) {
-          delta[0] = Math.abs(offsetRight) + myMargin;
-        }
-        if (offsetTop < 0) {
-          delta[1] = offsetTop - myMargin;
-        } else if (offsetBottom < 0) {
-          delta[1] = Math.abs(offsetBottom) + myMargin;
-        }
-        if (delta[0] !== 0 || delta[1] !== 0) {
-          const center = (
-            /** @type {import("./coordinate.js").Coordinate} */
-            map.getView().getCenterInternal()
-          );
-          const centerPx = map.getPixelFromCoordinateInternal(center);
-          if (!centerPx) {
-            return;
-          }
-          const newCenterPx = [centerPx[0] + delta[0], centerPx[1] + delta[1]];
-          const panOptions = panIntoViewOptions.animation || {};
-          map.getView().animateInternal({
-            center: (
-              /** @type {import("./coordinate.js").Coordinate} */
-              map.getCoordinateFromPixelInternal(newCenterPx)
-            ),
-            duration: panOptions.duration,
-            easing: panOptions.easing
-          });
-        }
-      }
-    }
-    /**
-     * Get the extent of an element relative to the document
-     * @param {HTMLElement} element The element.
-     * @param {import("./size.js").Size} size The size of the element.
-     * @return {import("./extent.js").Extent} The extent.
-     * @protected
-     */
-    getRect(element, size) {
-      const box = element.getBoundingClientRect();
-      const offsetX = box.left + window.pageXOffset;
-      const offsetY = box.top + window.pageYOffset;
-      return [offsetX, offsetY, offsetX + size[0], offsetY + size[1]];
-    }
-    /**
-     * Set the positioning for this overlay.
-     * @param {Positioning} positioning how the overlay is
-     *     positioned relative to its point on the map.
-     * @observable
-     * @api
-     */
-    setPositioning(positioning) {
-      this.set(Property$1.POSITIONING, positioning);
-    }
-    /**
-     * Modify the visibility of the element.
-     * @param {boolean} visible Element visibility.
-     * @protected
-     */
-    setVisible(visible) {
-      if (this.rendered.visible !== visible) {
-        this.element.style.display = visible ? "" : "none";
-        this.rendered.visible = visible;
-      }
-    }
-    /**
-     * Update pixel position.
-     * @protected
-     */
-    updatePixelPosition() {
-      const map = this.getMap();
-      const position = this.getPosition();
-      if (!map || !map.isRendered() || !position) {
-        this.setVisible(false);
-        return;
-      }
-      const pixel = map.getPixelFromCoordinate(position, { wrapX: true });
-      const mapSize = map.getSize();
-      this.updateRenderedPosition(pixel, mapSize);
-    }
-    /**
-     * @param {import("./pixel.js").Pixel} pixel The pixel location.
-     * @param {import("./size.js").Size|undefined} mapSize The map size.
-     * @protected
-     */
-    updateRenderedPosition(pixel, mapSize) {
-      const style = this.element.style;
-      const offset = this.getOffset();
-      const positioning = this.getPositioning();
-      this.setVisible(true);
-      const x = `${pixel[0] + offset[0]}px`;
-      const y = `${pixel[1] + offset[1]}px`;
-      let posX = "0%";
-      let posY = "0%";
-      if (positioning == "bottom-right" || positioning == "center-right" || positioning == "top-right") {
-        posX = "-100%";
-      } else if (positioning == "bottom-center" || positioning == "center-center" || positioning == "top-center") {
-        posX = "-50%";
-      }
-      if (positioning == "bottom-left" || positioning == "bottom-center" || positioning == "bottom-right") {
-        posY = "-100%";
-      } else if (positioning == "center-left" || positioning == "center-center" || positioning == "center-right") {
-        posY = "-50%";
-      }
-      const transform2 = `translate(${posX}, ${posY}) translate(${x}, ${y})`;
-      if (this.rendered.transform_ != transform2) {
-        this.rendered.transform_ = transform2;
-        style.transform = transform2;
-      }
-    }
-    /**
-     * returns the options this Overlay has been created with
-     * @return {Options} overlay options
-     */
-    getOptions() {
-      return this.options;
-    }
-  }
   function clamp01(n) {
     if (!Number.isFinite(n)) return 1;
     return Math.min(1, Math.max(0, n));
@@ -40580,8 +41150,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.root.className = "ec-sketch-color";
       this.root.innerHTML = `
       <span class="ec-sketch-color__label">${label}</span>
-      <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
-      <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      <span class="ec-sketch-color__pick">
+        <button type="button" class="ec-sketch-color__swatch" aria-label="${label}"></button>
+        <input type="color" class="ec-sketch-color__hue-native" tabindex="-1" aria-hidden="true" />
+      </span>
       <label class="ec-sketch-color__hex-field">
         <span class="fr-sr-only">Code hexadécimal ${label}</span>
         <input type="text" class="ec-sketch-color__hex fr-input" maxlength="9" spellcheck="false" inputmode="text" autocomplete="off" />
@@ -41372,6 +41944,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "layer");
       __publicField(this, "source");
       __publicField(this, "draw", null);
+      __publicField(this, "detachTouchAssist", null);
+      __publicField(this, "detachHelpTooltip", null);
       __publicField(this, "overlays", new globalThis.Map());
       __publicField(this, "mode", null);
       __publicField(this, "pointerOnMap", true);
@@ -41380,7 +41954,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.pointerOnMap = true;
         this.map.render();
       });
-      __publicField(this, "onMapPointerLeave", () => {
+      __publicField(this, "onMapPointerLeave", (evt) => {
+        if (isTouchPointerType(evt.pointerType)) return;
         this.pointerOnMap = false;
         this.map.render();
       });
@@ -41408,8 +41983,16 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.draw = new Draw({
         source: this.source,
         type: mode === "distance" ? "LineString" : "Polygon",
-        style: () => this.pointerOnMap ? MEASURE_STYLE : []
+        style: () => this.pointerOnMap ? MEASURE_STYLE : [],
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, "path");
+      this.detachHelpTooltip = attachDrawHelpTooltip(
+        this.map,
+        this.draw,
+        void 0,
+        mode === "area" ? 2 : 0
+      );
       this.draw.on("drawend", (evt) => {
         const feature = evt.feature;
         queueMicrotask(() => this.attachLabel(feature));
@@ -41424,6 +42007,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     /** Désactive le dessin ; conserve les mesures déjà tracées. */
     deactivateDraw() {
+      var _a, _b;
       if (this.mapHoverBound) {
         const el = this.map.getTargetElement();
         el == null ? void 0 : el.removeEventListener("pointerenter", this.onMapPointerEnter);
@@ -41431,6 +42015,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.mapHoverBound = false;
         this.pointerOnMap = true;
       }
+      (_a = this.detachTouchAssist) == null ? void 0 : _a.call(this);
+      this.detachTouchAssist = null;
+      (_b = this.detachHelpTooltip) == null ? void 0 : _b.call(this);
+      this.detachHelpTooltip = null;
       if (this.draw) {
         this.map.removeInteraction(this.draw);
         this.draw = null;
@@ -41568,8 +42156,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     /** Ouvre la boîte ; résout avec le format choisi ou `null` si annulé. */
     open(defaultFormat = "geojson") {
       if (this.resolve) this.finish(null);
-      return new Promise((resolve) => {
-        this.resolve = resolve;
+      return new Promise((resolve2) => {
+        this.resolve = resolve2;
         this.select.value = defaultFormat;
         this.root.hidden = false;
         document.addEventListener("pointerdown", this.onDocPointerDown, true);
@@ -41658,6 +42246,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       __publicField(this, "history", null);
       __publicField(this, "stylePopup", null);
       __publicField(this, "textDraw", null);
+      __publicField(this, "detachTextTouchAssist", null);
       __publicField(this, "textPointerOnMap", true);
       __publicField(this, "textMapHoverBound", false);
       __publicField(this, "exportDialog", null);
@@ -41669,8 +42258,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.textPointerOnMap = true;
         (_a = this.getMap()) == null ? void 0 : _a.render();
       });
-      __publicField(this, "onTextMapPointerLeave", () => {
+      __publicField(this, "onTextMapPointerLeave", (evt) => {
         var _a;
+        if (isTouchPointerType(evt.pointerType)) return;
         this.textPointerOnMap = false;
         (_a = this.getMap()) == null ? void 0 : _a.render();
       });
@@ -42053,8 +42643,10 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.textDraw = new Draw({
         source: this.source,
         type: "Point",
-        style: () => this.textPointerOnMap ? baseStyle : []
+        style: () => this.textPointerOnMap ? baseStyle : [],
+        dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : void 0
       });
+      this.detachTextTouchAssist = attachTouchDrawAssist(map, this.textDraw, "point");
       this.textDraw.on("drawend", (evt) => {
         applySketchTextStyle(evt.feature, textDefaults);
         queueMicrotask(() => {
@@ -42077,7 +42669,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       this.emitSketchEngagement();
     }
     stopTextDraw() {
-      var _a;
+      var _a, _b;
       const map = this.getMap();
       if (this.textMapHoverBound) {
         const el = map == null ? void 0 : map.getTargetElement();
@@ -42086,12 +42678,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         this.textMapHoverBound = false;
         this.textPointerOnMap = true;
       }
+      (_a = this.detachTextTouchAssist) == null ? void 0 : _a.call(this);
+      this.detachTextTouchAssist = null;
       if (this.textDraw && map) {
         map.removeInteraction(this.textDraw);
         this.textDraw = null;
       }
       map == null ? void 0 : map.un("singleclick", this.onTextSelectClick);
-      (_a = this.stylePopup) == null ? void 0 : _a.hide();
+      (_b = this.stylePopup) == null ? void 0 : _b.hide();
       this.emitSketchEngagement();
     }
     runImport() {

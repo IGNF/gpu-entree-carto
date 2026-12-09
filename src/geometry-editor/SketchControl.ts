@@ -31,6 +31,8 @@ import {
 } from './sketch/SketchTextPopup'
 import { SketchFeatureStylePopup } from './sketch/SketchFeatureStylePopup'
 import { SketchMeasureController } from './sketch/SketchMeasureController'
+import { attachTouchDrawAssist, TOUCH_DRAG_VERTEX_DELAY_MS } from './touch/TouchDrawActions'
+import { isTouchEnvironment, isTouchPointerType } from './touch/touchUtils'
 import { SketchExportDialog } from './sketch/SketchExportDialog'
 import {
   downloadBlob,
@@ -153,6 +155,7 @@ export class SketchControl extends Control {
   private history: SketchHistory | null = null
   private stylePopup: SketchFeatureStylePopup | null = null
   private textDraw: Draw | null = null
+  private detachTextTouchAssist: (() => void) | null = null
   private textPointerOnMap = true
   private textMapHoverBound = false
   private exportDialog: SketchExportDialog | null = null
@@ -165,7 +168,8 @@ export class SketchControl extends Control {
     this.getMap()?.render()
   }
 
-  private readonly onTextMapPointerLeave = (): void => {
+  private readonly onTextMapPointerLeave = (evt: PointerEvent): void => {
+    if (isTouchPointerType(evt.pointerType)) return
     this.textPointerOnMap = false
     this.getMap()?.render()
   }
@@ -605,7 +609,9 @@ export class SketchControl extends Control {
       source: this.source,
       type: 'Point',
       style: () => (this.textPointerOnMap ? baseStyle : []),
+      dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : undefined,
     })
+    this.detachTextTouchAssist = attachTouchDrawAssist(map, this.textDraw, 'point')
     this.textDraw.on('drawend', (evt) => {
       applySketchTextStyle(evt.feature, textDefaults)
       queueMicrotask(() => {
@@ -636,6 +642,8 @@ export class SketchControl extends Control {
       this.textMapHoverBound = false
       this.textPointerOnMap = true
     }
+    this.detachTextTouchAssist?.()
+    this.detachTextTouchAssist = null
     if (this.textDraw && map) {
       map.removeInteraction(this.textDraw)
       this.textDraw = null

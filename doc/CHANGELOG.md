@@ -6,6 +6,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Ajouté
 
+- Croquis et mesures utilisables au tactile : loupe au-dessus du doigt, boutons Terminer / Dernier point / Annuler, zones de toucher agrandies, suppression de sommet.
+- Croquis : segments déjà posés tracés en trait plein pendant le dessin des lignes et polygones.
+- Sélecteur de couleur du croquis utilisable au tactile.
+- Croquis : aimantation désactivée par défaut, activable en maintenant Ctrl ; éléments dessinés estompés dans la loupe tactile.
+- Croquis : sous-outil « Supprimer un sommet » disponible sur tous les écrans (sommet non déplaçable dans ce mode) ; infobulle « Double-cliquez pour terminer » à la souris ; loupe tactile visible pendant tout le toucher.
 - Démo Fiche info : affichage d’un document par son identifiant (prévisualisation selon son statut, vue sur son emprise).
 - Mode « Coordonnées » : fiche des règles d’urbanisme au point cliqué uniquement, en premier dans le sélecteur de mode.
 - Modes de la fiche info (Coordonnées, Parcelle, Territoire) choisis par la configuration de la carte ; carte principale limitée à Parcelle et Territoire.

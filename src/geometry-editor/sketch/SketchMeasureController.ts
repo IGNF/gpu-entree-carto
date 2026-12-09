@@ -11,6 +11,9 @@ import Stroke from 'ol/style/Stroke'
 import Fill from 'ol/style/Fill'
 import CircleStyle from 'ol/style/Circle'
 import { formatMapArea, formatMapLength, measureAnchor } from './measureFormat'
+import { attachDrawHelpTooltip } from '../DrawHelpTooltip'
+import { attachTouchDrawAssist, TOUCH_DRAG_VERTEX_DELAY_MS } from '../touch/TouchDrawActions'
+import { isTouchEnvironment, isTouchPointerType } from '../touch/touchUtils'
 
 const MEASURE_STYLE = new Style({
   fill: new Fill({ color: 'rgba(0, 0, 145, 0.08)' }),
@@ -33,6 +36,8 @@ export class SketchMeasureController {
   readonly layer: VectorLayer
   private readonly source: VectorSource
   private draw: Draw | null = null
+  private detachTouchAssist: (() => void) | null = null
+  private detachHelpTooltip: (() => void) | null = null
   private readonly overlays = new globalThis.Map<OlFeature, Overlay>()
   private mode: 'distance' | 'area' | null = null
   private pointerOnMap = true
@@ -43,7 +48,8 @@ export class SketchMeasureController {
     this.map.render()
   }
 
-  private readonly onMapPointerLeave = (): void => {
+  private readonly onMapPointerLeave = (evt: PointerEvent): void => {
+    if (isTouchPointerType(evt.pointerType)) return
     this.pointerOnMap = false
     this.map.render()
   }
@@ -79,7 +85,16 @@ export class SketchMeasureController {
       source: this.source,
       type: mode === 'distance' ? 'LineString' : 'Polygon',
       style: () => (this.pointerOnMap ? MEASURE_STYLE : []),
+      dragVertexDelay: isTouchEnvironment() ? TOUCH_DRAG_VERTEX_DELAY_MS : undefined,
     })
+    // Tactile : loupe + « Terminer / Dernier point / Annuler » (pas de double-clic au doigt).
+    this.detachTouchAssist = attachTouchDrawAssist(this.map, this.draw, 'path')
+    this.detachHelpTooltip = attachDrawHelpTooltip(
+      this.map,
+      this.draw,
+      undefined,
+      mode === 'area' ? 2 : 0,
+    )
     this.draw.on('drawend', (evt) => {
       const feature = evt.feature
       queueMicrotask(() => this.attachLabel(feature))
@@ -102,6 +117,10 @@ export class SketchMeasureController {
       this.mapHoverBound = false
       this.pointerOnMap = true
     }
+    this.detachTouchAssist?.()
+    this.detachTouchAssist = null
+    this.detachHelpTooltip?.()
+    this.detachHelpTooltip = null
     if (this.draw) {
       this.map.removeInteraction(this.draw)
       this.draw = null
