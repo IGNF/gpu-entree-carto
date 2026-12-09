@@ -1,13 +1,20 @@
 import type { ModifySubToolsVisibility } from './geometryTypeUtils'
 import { appendGeometryToolIcon } from './geometryToolIcons'
 
-export type ModifySubToolId = 'modify-shape' | 'modify-translate' | 'modify-rotate' | 'modify-style'
+export type ModifySubToolId =
+  'modify-shape' | 'modify-delete-vertex' | 'modify-translate' | 'modify-rotate' | 'modify-style'
 
 const SUB_TOOLS: { id: ModifySubToolId; label: string; iconClass: string }[] = [
   {
     id: 'modify-shape',
     label: 'Modification de forme',
     iconClass: 'ec-geometry-editor__tool--modify-shape',
+  },
+  {
+    // Un clic / tap sur un sommet le supprime (icône « supprimer » existante) ; Alt+clic reste valable.
+    id: 'modify-delete-vertex',
+    label: 'Supprimer un sommet',
+    iconClass: 'ec-geometry-editor__tool--remove',
   },
   {
     id: 'modify-translate',
@@ -36,6 +43,7 @@ const DEFAULT_VISIBILITY: ModifySubToolsVisibility = {
 function visibilityKey(id: ModifySubToolId): keyof ModifySubToolsVisibility {
   switch (id) {
     case 'modify-shape':
+    case 'modify-delete-vertex':
       return 'shape'
     case 'modify-translate':
       return 'translate'

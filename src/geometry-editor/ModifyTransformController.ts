@@ -15,6 +15,8 @@ import { getCenter, type Extent } from 'ol/extent'
 import { unByKey } from 'ol/Observable'
 import type { EventsKey } from 'ol/events'
 import PointerInteraction from 'ol/interaction/Pointer'
+import { acquireTouchMagnifier } from './touch/TouchMagnifier'
+import { isTouchEnvironment, isTouchEvent, touchTolerance } from './touch/touchUtils'
 import { Icon, Style } from 'ol/style'
 import type { Feature as OlFeature } from 'ol'
 import type VectorSourceType from 'ol/source/Vector'
@@ -68,6 +70,11 @@ const RESIZE_ICON =
 /** Créé une fois : la couche de poignées est redessinée à chaque image pendant l’interaction. */
 const RESIZE_HANDLE_STYLE = new Style({
   image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 1.2 }),
+  zIndex: 1,
+})
+/** Poignées agrandies au doigt. */
+const TOUCH_RESIZE_HANDLE_STYLE = new Style({
+  image: new Icon({ src: RESIZE_ICON, anchor: [0.5, 0.5], scale: 2 }),
   zIndex: 1,
 })
 
@@ -283,6 +290,26 @@ export class ModifyTransformController {
   }
 
   private styleSingleClickKey: EventsKey | null = null
+  private touchSelectKey: EventsKey | null = null
+  private releaseMagnifier: (() => void) | null = null
+
+  /**
+   * Doigt : pas de survol, donc un tap sélectionne le rectangle (poignées de redimensionnement) ;
+   * un tap dans le vide les masque. Sans effet à la souris (le survol s’en charge).
+   */
+  private readonly onTouchSelectClick = (evt: MapBrowserEvent): void => {
+    if (!this.active || !isTouchEvent(evt)) return
+    if (this.editMode !== 'shape' || this.mode !== 'bbox') return
+    if (this.findHandleAtPixel(evt.pixel, evt)) return
+    const feature = this.findDataFeatureAtPixel(evt.pixel)
+    if (feature) {
+      this.hovered = feature
+      this.placeBBoxHandles(feature)
+    } else {
+      this.hovered = null
+      this.clearHandles()
+    }
+  }
 
   private readonly onStyleSingleClick = (evt: MapBrowserEvent): void => {
     if (!this.active || this.editMode !== 'style' || !this.styleEditEnabled) return
@@ -316,7 +343,7 @@ export class ModifyTransformController {
       source: this.handleSource,
       zIndex: 10000,
       className: 'ec-geometry-editor__transform-handles',
-      style: RESIZE_HANDLE_STYLE,
+      style: () => (isTouchEnvironment() ? TOUCH_RESIZE_HANDLE_STYLE : RESIZE_HANDLE_STYLE),
       updateWhileAnimating: true,
       updateWhileInteracting: true,
     })
@@ -353,6 +380,8 @@ export class ModifyTransformController {
     if (active) {
       this.map.addLayer(this.handleLayer)
       this.map.addInteraction(this.pointer)
+      this.touchSelectKey = this.map.on('singleclick', this.onTouchSelectClick)
+      this.releaseMagnifier = acquireTouchMagnifier(this.map, (pixel) => this.shouldMagnify(pixel))
       this.map.getView().on('change:center', this.onViewChange)
       this.map.getView().on('change:resolution', this.onViewChange)
       this.map.on('change:size', this.onViewChange)
@@ -360,6 +389,10 @@ export class ModifyTransformController {
     } else {
       this.syncStyleSingleClickListener()
       this.map.removeInteraction(this.pointer)
+      if (this.touchSelectKey) unByKey(this.touchSelectKey)
+      this.touchSelectKey = null
+      this.releaseMagnifier?.()
+      this.releaseMagnifier = null
       this.map.removeLayer(this.handleLayer)
       this.map.getView().un('change:center', this.onViewChange)
       this.map.getView().un('change:resolution', this.onViewChange)
@@ -430,7 +463,19 @@ export class ModifyTransformController {
     return Boolean(feature.get('role')) && this.handleSource.hasFeature(feature)
   }
 
-  private findHandleAtPixel(pixel: number[]): OlFeature | null {
+  /**
+   * Loupe seulement quand un sous-outil de manipulation est actif ET que le toucher vise un élément
+   * (poignée ou feature) : pas pour « Modifier » seul, ni pour un toucher dans le vide, ni pour le style.
+   */
+  private shouldMagnify(pixel: [number, number]): boolean {
+    if (!this.active || this.editMode === 'idle' || this.editMode === 'style') return false
+    if (this.editMode === 'shape' && this.mode === 'bbox' && this.findHandleAtPixel(pixel)) {
+      return true
+    }
+    return this.findDataFeatureAtPixel(pixel) !== null
+  }
+
+  private findHandleAtPixel(pixel: number[], evt?: MapBrowserEvent): OlFeature | null {
     let found: OlFeature | null = null
     this.map.forEachFeatureAtPixel(
       pixel,
@@ -443,7 +488,7 @@ export class ModifyTransformController {
       },
       {
         layerFilter: (layer) => layer === this.handleLayer,
-        hitTolerance: 18,
+        hitTolerance: touchTolerance(18, evt),
       },
     )
     return found
@@ -531,14 +576,18 @@ export class ModifyTransformController {
     add('resize-w', [minX, midY])
   }
 
-  private isNearHoveredCircleEdge(coord: Coordinate): boolean {
+  private isNearHoveredCircleEdge(coord: Coordinate, evt?: MapBrowserEvent): boolean {
     const geom = this.hovered?.getGeometry()
     if (!(geom instanceof Circle)) return false
-    const tol = CIRCLE_EDGE_TOL_PX * resolutionOf(this.map)
+    const tol = touchTolerance(CIRCLE_EDGE_TOL_PX, evt) * resolutionOf(this.map)
     return isNearCircleEdge(geom, coord, tol)
   }
 
-  private canTranslateFeatureAt(feature: OlFeature<OlGeometry>, coord: Coordinate): boolean {
+  private canTranslateFeatureAt(
+    feature: OlFeature<OlGeometry>,
+    coord: Coordinate,
+    lineTolPx = LINE_TRANSLATE_HIT_PX,
+  ): boolean {
     const geom = feature.getGeometry()
     if (!geom || !coord) return false
     const res = resolutionOf(this.map)
@@ -547,7 +596,7 @@ export class ModifyTransformController {
     }
     if (geom instanceof Point) return true
     if (geom instanceof LineString) {
-      return distToLineString(geom, coord) <= LINE_TRANSLATE_HIT_PX * res
+      return distToLineString(geom, coord) <= lineTolPx * res
     }
     if (geom instanceof Polygon) {
       return geom.intersectsCoordinate(coord)
@@ -622,7 +671,7 @@ export class ModifyTransformController {
     }
 
     if (this.editMode === 'shape' && this.mode === 'bbox') {
-      const handle = this.findHandleAtPixel(evt.pixel)
+      const handle = this.findHandleAtPixel(evt.pixel, evt)
       if (handle) {
         el.style.cursor = cursorForResizeRole(handle.get('role') as HandleRole)
         return
@@ -662,7 +711,7 @@ export class ModifyTransformController {
     }
 
     if (this.editMode === 'shape' && this.mode === 'bbox') {
-      const handle = this.findHandleAtPixel(evt.pixel)
+      const handle = this.findHandleAtPixel(evt.pixel, evt)
       if (handle && this.hovered) {
         const role = handle.get('role') as HandleRole
         const geom = this.hovered.getGeometry()
@@ -706,7 +755,7 @@ export class ModifyTransformController {
 
     if (this.editMode === 'shape') {
       if (this.mode === 'point') return false
-      if (feature && this.isNearHoveredCircleEdge(coord)) {
+      if (feature && this.isNearHoveredCircleEdge(coord, evt)) {
         const geom = feature.getGeometry()
         if (geom instanceof Circle) {
           this.dragging = {
@@ -728,7 +777,9 @@ export class ModifyTransformController {
 
     if (this.editMode !== 'translate') return false
 
-    if (!this.canTranslateFeatureAt(feature, coord)) return false
+    if (!this.canTranslateFeatureAt(feature, coord, touchTolerance(LINE_TRANSLATE_HIT_PX, evt))) {
+      return false
+    }
     const geom = feature.getGeometry()
     if (!geom) return false
 
