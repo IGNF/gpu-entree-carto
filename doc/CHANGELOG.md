@@ -6,6 +6,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Ajouté
 
+- Fiche parcelle : toutes les parcelles présentes au point cliqué sont affichées, surlignées et imprimées, chacune avec ses références cadastrales et son recentrage ; le bouton de la fiche territoire les liste toutes.
+- Fiche parcelle : lien vers le simulateur Envergo (réglementation environnementale) au point de la cerise.
 - Alerte et repère dans le panneau des couches quand le service d’une couche ne répond pas.
 - Démo : bouton « Tips » (astuces et pensées cartographiques) et « Paramètres d’affichage » (thème clair / sombre) dans l’en-tête.
 - Croquis et mesures utilisables au tactile : loupe au-dessus du doigt, boutons Terminer / Dernier point / Annuler, zones de toucher agrandies, suppression de sommet.
@@ -61,6 +63,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 - Accessibilité : onglets du catalogue reconnus par les lecteurs d’écran ; libellés des couches hors échelle de zoom plus lisibles (contraste) ; boutons « Légendes » nommés par leur couche.
 - Boutons de zoom et de boussole libellés en français et de façon homogène sur toutes les cartes.
+- Impression de la fiche parcelle : encarts de fin imprimés une seule fois, sans feuille en trop ni contenu perdu sur les fiches longues ; sans lien vers la fiche juridique des SUP.
 - Rechargement d’un lien de carte : ordre, opacité et réglages des groupes de couches restitués fidèlement.
 - Boussole : l’icône ne fait plus de demi-tour inverse lors de grandes rotations.
 - Affichage très étroit : boutons de la barre basse et barre de recherche de lieu (loupe, « Avancée ») à la bonne taille et alignés.

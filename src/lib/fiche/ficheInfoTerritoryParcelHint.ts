@@ -11,6 +11,7 @@ export function mergeParcelHintIntoTerritoryPayload(
 
   const merged: GpuFicheInfoPayload = { ...territory }
   if (parcelScope.parcel) merged.parcel = parcelScope.parcel
+  if (parcelScope.otherParcels?.length) merged.otherParcels = parcelScope.otherParcels
   if (typeof parcelScope.parcelId === 'string' && parcelScope.parcelId.trim()) {
     merged.parcelId = parcelScope.parcelId
   }

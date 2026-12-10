@@ -68,6 +68,11 @@
   gap: var(--print-block-gap, 8px);
 }
 
+/* Plusieurs parcelles : espace avant le titre de la suivante (et avant les encarts). */
+.ec-print-fiche__sections:not(:last-child) {
+  margin-bottom: calc(var(--print-block-gap, 8px) * 3);
+}
+
 .ec-print-fiche__section-title {
   margin: 0 0 0.35em;
   font-size: var(--print-section-font, 14px);

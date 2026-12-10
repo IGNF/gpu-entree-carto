@@ -34,6 +34,7 @@ La fiche parcelle **disparaît** de gpu-site (branche DSFR) : son contenu est **
 
 - Onglets **Infos** / **Documents** : chargement différé `gpu_api_parcel_fiche` ; cache mémoire par **`parcelId`** (`parcelFicheDetailCache.ts`) — reclic sur la même parcelle ou bouton « Charger les informations » sans nouvel appel si déjà en cache.
 - Au clic carte, si l’API fiche-info répond, `parcelInfosHtml` / `parcelDocumentsHtml` sont **pré-remplis** depuis le JSON **point** (`/api/fiche-info`), pas depuis **`gpu_api_parcel_fiche`**.
+- **Parcelles superposées au point** (ex. limite de communes, champ `otherParcels` de l’API) : `selection.extraParcels`, un bloc par parcelle à la suite de la première dans `.ec-fiche-info__inner--parcel` (`FicheParcelBlock.vue` : tag, bouton info → modale des références de **cette** parcelle, titre, onglets Infos / Documents), puis les notes `.ec-fiche-info__parcel-footnotes`. Toutes sont surlignées sur la carte et imprimées dans l’annexe fiche parcelle. Parcelle supplémentaire sans fiche : « Fiche indisponible pour cette parcelle. ». Le tag « Parcelle » de chaque bloc recentre sur **sa** parcelle ; le bouton de bascule (fiche Territoire, mode Coordonnées) liste toutes les parcelles : « Parcelle 0B 0140 / 0D 0182 ». À l’impression, les liens « fiche juridique de la SUP » sont retirés et les encarts de fin n’apparaissent qu’une fois.
 
 ### UI mode Territoire
 
@@ -106,7 +107,7 @@ Côté gpu-client, **ParcelLegend** + présentation documents transforment `feat
    - `GET apiParcelFicheUrl` ;
    - **Infos :** HTML type légende gpu-client (zonage, prescriptions, infos, MEC) ;
    - **Documents :** cartes documents intersectant la parcelle (badges **EN VIGUEUR** ou **NON EXÉCUTOIRE** + **APPROUVÉ** selon `effectiveStatus` / `status` ; statut **`document.preview`** → badge unique **PRÉVISUALISATION** bleu) ; encart « Certains documents ne sont pas exécutoires… » **uniquement** si au moins une carte est non exécutoire ; sans phrase d’intro « La parcelle est couverte… ».
-   - **Bas de fiche (panneau)** : deux encarts DSFR (`fr-callout`) — caractère informatif non opposable ; SUP « protégées » + lien **FAQ** (`gpu.config.faqUrl`) lorsque configuré (`ficheParcelCallouts.ts`).
+   - **Bas de fiche (panneau)** : deux encarts DSFR (`fr-callout`) — caractère informatif non opposable ; SUP « protégées » + lien **FAQ** (`gpu.config.faqUrl`) lorsque configuré (`ficheParcelCallouts.ts`) ; en dernier, encart **Envergo** (simulateur de réglementation environnementale, comme gpu-client) au point de la cerise (`mlon` / `mlat`, 5 décimales au plus). Panneau seulement, pas à l’impression.
 3. **Imprimer** : fenêtre d’impression navigateur une fois la fiche parcelle chargée (`gpu_api_parcel_fiche`).
 
 ### Preview document (`documentId`)

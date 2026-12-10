@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MAP_MODE_PARCEL, MAP_MODE_TERRITORY } from '@/lib/map/mapMode'
 import {
+  buildParcelDocumentsPrintHtml,
   isParcelFichePrintReady,
   isTerritoryFichePrintReady,
   normalizeFicheSelectionForPrint,
@@ -35,6 +36,17 @@ describe('printFicheSnapshot', () => {
     expect(html).not.toContain('ec-fiche-info__sup-legal-link')
     expect(html).not.toContain('fiche juridique')
     expect(html).toContain('ec-fiche-info__tile-list')
+  })
+
+  it('retire les liens fiche juridique SUP de l’impression fiche parcelle', () => {
+    const selection: FicheInfoSelection = {
+      title: 'AK 0432',
+      parcelDocumentsHtml:
+        '<p class="ec-fiche-info__sup-legal-link"><a href="https://example.com/sup">Lien vers la fiche juridique de la SUP (AC1)</a></p><div class="ec-fiche-info__tile">x</div>',
+    }
+    const html = buildParcelDocumentsPrintHtml(selection)
+    expect(html).not.toContain('fiche juridique')
+    expect(html).toContain('ec-fiche-info__tile')
   })
 
   it('active la fiche territoire depuis une sélection parcelle avec JSON combiné', () => {

@@ -1,5 +1,6 @@
 import type Map from 'ol/Map'
 import type { Extent } from 'ol/extent'
+import GeoJSON from 'ol/format/GeoJSON'
 import { refreshFicheForMapModeChange } from '@/lib/fiche/ficheInfoService'
 import { animateViewFit } from '@/lib/map/animateViewFit'
 import { defaultMapViewFitPadding } from '@/lib/map/mapViewFitPadding'
@@ -61,4 +62,20 @@ export async function focusModeEmpriseOnMap(
   if (options.skipFicheRefresh) return
   const zoom = map.getView().getZoom() ?? 6
   refreshFicheForMapModeChange(mode, zoom)
+}
+
+/** Recentre la vue sur une géométrie GeoJSON (EPSG:4326), ex. une des parcelles superposées au point. */
+export function focusGeometryOnMap(map: Map, geometry: unknown): boolean {
+  if (!geometry || typeof geometry !== 'object') return false
+  const olGeometry = new GeoJSON().readGeometry(geometry, {
+    dataProjection: 'EPSG:4326',
+    featureProjection: map.getView().getProjection(),
+  })
+  if (!olGeometry) return false
+  animateViewFit(map, olGeometry.getExtent(), {
+    padding: defaultMapViewFitPadding(),
+    maxZoom: maxZoomForModeEmpriseFit(map, MAP_MODE_PARCEL),
+    size: map.getSize(),
+  })
+  return true
 }

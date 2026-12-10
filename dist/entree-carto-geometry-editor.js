@@ -39860,6 +39860,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
   const nameChar10 = nameStartChar10 + "\\-\\.\\d·̀-ͯ‿-⁀";
   const nameStartChar11 = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿";
   const nameChar11 = nameStartChar11 + "\\-\\.\\d·̀-ͯ҇‿-⁀";
+  const XML_WS = "\\x20\\x09\\x0D\\x0A";
   const buildRegexes = (startChar, char, flags = "") => {
     const ncStart = startChar.replace(":", "");
     const ncChar = char.replace(":", "");
@@ -39869,7 +39870,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       ncName: new RegExp(`^${ncNamePat}$`, flags),
       qName: new RegExp(`^${ncNamePat}(?::${ncNamePat})?$`, flags),
       nmToken: new RegExp(`^[${char}]+$`, flags),
-      nmTokens: new RegExp(`^[${char}]+(?:\\s+[${char}]+)*$`, flags)
+      nmTokens: new RegExp(`^[${char}]+(?:[${XML_WS}]+[${char}]+)*$`, flags)
     };
   };
   const regexes10 = buildRegexes(nameStartChar10, nameChar10);
@@ -39881,7 +39882,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     if (asciiOnly) return regexesAscii;
     return xmlVersion === "1.1" ? regexes11 : regexes10;
   };
-  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => getRegexes(xmlVersion, asciiOnly).qName.test(str);
+  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => typeof str === "string" && getRegexes(xmlVersion, asciiOnly).qName.test(str);
   class DocTypeReader {
     constructor(options, xmlVersion) {
       this.suppressValidationErr = !options;

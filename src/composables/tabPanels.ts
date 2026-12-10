@@ -39,6 +39,8 @@ export interface FicheInfoSelection {
   bodyHtml?: string
   /** Attributs bruts (affichés dans l’onglet fiche si présents). */
   raw?: Record<string, unknown> | null
+  /** Mode Parcelle : autres parcelles superposées au point, affichées à la suite de la première. */
+  extraParcels?: FicheInfoSelection[]
 }
 
 /** Demande d’ouverture / dépliage d’une légende couche (onglet Légendes). */

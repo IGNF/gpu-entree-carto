@@ -62,6 +62,11 @@ export function modeEmprisePartsFromFichePayload(
   if (parcelGeometry) {
     parts.push({ kind: 'parcel', geometry: parcelGeometry })
   }
+  // Parcelles superposées au point (limite de communes) : surlignées avec la première.
+  for (const other of payload.otherParcels ?? []) {
+    const geometry = readGeometry(other.geometry)
+    if (geometry) parts.push({ kind: 'parcel', geometry })
+  }
 
   return parts
 }

@@ -8,6 +8,8 @@ import { useMapLegendZoom } from '@/composables/useMapLegendZoom'
 import type Map from 'ol/Map'
 import SanitizedHtml from '@/components/common/SanitizedHtml.vue'
 import FicheCadastreReferencesModal from '@/components/panels/FicheCadastreReferencesModal.vue'
+import FicheParcelBlock from '@/components/panels/FicheParcelBlock.vue'
+import type { CadastreReferences } from '@/lib/fiche/ficheCadastreReferences'
 import {
   DEFAULT_FICHE_EMPTY,
   emptyFicheBodyHtml,
@@ -24,7 +26,7 @@ import { fromLonLat } from 'ol/proj'
 import { getMapPermalinkParams, readMapPermalinkMarker } from '@/lib/map/mapPermalink'
 import { FICHE_LOADING_SPINNER_HTML } from '@/lib/fiche/ficheInfoHtml'
 import { gpuClientConfigStatus } from '@/lib/demo/gpuClientConfigState'
-import { focusModeEmpriseOnMap } from '@/lib/map/focusModeEmprise'
+import { focusGeometryOnMap, focusModeEmpriseOnMap } from '@/lib/map/focusModeEmprise'
 import {
   ficheSupplementError,
   loadFicheForMapPoint,
@@ -33,11 +35,7 @@ import {
   refreshFicheForMapModeChange,
 } from '@/lib/fiche/ficheInfoService'
 import { resolveParcelIdFromRaw } from '@/lib/fiche/parcelId'
-import { ficheCatalogVisibilityRevision } from '@/lib/fiche/ficheCatalogVisibilityFilter'
-import { isGpuFicheInfoPayload } from '@/lib/fiche/ficheInfoFromGpuApi'
 import {
-  buildParcelDocumentsHtmlFromFiche,
-  buildParcelInfosHtmlFromFiche,
   isGpuParcelFichePayload,
   type GpuParcelFichePayload,
 } from '@/lib/fiche/parcelFicheFromGpuApi'
@@ -50,7 +48,7 @@ import '@/styles/fiche-info.css'
 import '@/styles/slide-transition.css'
 import '@gouvfr/dsfr/dist/component/tile/tile.min.css'
 import { discloseDsfrTabPanel } from '@/lib/dsfrTabs'
-import { onFicheCatalogLinkClick, POINT_NO_RULE_HTML } from '@/lib/fiche/ficheNoDataMessages'
+import { onFicheCatalogLinkClick } from '@/lib/fiche/ficheNoDataMessages'
 import {
   ficheRetryParamsFromSelection,
   isFicheRetryClick,
@@ -123,9 +121,6 @@ function onModeSlideEnd(el: Element): void {
 }
 const showTerritoryLayout = computed(() => effectiveMode.value === MAP_MODE_TERRITORY)
 
-const parcelLabel = computed(
-  () => props.selection?.parcelLabel ?? props.selection?.title ?? 'Parcelle',
-)
 const parcelSwitchLabel = computed(
   () => props.selection?.parcelSwitchLabel ?? props.selection?.parcelLabel ?? 'Parcelle',
 )
@@ -137,10 +132,10 @@ const documentTabs = computed(() =>
   configLoading.value ? [] : (props.selection?.documentTabs ?? []),
 )
 
-const activeParcelTab = ref<'infos' | 'documents'>('infos')
 const parcelTabLoading = ref(false)
 const parcelTabError = ref<string | null>(null)
-const cadastreModalOpen = ref(false)
+/** Références de la parcelle dont le bouton info a été cliqué (modale ouverte si non nul). */
+const cadastreReferencesShown = ref<CadastreReferences | null>(null)
 
 /** Identifiant gpu-site résolu — requis pour `loadParcelFicheDetail` (ne pas retomber sur le libellé). */
 function parcelDetailLoadKey(selection: FicheInfoSelection | null): string {
@@ -173,10 +168,9 @@ watch(
   () => parcelPanelIdentityKey(props.selection),
   (next, prev) => {
     if (next === prev) return
-    activeParcelTab.value = 'infos'
     parcelTabLoading.value = false
     parcelTabError.value = null
-    cadastreModalOpen.value = false
+    cadastreReferencesShown.value = null
   },
 )
 
@@ -228,7 +222,6 @@ watch(
   () =>
     [
       effectiveMode.value,
-      activeParcelTab.value,
       activeDocTab.value?.id,
       documentTabs.value.map((t) => t.id).join('|'),
     ].join('#'),
@@ -285,6 +278,14 @@ async function recenterOnModeEmprise(): Promise<void> {
   await focusModeEmpriseOnMap(map, mapMode.mode.value, { skipFicheRefresh: true })
 }
 
+/** Tag « Parcelle » d’un bloc : recentre sur cette parcelle (plusieurs parcelles au point). */
+function recenterOnParcel(selection: FicheInfoSelection | null): void {
+  const map = mapRef.value
+  const geometry = isCoordinatesMode.value ? null : selection?.raw?.parcelGeometry
+  if (map && focusGeometryOnMap(map, geometry)) return
+  void recenterOnModeEmprise()
+}
+
 async function loadParcelDetail(): Promise<void> {
   if (!props.selection || parcelDetailReady.value) return
   parcelTabError.value = null
@@ -338,52 +339,29 @@ function parcelFichePayloadFromSelection(
   return isGpuParcelFichePayload(payload) ? payload : null
 }
 
-const parcelDetailCached = computed(() => Boolean(parcelFichePayloadFromSelection(props.selection)))
-
-/** Pictos scaleDependant recalculés au zoom (données `_parcelFiche`, pas le HTML figé en cache). */
-const parcelInfosDisplayHtml = computed((): string => {
-  void ficheCatalogVisibilityRevision.value
-  if (!parcelDetailReady.value) return ''
-  const payload = parcelFichePayloadFromSelection(props.selection)
-  if (payload) {
-    const raw = props.selection?.raw
-    const ficheApi = raw && typeof raw === 'object' && isGpuFicheInfoPayload(raw) ? raw : null
-    return buildParcelInfosHtmlFromFiche(
-      payload,
-      legendZoom.value,
-      ficheApi,
-      isCoordinatesMode.value ? POINT_NO_RULE_HTML : undefined,
-    )
-  }
-  return props.selection?.parcelInfosHtml ?? '<p>Aucune information.</p>'
-})
-
-const parcelDocumentsDisplayHtml = computed((): string => {
-  void ficheCatalogVisibilityRevision.value
-  if (!parcelDetailReady.value) return ''
-  const payload = parcelFichePayloadFromSelection(props.selection)
-  if (payload) {
-    const raw = props.selection?.raw
-    const ficheApi = raw && typeof raw === 'object' && isGpuFicheInfoPayload(raw) ? raw : null
-    return buildParcelDocumentsHtmlFromFiche(payload, ficheApi)
-  }
-  return props.selection?.parcelDocumentsHtml ?? ''
-})
-
-/** Onglet « Documents » masqué une fois le détail chargé s’il n’y a aucun document. */
-const showParcelDocumentsTab = computed(
-  () => !parcelDetailReady.value || Boolean(parcelDocumentsDisplayHtml.value.trim()),
-)
-watch(showParcelDocumentsTab, (visible) => {
-  if (!visible && activeParcelTab.value === 'documents') activeParcelTab.value = 'infos'
-})
+/** Parcelle superposée sans fiche (échec côté serveur) : pas de rechargement, message seul. */
+function extraParcelError(extra: FicheInfoSelection): string | null {
+  return parcelFichePayloadFromSelection(extra) ? null : 'Fiche indisponible pour cette parcelle.'
+}
 
 const emptyBodyHtml = computed(() => props.selection?.bodyHtml ?? emptyFicheBodyHtml(mapMode.modes))
 
 const parcelPanelFootnotesHtml = computed(() => {
   void gpuClientConfigStatus.value
-  return buildParcelFichePanelFootnotesHtml()
+  // Le hash n’est pas réactif : la cerise est relue à chaque nouvelle fiche.
+  const selection = props.selection
+  return buildParcelFichePanelFootnotesHtml(envergoPoint(selection))
 })
+
+/** Point de la cerise (`mlon` / `mlat`), à défaut le point cliqué de la fiche. */
+function envergoPoint(selection: FicheInfoSelection | null): { lon: number; lat: number } | null {
+  const marker = readMapPermalinkMarker(getMapPermalinkParams())
+  if (marker) return marker
+  const raw = selection?.raw
+  const lon = raw?.lon
+  const lat = raw?.lat
+  return typeof lon === 'number' && typeof lat === 'number' ? { lon, lat } : null
+}
 </script>
 
 <template>
@@ -432,196 +410,75 @@ const parcelPanelFootnotesHtml = computed(() => {
           class="ec-fiche-info__inner"
           :class="`ec-fiche-info__inner--${parcelLayoutKind}`"
         >
-          <template
-            v-if="
-              isCoordinatesMode && !selection?.parcelMissingAtPoint && selection?.parcelSwitchLabel
-            "
+          <FicheParcelBlock
+            :key="parcelPanelIdentityKey(selection)"
+            :selection="selection"
+            :id-suffix="parcelLayoutKind"
+            :coordinates-mode="isCoordinatesMode"
+            :loading="parcelTabLoading"
+            :error="parcelTabError"
+            :printable="Boolean(printModal)"
+            @recenter="recenterOnParcel(selection)"
+            @print="printParcelFiche"
+            @show-references="cadastreReferencesShown = $event"
           >
-            <button
-              v-if="canSwitchToParcel"
-              type="button"
-              class="ec-fiche-info__back-parcel fr-btn fr-btn--tertiary fr-btn--icon-left"
-              @click="activateParcelMode"
-            >
-              <span class="ri-arrow-right-line" aria-hidden="true" />
-              Parcelle {{ parcelSwitchLabel }}
-            </button>
-            <p v-else class="ec-fiche-info__mode-switch-text">Parcelle {{ parcelSwitchLabel }}</p>
-          </template>
-          <header class="ec-fiche-info__topbar">
-            <div class="ec-fiche-info__mode-tags">
-              <a
-                v-if="isCoordinatesMode"
-                href="#"
-                class="fr-tag fr-tag--blue-cumulus ec-fiche-info__mode-tag-link"
-                title="Recentrer sur le point"
-                @click.prevent="recenterOnModeEmprise"
+            <template #lead>
+              <template
+                v-if="
+                  isCoordinatesMode &&
+                  !selection?.parcelMissingAtPoint &&
+                  selection?.parcelSwitchLabel
+                "
               >
-                <span
-                  class="ec-fiche-info__mode-tag-icon fr-icon fr-icon-map-pin-2-line"
-                  aria-hidden="true"
-                />
-                Coordonnées
-              </a>
-              <a
-                v-else
-                href="#"
-                class="fr-tag fr-tag--purple-glycine ec-fiche-info__mode-tag-link"
-                title="Recentrer sur la parcelle"
-                @click.prevent="recenterOnModeEmprise"
-              >
-                <span class="ec-fiche-info__mode-tag-icon ec-icon-parcelle" aria-hidden="true" />
-                Parcelle
-              </a>
-            </div>
-            <button
-              v-if="selection?.cadastreReferences"
-              type="button"
-              class="ec-fiche-info__info-btn fr-btn fr-btn--tertiary fr-btn--icon-left"
-              title="Références cadastrales"
-              @click="cadastreModalOpen = true"
-            >
-              <span class="ri-information-line" aria-hidden="true" />
-              <span class="visually-hidden">Références cadastrales</span>
-            </button>
-          </header>
-
-          <h2 class="ec-fiche-info__title">
-            {{ isCoordinatesMode ? 'Coordonnées' : parcelLabel }}
-          </h2>
-          <p
-            v-if="isCoordinatesMode && selection?.coordinatesLabel"
-            class="ec-fiche-info__coordinates"
-          >
-            {{ selection.coordinatesLabel }}
-          </p>
-
-          <template v-if="selection?.territoryTitle">
-            <button
-              v-if="canSwitchToTerritory"
-              type="button"
-              class="ec-fiche-info__territory-cta fr-btn fr-btn--primary"
-              @click="activateTerritoryMode"
-            >
-              {{ territoryTitle }}
-              <span class="ri-arrow-right-line" aria-hidden="true" />
-            </button>
-            <p v-else class="ec-fiche-info__mode-switch-text">{{ territoryTitle }}</p>
-          </template>
-
-          <div class="fr-tabs ec-fiche-info__tabs">
-            <ul class="fr-tabs__list" role="tablist" aria-label="Fiche parcelle">
-              <li role="presentation">
                 <button
-                  :id="`ec-fiche-${parcelLayoutKind}-tab-infos`"
+                  v-if="canSwitchToParcel"
                   type="button"
-                  role="tab"
-                  class="fr-tabs__tab"
-                  :aria-selected="activeParcelTab === 'infos'"
-                  :aria-controls="`ec-fiche-${parcelLayoutKind}-panel-infos`"
-                  @click="activeParcelTab = 'infos'"
+                  class="ec-fiche-info__back-parcel fr-btn fr-btn--tertiary fr-btn--icon-left"
+                  @click="activateParcelMode"
                 >
-                  Infos
+                  <span class="ri-arrow-right-line" aria-hidden="true" />
+                  Parcelle {{ parcelSwitchLabel }}
                 </button>
-              </li>
-              <li v-if="showParcelDocumentsTab" role="presentation">
-                <button
-                  :id="`ec-fiche-${parcelLayoutKind}-tab-documents`"
-                  type="button"
-                  role="tab"
-                  class="fr-tabs__tab"
-                  :aria-selected="activeParcelTab === 'documents'"
-                  :aria-controls="`ec-fiche-${parcelLayoutKind}-panel-documents`"
-                  @click="activeParcelTab = 'documents'"
-                >
-                  Documents
-                </button>
-              </li>
-            </ul>
-
-            <div
-              :id="`ec-fiche-${parcelLayoutKind}-panel-infos`"
-              class="fr-tabs__panel ec-fiche-info__parcel-panel"
-              :class="{ 'fr-tabs__panel--selected': activeParcelTab === 'infos' }"
-              role="tabpanel"
-              :aria-labelledby="`ec-fiche-${parcelLayoutKind}-tab-infos`"
-              :tabindex="activeParcelTab === 'infos' ? 0 : -1"
-            >
-              <div
-                v-if="(parcelTabLoading || !parcelDetailReady) && activeParcelTab === 'infos'"
-                class="ec-fiche-info__load-wrap"
-              >
-                <SanitizedHtml
-                  v-if="parcelTabLoading"
-                  class="ec-fiche-info__body"
-                  :html="FICHE_LOADING_SPINNER_HTML"
-                  link-target-blank
-                />
-                <SanitizedHtml
-                  v-else-if="selection?.parcelInfosHtml"
-                  class="ec-fiche-info__body"
-                  :html="selection.parcelInfosHtml"
-                  link-target-blank
-                />
-                <p v-if="parcelTabError" class="ec-fiche-info__error">{{ parcelTabError }}</p>
-              </div>
-              <template v-else-if="parcelDetailReady">
-                <div class="ec-fiche-info__infos-toolbar">
-                  <h3 class="ec-fiche-info__section-title">Règles d’urbanisme</h3>
-                  <button
-                    v-if="printModal"
-                    type="button"
-                    class="fr-btn fr-btn--secondary fr-btn--sm"
-                    :disabled="!parcelDetailCached"
-                    title="Imprimer la fiche parcelle"
-                    @click="printParcelFiche"
-                  >
-                    <span class="ri-printer-line" aria-hidden="true" />
-                    Imprimer
-                  </button>
-                </div>
-                <SanitizedHtml
-                  class="ec-fiche-info__body"
-                  :html="parcelInfosDisplayHtml"
-                  link-target-blank
-                />
+                <p v-else class="ec-fiche-info__mode-switch-text">
+                  Parcelle {{ parcelSwitchLabel }}
+                </p>
               </template>
-            </div>
-
-            <div
-              :id="`ec-fiche-${parcelLayoutKind}-panel-documents`"
-              class="fr-tabs__panel ec-fiche-info__parcel-panel"
-              :class="{ 'fr-tabs__panel--selected': activeParcelTab === 'documents' }"
-              role="tabpanel"
-              :aria-labelledby="`ec-fiche-${parcelLayoutKind}-tab-documents`"
-              :tabindex="activeParcelTab === 'documents' ? 0 : -1"
-            >
-              <div
-                v-if="(parcelTabLoading || !parcelDetailReady) && activeParcelTab === 'documents'"
-                class="ec-fiche-info__load-wrap"
+            </template>
+            <template #intro>
+              <p
+                v-if="isCoordinatesMode && selection?.coordinatesLabel"
+                class="ec-fiche-info__coordinates"
               >
-                <SanitizedHtml
-                  v-if="parcelTabLoading"
-                  class="ec-fiche-info__body"
-                  :html="FICHE_LOADING_SPINNER_HTML"
-                  link-target-blank
-                />
-                <SanitizedHtml
-                  v-else-if="parcelDocumentsDisplayHtml"
-                  class="ec-fiche-info__body"
-                  :html="parcelDocumentsDisplayHtml"
-                  link-target-blank
-                />
-                <p v-if="parcelTabError" class="ec-fiche-info__error">{{ parcelTabError }}</p>
-              </div>
-              <SanitizedHtml
-                v-else
-                class="ec-fiche-info__body ec-fiche-info__body--parcel-documents"
-                :html="parcelDocumentsDisplayHtml || '<p>Aucun document.</p>'"
-                link-target-blank
-              />
-            </div>
-          </div>
+                {{ selection.coordinatesLabel }}
+              </p>
+
+              <template v-if="selection?.territoryTitle">
+                <button
+                  v-if="canSwitchToTerritory"
+                  type="button"
+                  class="ec-fiche-info__territory-cta fr-btn fr-btn--primary"
+                  @click="activateTerritoryMode"
+                >
+                  {{ territoryTitle }}
+                  <span class="ri-arrow-right-line" aria-hidden="true" />
+                </button>
+                <p v-else class="ec-fiche-info__mode-switch-text">{{ territoryTitle }}</p>
+              </template>
+            </template>
+          </FicheParcelBlock>
+          <template v-if="!isCoordinatesMode">
+            <FicheParcelBlock
+              v-for="(extra, index) in selection?.extraParcels ?? []"
+              :key="parcelPanelIdentityKey(extra)"
+              :selection="extra"
+              :id-suffix="`parcel-${index + 2}`"
+              :error="extraParcelError(extra)"
+              :printable="Boolean(printModal)"
+              @recenter="recenterOnParcel(extra)"
+              @print="printParcelFiche"
+              @show-references="cadastreReferencesShown = $event"
+            />
+          </template>
 
           <div class="ec-fiche-info__parcel-footnotes">
             <SanitizedHtml
@@ -736,9 +593,9 @@ const parcelPanelFootnotesHtml = computed(() => {
 
     <Teleport to="body">
       <FicheCadastreReferencesModal
-        :open="cadastreModalOpen"
-        :references="selection?.cadastreReferences ?? null"
-        @close="cadastreModalOpen = false"
+        :open="cadastreReferencesShown !== null"
+        :references="cadastreReferencesShown"
+        @close="cadastreReferencesShown = null"
       />
     </Teleport>
   </article>

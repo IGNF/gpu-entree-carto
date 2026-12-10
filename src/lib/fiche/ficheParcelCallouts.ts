@@ -54,9 +54,33 @@ function panelProtectedSupCalloutHtml(): string {
   return frCalloutHtml(protectedSupText)
 }
 
-export function buildParcelFichePanelFootnotesHtml(): string {
+/** Coordonnée du lien Envergo : 5 décimales au plus (~1 m). */
+function envergoCoordinate(value: number): string {
+  return String(Number(value.toFixed(5)))
+}
+
+/** Simulateur Envergo (réglementation environnementale) au point de la cerise, comme gpu-client. */
+export function envergoCalloutHtml(point: { lon: number; lat: number }): string {
+  const href =
+    'https://envergo.beta.gouv.fr/simulateur/formulaire/' +
+    `?lng=${envergoCoordinate(point.lon)}&lat=${envergoCoordinate(point.lat)}` +
+    '&zoom=15&mtm_campaign=service-gpu'
+  return frCalloutHtml(
+    'Un projet d’aménagement ou de construction ? Consultez la <strong>réglementation environnementale</strong> ' +
+      'applicable à cette parcelle sur le simulateur ' +
+      `<a class="fr-link" href="${escapeHtml(href)}" target="_blank" rel="noopener external" ` +
+      'title="Envergo - nouvelle fenêtre">Envergo</a>.',
+  )
+}
+
+export function buildParcelFichePanelFootnotesHtml(
+  point?: { lon: number; lat: number } | null,
+): string {
   return [
     frCalloutHtml(escapeHtml(PARCEL_FICHE_INFORMATIVE_NOTICE)),
     panelProtectedSupCalloutHtml(),
+    point && Number.isFinite(point.lon) && Number.isFinite(point.lat)
+      ? envergoCalloutHtml(point)
+      : '',
   ].join('')
 }
