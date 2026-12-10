@@ -6,6 +6,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Ajouté
 
+- Démo : bouton « Tips » (astuces et pensées cartographiques) et « Paramètres d’affichage » (thème clair / sombre) dans l’en-tête.
 - Croquis et mesures utilisables au tactile : loupe au-dessus du doigt, boutons Terminer / Dernier point / Annuler, zones de toucher agrandies, suppression de sommet.
 - Croquis : segments déjà posés tracés en trait plein pendant le dessin des lignes et polygones.
 - Sélecteur de couleur du croquis utilisable au tactile.
@@ -16,7 +17,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 - Modes de la fiche info (Coordonnées, Parcelle, Territoire) choisis par la configuration de la carte ; carte principale limitée à Parcelle et Territoire.
 - Fiche info Parcelle et Coordonnées : lien vers la fiche juridique des SUP, un seul par catégorie.
 - Boussole : remet la carte face au nord, un second clic rend l’orientation précédente (ordinateur et mobile).
-- Impression sur téléphone : bouton « Enregistrer / partager » à la fin de l’export.
+- Impression : bouton « Récupérer » à la fin de la préparation (feuille de partage sur téléphone, téléchargement sur ordinateur) ; un export identique est réaffiché sans nouvelle préparation ; sur téléphone, résolution limitée à 150 DPI, échelle et logos corrigés.
 - Impression de la carte (PDF / PNG / JPEG) avec annexes : fiches territoire et parcelle, légendes.
 - Fiche info parcelle / territoire branchée sur l’API gpu-site `/api/fiche-info` ([FicheInfoApi](./FicheInfoApi.md)).
 - Fiche info : bouton « Réessayer » en cas d’échec, message dédié en cas de saturation (HTTP 429).
@@ -55,6 +56,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Corrigé
 
+- Fiche info : la modale des références cadastrales est lisible en mode sombre.
 - Fiche info : les règles d’urbanisme d’un document affiché en prévisualisation s’affichent.
 - Fiche info : en passant de Parcelle à Coordonnées (ou l’inverse) là où il n’y a pas de parcelle, la fiche du nouveau mode s’affiche bien (coordonnées et règles au point, ou « Pas de parcelle à cet emplacement. »).
 - Thème sombre : échelle lisible, fond Cadastre sur fond blanc ; impression (aperçu et fichier exporté) toujours en couleurs claires.

@@ -27,7 +27,7 @@ import {
 } from '@/lib/map/mapMode'
 import type { StandardViewerDocument, StandardViewerSearch } from '@/lib/types'
 import { takeLocationHandoff } from '@/lib/search/locationSearch'
-import { pushRandomLifeNotification } from '@/lib/notifications/cartoNotifications'
+import { pushRandomTip } from '@/lib/notifications/cartoNotifications'
 import {
   fitMapToBbox,
   getDemoConfig,
@@ -209,10 +209,10 @@ provideMapPermalinkUi({
     <button
       type="button"
       class="ec-demo-map__notif-test fr-btn fr-btn--sm fr-btn--secondary"
-      title="Déclencher une notification aléatoire"
-      @click="pushRandomLifeNotification"
+      title="Une astuce ou une pensée carto"
+      @click="pushRandomTip"
     >
-      Notif test
+      Tips
     </button>
     <div
       v-if="useMinified"
@@ -276,7 +276,7 @@ provideMapPermalinkUi({
 @media (min-width: 62em) {
   .ec-demo-map__notif-test {
     left: auto;
-    right: 0.75rem;
+    right: 4rem; /* laisse la place au bouton Paramètres d’affichage de l’en-tête */
   }
 }
 

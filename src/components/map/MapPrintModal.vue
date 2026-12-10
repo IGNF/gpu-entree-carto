@@ -34,10 +34,10 @@ import { unByKey } from 'ol/Observable'
 import {
   BASE_DPI,
   COEFF_PX2MM,
-  HIGH_DPI_VALUE,
   PAPER_FORMATS_MM,
   convertMmToPx,
   dpiSelectOptions,
+  isCoarsePointerDevice,
   paperFormatSelectOptions,
   resolveDpiForPaperFormat,
   type PaperFormatId,
@@ -54,7 +54,8 @@ import { copyViewState } from '@/lib/map/print/syncPrintMapView'
 import { renderSyncIfAttached, waitForMapRender } from '@/lib/map/print/waitForMapRender'
 import { captureScaleLineSnapshot, drawScale } from '@/lib/map/print/printScale'
 import { assertCanvasUsable, releaseCanvas } from '@/lib/map/print/printCanvasMemory'
-import { canShareExportFiles, shareExportFiles } from '@/lib/map/print/printDelivery'
+import { buildPrintExportKey } from '@/lib/map/print/printExportKey'
+import { deliverExportFiles } from '@/lib/map/print/printDelivery'
 import { printPreviewPaperScale } from '@/lib/map/print/printModalLayout'
 import {
   computePrintMapTitleLayout,
@@ -1613,31 +1614,34 @@ function getPrintMapInstance(): OlMap | null {
   return previewMap.value ?? sourceMapRef.value
 }
 
-/** Fichiers prêts à partager (téléphone) : remis par le bouton « Enregistrer / partager ». */
-const pendingShareFiles = shallowRef<File[]>([])
+/** Fichiers prêts : remis par le bouton « Récupérer » (un geste utilisateur est requis sur mobile). */
+const pendingExportFiles = shallowRef<File[]>([])
+/** Dernier export terminé : conservé pour le réafficher tel quel si rien n’a changé. */
+const lastExport = shallowRef<{ key: string; files: File[] } | null>(null)
+const retrieveOverlayOpen = ref(false)
 
-/** Téléphone avec partage : fichier mis de côté pour la feuille de partage ; sinon téléchargement direct. */
+function currentExportKey(): string {
+  return buildPrintExportKey({
+    form: printFormState,
+    map: getPrintMapInstance(),
+    annexes: [
+      printFormState.hasAllLegends ? panelLegendLayersAll.value : panelLegendLayers.value,
+      panelSelection.value,
+    ],
+  })
+}
+
 function deliverExportFile(fileName: string, blob: Blob): void {
-  const file = new File([blob], fileName, { type: blob.type })
-  if (canShareExportFiles([file])) {
-    pendingShareFiles.value = [...pendingShareFiles.value, file]
-    return
-  }
-  triggerDownload(fileName, URL.createObjectURL(blob))
+  pendingExportFiles.value = [
+    ...pendingExportFiles.value,
+    new File([blob], fileName, { type: blob.type }),
+  ]
 }
 
-async function onClickShareExport(): Promise<void> {
-  const files = pendingShareFiles.value
-  if (!files.length) return
-  await shareExportFiles(files)
-  pendingShareFiles.value = []
-}
-
-function triggerDownload(fileName: string, url: string): void {
-  const link = document.createElement('a')
-  link.download = fileName
-  link.href = url
-  link.click()
+async function onClickRetrieveExport(): Promise<void> {
+  const files = lastExport.value?.files
+  if (!files?.length) return
+  if (await deliverExportFiles(files)) retrieveOverlayOpen.value = false
 }
 
 async function ensureMapPreviewPageVisibleForExport(): Promise<number> {
@@ -1708,7 +1712,7 @@ async function buildRasterExportCanvas(
 
   const mapElement = previewMapEl.value
   const scaleSnapshot =
-    printFormState.hasScale && dpiValue === HIGH_DPI_VALUE && mapElement
+    printFormState.hasScale && dpiValue > BASE_DPI && mapElement
       ? captureScaleLineSnapshot(mapElement)
       : null
 
@@ -1798,6 +1802,8 @@ async function buildRasterExportCanvas(
   await nextTick()
   progress.tick(1)
   progress.endStep()
+  // Téléphone : libère la toile carte en cache avant les annexes (plafond mémoire iOS).
+  if (isCoarsePointerDevice()) clearPrintMapRenderCache()
 
   return { dpiValue, finalCanvas }
 }
@@ -1902,9 +1908,12 @@ async function exportRasterCanvases(
     } catch {
       if (printFormState.format === 'PNG') {
         const finalUrl = injectDpiInPng(canvas.toDataURL('image/png'), dpiValue)
-        triggerDownload(fileName, finalUrl)
+        deliverExportFile(fileName, await (await fetch(finalUrl)).blob())
       } else {
-        triggerDownload(fileName, canvas.toDataURL('image/jpeg', 0.95))
+        deliverExportFile(
+          fileName,
+          await (await fetch(canvas.toDataURL('image/jpeg', 0.95))).blob(),
+        )
       }
     }
     releaseCanvas(canvas)
@@ -1960,8 +1969,15 @@ async function syncAnnexPaginationForExport(
 
 async function onClickExportMap(): Promise<void> {
   if (isExportInProgress.value) return
+  const exportKey = currentExportKey()
+  if (lastExport.value?.key === exportKey) {
+    retrieveOverlayOpen.value = true
+    return
+  }
   isExportInProgress.value = true
-  pendingShareFiles.value = []
+  lastExport.value = null
+  retrieveOverlayOpen.value = false
+  pendingExportFiles.value = []
   exportResultMessage.value = ''
   exportMapIncomplete = false
   exportProgressPercent.value = 1
@@ -1989,9 +2005,11 @@ async function onClickExportMap(): Promise<void> {
       await exportRasterCanvases(canvases, progress)
     }
     progress.endStep()
+    lastExport.value = { key: exportKey, files: pendingExportFiles.value }
+    retrieveOverlayOpen.value = true
     exportResultMessage.value = exportMapIncomplete
-      ? 'Export terminé : certaines tuiles de la carte n’ont pas pu être chargées à temps.'
-      : 'Export terminé.'
+      ? 'Certaines tuiles de la carte n’ont pas pu être chargées à temps.'
+      : ''
     syncExportProgressUi(100, exportResultMessage.value)
   } catch (err) {
     const message =
@@ -2159,21 +2177,12 @@ async function onClickExportMap(): Promise<void> {
             @click="onClickExportMap"
           />
           <p
-            v-if="exportResultMessage && !isExportInProgress"
+            v-if="exportResultMessage && !isExportInProgress && !retrieveOverlayOpen"
             class="print-export-result fr-text--sm"
             role="status"
           >
             {{ exportResultMessage }}
           </p>
-          <DsfrButton
-            v-if="pendingShareFiles.length"
-            id="print-page-share"
-            label="Enregistrer / partager"
-            title="Enregistrer ou partager le fichier exporté"
-            icon="ri-share-line"
-            secondary
-            @click="onClickShareExport"
-          />
         </div>
         <div class="print-preview-panel">
           <nav class="print-preview-pagination" aria-label="Pages à imprimer">
@@ -2313,9 +2322,13 @@ async function onClickExportMap(): Promise<void> {
           </div>
         </div>
         <PrintExportProgressOverlay
-          v-if="isExportInProgress"
+          v-if="isExportInProgress || retrieveOverlayOpen"
           :percent="exportProgressPercent"
           :detail="exportProgressDetail"
+          :ready="!isExportInProgress && retrieveOverlayOpen"
+          :message="exportResultMessage"
+          @retrieve="onClickRetrieveExport"
+          @dismiss="retrieveOverlayOpen = false"
         />
       </div>
     </DsfrModal>

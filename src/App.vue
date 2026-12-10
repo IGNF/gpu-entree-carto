@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DemoHeader from '@/components/demo/DemoHeader.vue'
+import DemoThemeModal from '@/components/demo/DemoThemeModal.vue'
 import CartoNotifications from '@/components/notifications/CartoNotifications.vue'
 </script>
 
@@ -8,6 +9,7 @@ import CartoNotifications from '@/components/notifications/CartoNotifications.vu
     <DemoHeader />
     <CartoNotifications />
     <RouterView />
+    <DemoThemeModal />
   </div>
 </template>
 

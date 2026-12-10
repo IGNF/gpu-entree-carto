@@ -12,7 +12,14 @@ export function computeScaleCoeff(
   return containerHeight / contentHeight
 }
 
+/** Facteur papier posé sur la carte d’aperçu (`--ec-print-ui-scale`), `null` hors aperçu d’impression. */
+function readUiScale(mapRef: HTMLElement): number | null {
+  const value = parseFloat(getComputedStyle(mapRef).getPropertyValue('--ec-print-ui-scale'))
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
 export type ScaleLineSnapshot = {
+  uiScale: number | null
   mapRect: { width: number; height: number }
   outer: {
     x: number
@@ -55,6 +62,7 @@ export function captureScaleLineSnapshot(mapRef: HTMLElement): ScaleLineSnapshot
   const styleInner = getComputedStyle(scaleLineInner)
 
   return {
+    uiScale: readUiScale(mapRef),
     mapRect: { width: mapRect.width, height: mapRect.height },
     outer: {
       x: outerRect.left - mapRect.left,
@@ -104,8 +112,10 @@ export function drawScale(
   let innerFontFamily: string
   let innerColor: string
   let scaleContent: string
+  let uiScale: number | null
 
   if (scaleSnapshot) {
+    uiScale = scaleSnapshot.uiScale
     mapRect = {
       width: scaleSnapshot.mapRect.width,
       height: scaleSnapshot.mapRect.height,
@@ -145,6 +155,7 @@ export function drawScale(
     innerRect = scaleLineInner.getBoundingClientRect()
     if (!mapRect.width || !mapRect.height) return
 
+    uiScale = readUiScale(mapRef)
     const styleInner = getComputedStyle(scaleLineInner)
     outerBackgroundColor = PRINT_SCALE_BACKGROUND
     innerBorderLeftWidth = styleInner.borderLeftWidth || '0'
@@ -174,9 +185,13 @@ export function drawScale(
   const innerWidth = innerRect.width * scaleFactorY
   const innerHeight = innerRect.height * scaleFactorY
 
-  const borderLeftWidth = parseFloat(innerBorderLeftWidth || '0') * computedStyleScaleFactor
-  const borderRightWidth = parseFloat(innerBorderRightWidth || '0') * computedStyleScaleFactor
-  const borderBottomWidth = parseFloat(innerBorderBottomWidth || '0') * computedStyleScaleFactor
+  // Aperçu de téléphone : les valeurs CSS calculées (bordure 1px × facteur, police 10px × facteur)
+  // sont sub-pixel donc arrondies par le navigateur ; on repart des valeurs de la feuille de style.
+  const borderPx = (computed: string): number =>
+    uiScale ? (parseFloat(computed || '0') > 0 ? uiScale : 0) : parseFloat(computed || '0')
+  const borderLeftWidth = borderPx(innerBorderLeftWidth) * computedStyleScaleFactor
+  const borderRightWidth = borderPx(innerBorderRightWidth) * computedStyleScaleFactor
+  const borderBottomWidth = borderPx(innerBorderBottomWidth) * computedStyleScaleFactor
   const outerBorderWidth = Math.max(scaleFactorY * 0.75, 1)
 
   ctx.beginPath()
@@ -195,12 +210,18 @@ export function drawScale(
     ctx.fillRect(innerX, innerY + innerHeight - borderBottomWidth, innerWidth, borderBottomWidth)
   }
 
-  const baseFontSize = parseFloat(innerFontSize || '10')
+  const baseFontSize = uiScale ? 10 * uiScale : parseFloat(innerFontSize || '10')
   ctx.font = `${innerFontStyle} ${innerFontVariant} ${innerFontWeight} ${baseFontSize * computedStyleScaleFactor}px ${innerFontFamily}`
   ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
+  // Posé au-dessus du trait bas : la hauteur mesurée de la boîte est peu fiable dans un petit aperçu iOS.
+  ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = innerColor
-  ctx.fillText(scaleContent, innerX + innerWidth / 2, innerY + innerHeight / 2)
+  const fontPx = baseFontSize * computedStyleScaleFactor
+  ctx.fillText(
+    scaleContent,
+    innerX + innerWidth / 2,
+    innerY + innerHeight - borderBottomWidth - fontPx * 0.3,
+  )
 }
 
 function getRenderedLines(element: HTMLElement, text: string): string[] {

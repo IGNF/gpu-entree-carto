@@ -64,5 +64,10 @@ export function storePrintMapCanvasCache(key: string, canvas: HTMLCanvasElement)
 }
 
 export function clearPrintMapRenderCache(): void {
+  // iOS ne rend la mémoire d’une toile que si sa taille repasse à 0.
+  for (const canvas of renderCache.values()) {
+    canvas.width = 0
+    canvas.height = 0
+  }
   renderCache.clear()
 }

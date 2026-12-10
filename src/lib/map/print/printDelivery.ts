@@ -11,13 +11,31 @@ export function canShareExportFiles(files: File[]): boolean {
   return typeof navigator.canShare === 'function' && navigator.canShare({ files })
 }
 
-/** Ouvre la feuille de partage ; à défaut (refus, non pris en charge), chaque fichier dans un nouvel onglet. */
-export async function shareExportFiles(files: File[]): Promise<void> {
-  try {
-    await navigator.share({ files })
-  } catch (err) {
-    // Annulation par l’utilisateur : rien à faire.
-    if (err instanceof DOMException && err.name === 'AbortError') return
-    for (const file of files) window.open(URL.createObjectURL(file), '_blank')
+/** Téléchargement par lien `<a download>`, un par fichier (à appeler dans le geste de l’utilisateur). */
+export function downloadExportFiles(files: File[]): void {
+  for (const file of files) {
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.download = file.name
+    link.href = url
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
+}
+
+/**
+ * Remise au clic sur « Récupérer » : feuille de partage sur tactile, sinon (ou si le partage échoue)
+ * téléchargement. Annulation par l’utilisateur : rien d’autre. Renvoie `false` si l’annulation a eu lieu.
+ */
+export async function deliverExportFiles(files: File[]): Promise<boolean> {
+  if (canShareExportFiles(files)) {
+    try {
+      await navigator.share({ files })
+      return true
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return false
+    }
+  }
+  downloadExportFiles(files)
+  return true
 }

@@ -51,6 +51,34 @@ describe('drawScale', () => {
   })
 })
 
+describe('drawScale (aperçu de téléphone)', () => {
+  it('bordure et police dérivées du facteur papier, pas des valeurs CSS arrondies', async () => {
+    const { captureScaleLineSnapshot, drawScale } = await import('@/lib/map/print/printScale')
+    const mapRef = document.createElement('div')
+    mapRef.style.setProperty('--ec-print-ui-scale', '0.4')
+    mapRef.innerHTML =
+      '<div class="ol-scale-line"><div style="border-left: 1px solid; font-size: 16px">5 m</div></div>'
+    document.body.appendChild(mapRef)
+    mapRef.getBoundingClientRect = () => ({ width: 100, height: 250, left: 0, top: 0 }) as DOMRect
+    const fonts: string[] = []
+    const widths: number[] = []
+    const ctx = {
+      beginPath: () => {},
+      fillRect: (_x: number, _y: number, w: number) => widths.push(w),
+      strokeRect: () => {},
+      fillText: () => {},
+      set font(v: string) {
+        fonts.push(v)
+      },
+    } as unknown as CanvasRenderingContext2D
+    drawScale(ctx, mapRef, 400, 1000, captureScaleLineSnapshot(mapRef))
+    // facteur d’export 4 : police 10 × 0,4 × 4 = 16 px ; bordure 1 × 0,4 × 4 = 1,6 px
+    expect(fonts.at(-1)).toContain(' 16px ')
+    expect(widths).toContain(1.6)
+    mapRef.remove()
+  })
+})
+
 describe('captureScaleLineSnapshot', () => {
   it('impression en couleurs claires, même si l’écran est en thème sombre', async () => {
     const { captureScaleLineSnapshot } = await import('@/lib/map/print/printScale')

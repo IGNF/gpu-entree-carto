@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canShareExportFiles, shareExportFiles } from '@/lib/map/print/printDelivery'
+import { canShareExportFiles, deliverExportFiles } from '@/lib/map/print/printDelivery'
 
 const file = new File(['%PDF'], 'carte.pdf', { type: 'application/pdf' })
 
@@ -33,29 +33,38 @@ describe('canShareExportFiles', () => {
   })
 })
 
-describe('shareExportFiles', () => {
-  it('partage refusé : ouvre le fichier dans un nouvel onglet', async () => {
-    const open = vi.fn()
-    vi.stubGlobal('open', open)
-    vi.stubGlobal('URL', { createObjectURL: () => 'blob:x' })
+describe('deliverExportFiles', () => {
+  it('partage refusé : téléchargement', async () => {
+    const click = vi.fn()
+    vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(click)
     setup({
       coarse: true,
       canShare: true,
       share: () => Promise.reject(new DOMException('no', 'NotAllowedError')),
     })
-    await shareExportFiles([file])
-    expect(open).toHaveBeenCalledWith('blob:x', '_blank')
+    expect(await deliverExportFiles([file])).toBe(true)
+    expect(click).toHaveBeenCalledTimes(1)
+  })
+
+  it('ordinateur : téléchargement direct', async () => {
+    const click = vi.fn()
+    vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(click)
+    setup({ coarse: false })
+    await deliverExportFiles([file])
+    expect(click).toHaveBeenCalledTimes(1)
   })
 
   it('annulé par l’utilisateur : rien d’autre', async () => {
-    const open = vi.fn()
-    vi.stubGlobal('open', open)
+    const click = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(click)
     setup({
       coarse: true,
       canShare: true,
       share: () => Promise.reject(new DOMException('x', 'AbortError')),
     })
-    await shareExportFiles([file])
-    expect(open).not.toHaveBeenCalled()
+    expect(await deliverExportFiles([file])).toBe(false)
+    expect(click).not.toHaveBeenCalled()
   })
 })
