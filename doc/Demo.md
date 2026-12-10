@@ -4,7 +4,7 @@ Pages de démo locale (`npm run dev`) pour valider les contrôles et le parcours
 
 ## Thème
 
-`index.html` déclare `data-fr-scheme="system"`, comme gpu-site : le DSFR suit le thème clair / sombre du navigateur.
+`index.html` déclare `data-fr-scheme="system"`, comme gpu-site : le DSFR suit le thème clair / sombre du navigateur. Le bouton « Paramètres d’affichage » de l’en-tête (`DemoHeader.vue`, modale `DemoThemeModal.vue`) permet de forcer clair, sombre ou système : bouton icône tout à droite de la barre de navigation sur ordinateur, dans le menu (à gauche des liens) en affichage réduit.
 
 ## Configuration (`demo-config.js`)
 
@@ -15,7 +15,7 @@ Comme gpu-client `exemple-config.js` : éditer **`public/js/demo-config.js`** (`
 | Route              | Vue                      | Rôle                                                                                                                                                                                                                |
 | ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                | `HomeView.vue`           | Accueil type gpu-site (`GpuHomeBanner` : titre, badge CONSULTER, décor DSFR) ; widget localisation ou `mountSearchEngine` selon `home.searchWidget` → `/map` (handoff SPA). Si `useMinimified: true` : bundles `dist/` au lieu des imports Vite. |
-| `/map`             | `DemoView.vue`           | Carte plein cadre + [TabPanelsControl](./TabPanelsControl.md) + [SketchControl](./SketchControl.md) ; centrage via handoff mémoire ; bouton temporaire **Notif test** (en haut à droite sur ordinateur, à gauche en mobile) (notifications [Notivue](./Notifications.md)). Si `useMinimified: true` : `entree-carto[.min].js` + `#gpu-map-container` / `gpu.createStandardViewer`. |
+| `/map`             | `DemoView.vue`           | Carte plein cadre + [TabPanelsControl](./TabPanelsControl.md) + [SketchControl](./SketchControl.md) ; centrage via handoff mémoire ; bouton temporaire **Tips** (en haut à droite sur ordinateur, à gauche en mobile) (notifications [Notivue](./Notifications.md)). Si `useMinimified: true` : `entree-carto[.min].js` + `#gpu-map-container` / `gpu.createStandardViewer`. |
 | `/geometry-editor` | `GeometryEditorView.vue` | Démo [GeometryEditor](./GeometryEditor.md) standalone (`EntreeCartoGeometryEditor` si `useMinimified`)                                                                                                                                                               |
 | `/sketch`          | `SketchDemoView.vue`     | Démo [SketchControl](./SketchControl.md) / `EntreeCartoSketch.mountSketch` si `useMinimified` (encart options + carte)                                                                                                                    |
 | `/fiche-info`      | `FicheDemoView.vue`      | Démo fiche info (voir [Démo fiche info](#démo-fiche-info)) |

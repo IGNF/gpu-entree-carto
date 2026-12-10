@@ -23,6 +23,7 @@ Feuilles de style : DSFR `icons.min.css` (`main.ts`, démo) ; Remix `remixicon.c
 | Aperçu | Libellé | Classe HTML | Catalogue | URL |
 | ------- | ------- | ------------ | --------- | --- |
 | <img src="./img/icon-previews/dsfr/map-pin-2-line.svg" width="24" height="24" alt="" /> | Onglet informations | `fr-icon-map-pin-2-line` | DSFR | [map-pin-2-line](https://www.systeme-de-design.gouv.fr/version-courante/fr/fondamentaux/icone/rechercher-une-icone?query=map-pin-2-line) |
+| <img src="./img/icon-previews/dsfr/theme-fill.svg" width="24" height="24" alt="" /> | Paramètres d’affichage (en-tête démo) | `fr-icon-theme-fill` | DSFR | [theme-fill](https://www.systeme-de-design.gouv.fr/version-courante/fr/fondamentaux/icone/rechercher-une-icone?query=theme-fill) |
 | <img src="./img/icon-previews/remix/map-2-line.svg" width="24" height="24" alt="" /> | Onglet catalogue | `ri-map-2-line` | Remix | [map-2-line](https://remixicon.com/icon/map-2-line) |
 | <img src="./img/icon-previews/remix/stack-line.svg" width="24" height="24" alt="" /> | Onglet couches | `ri-stack-line` | Remix | [stack-line](https://remixicon.com/icon/stack-line) |
 | <img src="./img/icon-previews/remix/list-indefinite.svg" width="24" height="24" alt="" /> | Onglet légendes | `ri-list-indefinite` | Remix | [list-indefinite](https://remixicon.com/icon/list-indefinite) |

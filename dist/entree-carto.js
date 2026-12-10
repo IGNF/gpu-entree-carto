@@ -31392,10 +31392,14 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
   });
   const RESET_NORTH_DURATION_MS = 250;
+  function wrapAngle(angle2) {
+    return angle2 - 2 * Math.PI * Math.ceil((angle2 - Math.PI) / (2 * Math.PI));
+  }
   function useMapRotation(mapRef) {
     const rotation = /* @__PURE__ */ ref(0);
+    const displayRotation = /* @__PURE__ */ ref(0);
     const previousRotation = /* @__PURE__ */ ref(null);
-    const isNorth = computed(() => Math.abs(rotation.value) < 1e-6);
+    const isNorth = computed(() => Math.abs(wrapAngle(rotation.value)) < 1e-6);
     const canRestore = computed(() => isNorth.value && previousRotation.value != null);
     let key2 = null;
     watch(
@@ -31405,9 +31409,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         key2 = null;
         if (!map2) return;
         const view = map2.getView();
-        rotation.value = view.getRotation();
+        rotation.value = displayRotation.value = view.getRotation();
         key2 = view.on("change:rotation", () => {
-          rotation.value = view.getRotation();
+          const next = view.getRotation();
+          displayRotation.value += wrapAngle(next - rotation.value);
+          rotation.value = next;
         });
         onCleanup(() => {
           if (key2) unByKey(key2);
@@ -31429,7 +31435,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         view.animate({ rotation: target2, duration: RESET_NORTH_DURATION_MS });
       }
     }
-    return { rotation, canRestore, toggleNorth };
+    return { rotation, displayRotation, canRestore, toggleNorth };
   }
   let geopfSlotSeq = 0;
   function placeElementInGeopfContainer(map2, element, corner, options) {
@@ -31465,7 +31471,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     __name: "RotateControl",
     setup(__props) {
       const mapRef = inject("olMap", /* @__PURE__ */ shallowRef(null));
-      const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef);
+      const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef);
       class RotateNorthOlControl extends Control$1 {
         constructor() {
           const root = document.createElement("div");
@@ -31499,7 +31505,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       const control = useOlControl(() => new RotateNorthOlControl());
       watch(
-        [rotation, canRestore, control],
+        [displayRotation, canRestore, control],
         ([angle2, restore, current]) => {
           if (current instanceof RotateNorthOlControl) {
             current.icon.style.transform = `rotate(${angle2}rad)`;
@@ -86303,6 +86309,7 @@ ${steps}
   const MM_PER_INCH = 25.4;
   const BASE_DPI = 96;
   const HIGH_DPI_VALUE = 300;
+  const MOBILE_MAX_DPI = 150;
   const MAX_HIGH_DPI_PAPER_AREA = 250 * 353;
   const PAPER_FORMATS_MM = {
     A0: { width: 841, height: 1189 },
@@ -86314,6 +86321,10 @@ ${steps}
     B4: { width: 250, height: 353 },
     B5: { width: 176, height: 250 }
   };
+  function isCoarsePointerDevice() {
+    var _a2;
+    return typeof window !== "undefined" && !!((_a2 = window.matchMedia) == null ? void 0 : _a2.call(window, "(pointer: coarse)").matches);
+  }
   function isPaperFormatAllowedAtHighDpi(paperFormat) {
     const selected = PAPER_FORMATS_MM[paperFormat];
     return selected.width * selected.height <= MAX_HIGH_DPI_PAPER_AREA;
@@ -86327,7 +86338,18 @@ ${steps}
       text: `${format} (${dimension.width} x ${dimension.height} mm)`
     }));
   }
-  function dpiSelectOptions(paperFormat) {
+  function dpiSelectOptions(paperFormat, coarse = isCoarsePointerDevice()) {
+    if (coarse) {
+      return [
+        { value: BASE_DPI, text: "96 DPI (écran)" },
+        { value: MOBILE_MAX_DPI, text: "150 DPI (impression)" },
+        {
+          value: HIGH_DPI_VALUE,
+          text: "300 DPI — indisponible sur téléphone / tablette",
+          disabled: true
+        }
+      ];
+    }
     const highAllowed = isPaperFormatAllowedAtHighDpi(paperFormat);
     return [
       { value: BASE_DPI, text: "96 DPI (écran)" },
@@ -86338,7 +86360,8 @@ ${steps}
       }
     ];
   }
-  function resolveDpiForPaperFormat(dpi, paperFormat) {
+  function resolveDpiForPaperFormat(dpi, paperFormat, coarse = isCoarsePointerDevice()) {
+    if (coarse && dpi > MOBILE_MAX_DPI) return MOBILE_MAX_DPI;
     if (dpi === HIGH_DPI_VALUE && !isPaperFormatAllowedAtHighDpi(paperFormat)) return BASE_DPI;
     return dpi;
   }
@@ -87220,6 +87243,10 @@ ${steps}
     }
   }
   function clearPrintMapRenderCache() {
+    for (const canvas of renderCache.values()) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
     renderCache.clear();
   }
   let offscreenHost = null;
@@ -87432,6 +87459,10 @@ ${steps}
     }
     return containerHeight / contentHeight;
   }
+  function readUiScale(mapRef) {
+    const value2 = parseFloat(getComputedStyle(mapRef).getPropertyValue("--ec-print-ui-scale"));
+    return Number.isFinite(value2) && value2 > 0 ? value2 : null;
+  }
   const PRINT_SCALE_BACKGROUND = "rgba(255, 255, 255, 0.75)";
   const PRINT_SCALE_TEXT = "#333333";
   function captureScaleLineSnapshot(mapRef) {
@@ -87444,6 +87475,7 @@ ${steps}
     if (!mapRect.width || !mapRect.height) return null;
     const styleInner = getComputedStyle(scaleLineInner);
     return {
+      uiScale: readUiScale(mapRef),
       mapRect: { width: mapRect.width, height: mapRect.height },
       outer: {
         x: outerRect.left - mapRect.left,
@@ -87486,7 +87518,9 @@ ${steps}
     let innerFontFamily;
     let innerColor;
     let scaleContent;
+    let uiScale;
     if (scaleSnapshot) {
+      uiScale = scaleSnapshot.uiScale;
       mapRect = {
         width: scaleSnapshot.mapRect.width,
         height: scaleSnapshot.mapRect.height,
@@ -87524,6 +87558,7 @@ ${steps}
       outerRect = scaleLine.getBoundingClientRect();
       innerRect = scaleLineInner.getBoundingClientRect();
       if (!mapRect.width || !mapRect.height) return;
+      uiScale = readUiScale(mapRef);
       const styleInner = getComputedStyle(scaleLineInner);
       outerBackgroundColor = PRINT_SCALE_BACKGROUND;
       innerBorderLeftWidth = styleInner.borderLeftWidth || "0";
@@ -87548,9 +87583,10 @@ ${steps}
     const innerY = (innerRect.top - mapRect.top) * scaleFactorY;
     const innerWidth = innerRect.width * scaleFactorY;
     const innerHeight = innerRect.height * scaleFactorY;
-    const borderLeftWidth2 = parseFloat(innerBorderLeftWidth || "0") * computedStyleScaleFactor;
-    const borderRightWidth2 = parseFloat(innerBorderRightWidth || "0") * computedStyleScaleFactor;
-    const borderBottomWidth2 = parseFloat(innerBorderBottomWidth || "0") * computedStyleScaleFactor;
+    const borderPx = (computed2) => uiScale ? parseFloat(computed2 || "0") > 0 ? uiScale : 0 : parseFloat(computed2 || "0");
+    const borderLeftWidth2 = borderPx(innerBorderLeftWidth) * computedStyleScaleFactor;
+    const borderRightWidth2 = borderPx(innerBorderRightWidth) * computedStyleScaleFactor;
+    const borderBottomWidth2 = borderPx(innerBorderBottomWidth) * computedStyleScaleFactor;
     const outerBorderWidth = Math.max(scaleFactorY * 0.75, 1);
     ctx.beginPath();
     ctx.fillStyle = outerBackgroundColor;
@@ -87566,12 +87602,28 @@ ${steps}
     if (borderBottomWidth2 > 0) {
       ctx.fillRect(innerX, innerY + innerHeight - borderBottomWidth2, innerWidth, borderBottomWidth2);
     }
-    const baseFontSize = parseFloat(innerFontSize || "10");
+    const baseFontSize = uiScale ? 10 * uiScale : parseFloat(innerFontSize || "10");
     ctx.font = `${innerFontStyle} ${innerFontVariant} ${innerFontWeight} ${baseFontSize * computedStyleScaleFactor}px ${innerFontFamily}`;
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = innerColor;
-    ctx.fillText(scaleContent, innerX + innerWidth / 2, innerY + innerHeight / 2);
+    const fontPx = baseFontSize * computedStyleScaleFactor;
+    ctx.fillText(
+      scaleContent,
+      innerX + innerWidth / 2,
+      innerY + innerHeight - borderBottomWidth2 - fontPx * 0.3
+    );
+  }
+  function buildPrintExportKey(parts) {
+    var _a2, _b;
+    const view = (_a2 = parts.map) == null ? void 0 : _a2.getView();
+    return JSON.stringify([
+      parts.form,
+      view && [view.getCenter(), view.getResolution(), view.getRotation()],
+      (_b = parts.map) == null ? void 0 : _b.getSize(),
+      parts.map && buildVisibleLayerFingerprint(parts.map),
+      parts.annexes
+    ]);
   }
   function canShareExportFiles(files) {
     var _a2;
@@ -87579,13 +87631,27 @@ ${steps}
     if (!((_a2 = window.matchMedia) == null ? void 0 : _a2.call(window, "(pointer: coarse)").matches)) return false;
     return typeof navigator.canShare === "function" && navigator.canShare({ files });
   }
-  async function shareExportFiles(files) {
-    try {
-      await navigator.share({ files });
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-      for (const file of files) window.open(URL.createObjectURL(file), "_blank");
+  function downloadExportFiles(files) {
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.download = file.name;
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 6e4);
     }
+  }
+  async function deliverExportFiles(files) {
+    if (canShareExportFiles(files)) {
+      try {
+        await navigator.share({ files });
+        return true;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return false;
+      }
+    }
+    downloadExportFiles(files);
+    return true;
   }
   const PREVIEW_FRAME_MARGIN_PX = { top: 6, bottom: 12, horizontal: 10 };
   function printPreviewPaperScale(column, paperPx) {
@@ -96519,6 +96585,34 @@ ${steps}
     }
   }
   const UI_SCALE_VAR = "--ec-print-ui-scale";
+  function preloadImage(url, timeoutMs = 5e3) {
+    return new Promise((resolve2) => {
+      const image2 = new Image();
+      const timer = setTimeout(() => resolve2(false), timeoutMs);
+      image2.onload = () => {
+        clearTimeout(timer);
+        resolve2(true);
+      };
+      image2.onerror = () => {
+        clearTimeout(timer);
+        resolve2(false);
+      };
+      image2.src = url;
+    });
+  }
+  async function swapSvgLogosForPng(root) {
+    const images = Array.from(root.querySelectorAll('img[src$=".svg"]'));
+    await Promise.all(
+      images.map(async (img) => {
+        const pngUrl = img.src.replace(/\.svg$/, ".png");
+        if (!await preloadImage(pngUrl)) return;
+        img.removeAttribute("srcset");
+        img.src = pngUrl;
+        await img.decode().catch(() => {
+        });
+      })
+    );
+  }
   async function drawAttributionOnMapExport(ctx, mapRoot, mapHeightPx) {
     const attr = mapRoot.querySelector(".ol-attribution");
     if (!(attr instanceof HTMLElement)) return;
@@ -96534,9 +96628,12 @@ ${steps}
       logging: false,
       // Mise en page directement à la taille d’export dans la copie : un texte de ~2 px CSS
       // agrandi après coup est placé et dessiné à des tailles différentes (lettres espacées).
-      onclone: (_doc, clonedAttr) => {
+      // html2canvas attend la promesse retournée par onclone (typée void dans ses types).
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
+      onclone: async (_doc, clonedAttr) => {
         const clonedMap = clonedAttr.closest(".ec-map-print-preview-map");
         clonedMap == null ? void 0 : clonedMap.style.setProperty(UI_SCALE_VAR, String(uiScale * domToExportScale));
+        return swapSvgLogosForPng(clonedAttr);
       }
     });
     const x = (attrRect.left - mapRect.left) * domToExportScale;
@@ -96666,8 +96763,8 @@ ${steps}
     key: 0,
     class: "ec-print-fiche__section ec-print-fiche__section--cadastre"
   };
-  const _hoisted_5$d = { class: "ec-print-fiche__cadastre-headline" };
-  const _hoisted_6$b = { class: "ec-print-fiche__cadastre-dl" };
+  const _hoisted_5$e = { class: "ec-print-fiche__cadastre-headline" };
+  const _hoisted_6$c = { class: "ec-print-fiche__cadastre-dl" };
   const _hoisted_7$9 = {
     key: 1,
     class: "ec-print-fiche__section"
@@ -96693,8 +96790,8 @@ ${steps}
           createBaseVNode("div", _hoisted_3$e, [
             __props.cadastreReferences ? (openBlock(), createElementBlock("section", _hoisted_4$e, [
               _cache[0] || (_cache[0] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Références cadastrales", -1)),
-              createBaseVNode("p", _hoisted_5$d, toDisplayString(__props.cadastreReferences.headline), 1),
-              createBaseVNode("dl", _hoisted_6$b, [
+              createBaseVNode("p", _hoisted_5$e, toDisplayString(__props.cadastreReferences.headline), 1),
+              createBaseVNode("dl", _hoisted_6$c, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(__props.cadastreReferences.rows, (row) => {
                   return openBlock(), createElementBlock(Fragment, {
                     key: row.label
@@ -96746,8 +96843,8 @@ ${steps}
     key: 2,
     class: "ec-print-legends__groups"
   };
-  const _hoisted_5$c = { class: "ec-print-legends__group-title" };
-  const _hoisted_6$a = {
+  const _hoisted_5$d = { class: "ec-print-legends__group-title" };
+  const _hoisted_6$b = {
     key: 0,
     class: "ec-layer-legends__list"
   };
@@ -96798,8 +96895,8 @@ ${steps}
                 key: layer.id,
                 class: "ec-print-legends__group"
               }, [
-                createBaseVNode("h3", _hoisted_5$c, toDisplayString(layer.title), 1),
-                ((_a2 = layer.legend) == null ? void 0 : _a2.length) ? (openBlock(), createElementBlock("ul", _hoisted_6$a, [
+                createBaseVNode("h3", _hoisted_5$d, toDisplayString(layer.title), 1),
+                ((_a2 = layer.legend) == null ? void 0 : _a2.length) ? (openBlock(), createElementBlock("ul", _hoisted_6$b, [
                   (openBlock(true), createElementBlock(Fragment, null, renderList(layer.legend, (leg) => {
                     return openBlock(), createElementBlock("li", {
                       key: leg.id,
@@ -96835,45 +96932,74 @@ ${steps}
     return target2;
   };
   const MapPrintLegendsPage = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-69d3a3f2"]]);
-  const _hoisted_1$i = {
-    class: "print-export-progress",
-    role: "status",
-    "aria-live": "polite",
-    "aria-busy": "true"
+  const _hoisted_1$i = ["aria-busy"];
+  const _hoisted_2$c = {
+    key: 0,
+    class: "print-export-progress__detail fr-text--sm fr-mb-2w"
   };
-  const _hoisted_2$c = ["aria-valuenow", "aria-valuetext"];
-  const _hoisted_3$c = { class: "print-export-progress__detail fr-text--sm fr-mt-2w" };
-  const _hoisted_4$c = { class: "print-export-progress__percent fr-text--xs fr-mt-1w" };
+  const _hoisted_3$c = { class: "print-export-progress__actions" };
+  const _hoisted_4$c = ["aria-valuenow", "aria-valuetext"];
+  const _hoisted_5$c = { class: "print-export-progress__detail fr-text--sm fr-mt-2w" };
+  const _hoisted_6$a = { class: "print-export-progress__percent fr-text--xs fr-mt-1w" };
   const _sfc_main$i = /* @__PURE__ */ defineComponent({
     __name: "PrintExportProgressOverlay",
     props: {
       percent: {},
-      detail: {}
+      detail: {},
+      ready: { type: Boolean },
+      message: {}
     },
+    emits: ["retrieve", "dismiss"],
     setup(__props) {
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("div", _hoisted_1$i, [
-          _cache[0] || (_cache[0] = createBaseVNode("p", { class: "print-export-progress__title fr-text--md fr-mb-2w" }, "Traitement en cours…", -1)),
-          createBaseVNode("div", {
-            class: "print-export-progress__bar",
-            role: "progressbar",
-            "aria-valuenow": __props.percent,
-            "aria-valuemin": "0",
-            "aria-valuemax": "100",
-            "aria-valuetext": `${__props.percent} % — ${__props.detail}`
-          }, [
+        const _component_DsfrButton = resolveComponent("DsfrButton");
+        return openBlock(), createElementBlock("div", {
+          class: "print-export-progress",
+          role: "status",
+          "aria-live": "polite",
+          "aria-busy": __props.ready ? "false" : "true"
+        }, [
+          __props.ready ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+            _cache[2] || (_cache[2] = createBaseVNode("p", { class: "print-export-progress__title fr-text--md fr-mb-2w" }, "Export prêt", -1)),
+            __props.message ? (openBlock(), createElementBlock("p", _hoisted_2$c, toDisplayString(__props.message), 1)) : createCommentVNode("", true),
+            createBaseVNode("div", _hoisted_3$c, [
+              createVNode(_component_DsfrButton, {
+                id: "print-page-retrieve",
+                label: "Récupérer",
+                title: "Enregistrer ou partager le fichier exporté",
+                icon: "",
+                onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("retrieve"))
+              }),
+              createVNode(_component_DsfrButton, {
+                label: "Fermer",
+                secondary: "",
+                icon: "",
+                onClick: _cache[1] || (_cache[1] = ($event) => _ctx.$emit("dismiss"))
+              })
+            ])
+          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+            _cache[3] || (_cache[3] = createBaseVNode("p", { class: "print-export-progress__title fr-text--md fr-mb-2w" }, "Traitement en cours…", -1)),
             createBaseVNode("div", {
-              class: "print-export-progress__bar-fill",
-              style: normalizeStyle({ width: `${__props.percent}%` })
-            }, null, 4)
-          ], 8, _hoisted_2$c),
-          createBaseVNode("p", _hoisted_3$c, toDisplayString(__props.detail), 1),
-          createBaseVNode("p", _hoisted_4$c, toDisplayString(__props.percent) + " %", 1)
-        ]);
+              class: "print-export-progress__bar",
+              role: "progressbar",
+              "aria-valuenow": __props.percent,
+              "aria-valuemin": "0",
+              "aria-valuemax": "100",
+              "aria-valuetext": `${__props.percent} % — ${__props.detail}`
+            }, [
+              createBaseVNode("div", {
+                class: "print-export-progress__bar-fill",
+                style: normalizeStyle({ width: `${__props.percent}%` })
+              }, null, 4)
+            ], 8, _hoisted_4$c),
+            createBaseVNode("p", _hoisted_5$c, toDisplayString(__props.detail), 1),
+            createBaseVNode("p", _hoisted_6$a, toDisplayString(__props.percent) + " %", 1)
+          ], 64))
+        ], 8, _hoisted_1$i);
       };
     }
   });
-  const PrintExportProgressOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-906753a4"]]);
+  const PrintExportProgressOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-7f1b0d5c"]]);
   async function ensureModeSelection(mode2, zoom) {
     var _a2, _b;
     let selection = getCachedFicheSelectionAtMarker(mode2);
@@ -98307,26 +98433,30 @@ ${steps}
         if (printModalOpened.value) return previewMap.value;
         return previewMap.value ?? sourceMapRef.value;
       }
-      const pendingShareFiles = /* @__PURE__ */ shallowRef([]);
+      const pendingExportFiles = /* @__PURE__ */ shallowRef([]);
+      const lastExport = /* @__PURE__ */ shallowRef(null);
+      const retrieveOverlayOpen = /* @__PURE__ */ ref(false);
+      function currentExportKey() {
+        return buildPrintExportKey({
+          form: printFormState,
+          map: getPrintMapInstance(),
+          annexes: [
+            printFormState.hasAllLegends ? panelLegendLayersAll.value : panelLegendLayers.value,
+            panelSelection.value
+          ]
+        });
+      }
       function deliverExportFile(fileName, blob) {
-        const file = new File([blob], fileName, { type: blob.type });
-        if (canShareExportFiles([file])) {
-          pendingShareFiles.value = [...pendingShareFiles.value, file];
-          return;
-        }
-        triggerDownload(fileName, URL.createObjectURL(blob));
+        pendingExportFiles.value = [
+          ...pendingExportFiles.value,
+          new File([blob], fileName, { type: blob.type })
+        ];
       }
-      async function onClickShareExport() {
-        const files = pendingShareFiles.value;
-        if (!files.length) return;
-        await shareExportFiles(files);
-        pendingShareFiles.value = [];
-      }
-      function triggerDownload(fileName, url) {
-        const link = document.createElement("a");
-        link.download = fileName;
-        link.href = url;
-        link.click();
+      async function onClickRetrieveExport() {
+        var _a3;
+        const files = (_a3 = lastExport.value) == null ? void 0 : _a3.files;
+        if (!(files == null ? void 0 : files.length)) return;
+        if (await deliverExportFiles(files)) retrieveOverlayOpen.value = false;
       }
       async function ensureMapPreviewPageVisibleForExport() {
         var _a3;
@@ -98383,7 +98513,7 @@ ${steps}
           );
         }
         const mapElement = previewMapEl.value;
-        const scaleSnapshot = printFormState.hasScale && dpiValue === HIGH_DPI_VALUE && mapElement ? captureScaleLineSnapshot(mapElement) : null;
+        const scaleSnapshot = printFormState.hasScale && dpiValue > BASE_DPI && mapElement ? captureScaleLineSnapshot(mapElement) : null;
         const map2 = getPrintMapInstance();
         if (!map2) throw new Error("Carte indisponible pour l’export.");
         progress.setDetail(`${prefix}Synchronisation de la vue carte…`);
@@ -98465,6 +98595,7 @@ ${steps}
         await nextTick();
         progress.tick(1);
         progress.endStep();
+        if (isCoarsePointerDevice()) clearPrintMapRenderCache();
         return { dpiValue, finalCanvas };
       }
       async function exportSupplementPageFromPreview(onStage) {
@@ -98549,9 +98680,12 @@ ${steps}
           } catch {
             if (printFormState.format === "PNG") {
               const finalUrl = injectDpiInPng(canvas.toDataURL("image/png"), dpiValue);
-              triggerDownload(fileName, finalUrl);
+              deliverExportFile(fileName, await (await fetch(finalUrl)).blob());
             } else {
-              triggerDownload(fileName, canvas.toDataURL("image/jpeg", 0.95));
+              deliverExportFile(
+                fileName,
+                await (await fetch(canvas.toDataURL("image/jpeg", 0.95))).blob()
+              );
             }
           }
           releaseCanvas(canvas);
@@ -98595,9 +98729,17 @@ ${steps}
         onStage("Pagination des annexes à jour.", 8);
       }
       async function onClickExportMap() {
+        var _a3;
         if (isExportInProgress.value) return;
+        const exportKey = currentExportKey();
+        if (((_a3 = lastExport.value) == null ? void 0 : _a3.key) === exportKey) {
+          retrieveOverlayOpen.value = true;
+          return;
+        }
         isExportInProgress.value = true;
-        pendingShareFiles.value = [];
+        lastExport.value = null;
+        retrieveOverlayOpen.value = false;
+        pendingExportFiles.value = [];
         exportResultMessage.value = "";
         exportMapIncomplete = false;
         exportProgressPercent.value = 1;
@@ -98623,7 +98765,9 @@ ${steps}
             await exportRasterCanvases(canvases, progress);
           }
           progress.endStep();
-          exportResultMessage.value = exportMapIncomplete ? "Export terminé : certaines tuiles de la carte n’ont pas pu être chargées à temps." : "Export terminé.";
+          lastExport.value = { key: exportKey, files: pendingExportFiles.value };
+          retrieveOverlayOpen.value = true;
+          exportResultMessage.value = exportMapIncomplete ? "Certaines tuiles de la carte n’ont pas pu être chargées à temps." : "";
           syncExportProgressUi(100, exportResultMessage.value);
         } catch (err) {
           const message = err instanceof Error ? err.message : "Export impossible. Réessayez avec un titre plus court.";
@@ -98801,16 +98945,7 @@ ${steps}
                       "no-outline": "",
                       onClick: onClickExportMap
                     }, null, 8, ["label", "title", "disabled"]),
-                    exportResultMessage.value && !isExportInProgress.value ? (openBlock(), createElementBlock("p", _hoisted_9$6, toDisplayString(exportResultMessage.value), 1)) : createCommentVNode("", true),
-                    pendingShareFiles.value.length ? (openBlock(), createBlock(unref(nt), {
-                      key: 4,
-                      id: "print-page-share",
-                      label: "Enregistrer / partager",
-                      title: "Enregistrer ou partager le fichier exporté",
-                      icon: "ri-share-line",
-                      secondary: "",
-                      onClick: onClickShareExport
-                    })) : createCommentVNode("", true)
+                    exportResultMessage.value && !isExportInProgress.value && !retrieveOverlayOpen.value ? (openBlock(), createElementBlock("p", _hoisted_9$6, toDisplayString(exportResultMessage.value), 1)) : createCommentVNode("", true)
                   ]),
                   createBaseVNode("div", _hoisted_10$6, [
                     createBaseVNode("nav", _hoisted_11$6, [
@@ -98820,7 +98955,7 @@ ${steps}
                         class: "fr-btn fr-btn--tertiary fr-btn--sm",
                         "aria-label": "Page précédente",
                         onClick: _cache[13] || (_cache[13] = ($event) => goPreviewPage(-1))
-                      }, [..._cache[15] || (_cache[15] = [
+                      }, [..._cache[16] || (_cache[16] = [
                         createBaseVNode("span", {
                           class: "fr-icon-arrow-left-s-line",
                           "aria-hidden": "true"
@@ -98833,7 +98968,7 @@ ${steps}
                         class: "fr-btn fr-btn--tertiary fr-btn--sm",
                         "aria-label": "Page suivante",
                         onClick: _cache[14] || (_cache[14] = ($event) => goPreviewPage(1))
-                      }, [..._cache[16] || (_cache[16] = [
+                      }, [..._cache[17] || (_cache[17] = [
                         createBaseVNode("span", {
                           class: "fr-icon-arrow-right-s-line",
                           "aria-hidden": "true"
@@ -98946,11 +99081,15 @@ ${steps}
                       ], 2)
                     ], 544)
                   ]),
-                  isExportInProgress.value ? (openBlock(), createBlock(PrintExportProgressOverlay, {
+                  isExportInProgress.value || retrieveOverlayOpen.value ? (openBlock(), createBlock(PrintExportProgressOverlay, {
                     key: 0,
                     percent: exportProgressPercent.value,
-                    detail: exportProgressDetail.value
-                  }, null, 8, ["percent", "detail"])) : createCommentVNode("", true)
+                    detail: exportProgressDetail.value,
+                    ready: !isExportInProgress.value && retrieveOverlayOpen.value,
+                    message: exportResultMessage.value,
+                    onRetrieve: onClickRetrieveExport,
+                    onDismiss: _cache[15] || (_cache[15] = ($event) => retrieveOverlayOpen.value = false)
+                  }, null, 8, ["percent", "detail", "ready", "message"])) : createCommentVNode("", true)
                 ], 512)
               ];
             }),
@@ -99002,7 +99141,7 @@ ${steps}
       };
     }
   });
-  const MapPrintModal = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-8abc0928"]]);
+  const MapPrintModal = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-a773db65"]]);
   const exceptions = ["GPoverviewMap", "GPfullScreen"];
   const gfiIncompatiblePanels = ["GPdrawing", "GPisochron", "GPmeasureArea", "GPmeasureAzimuth", "GPmeasureLength", "GProute", "GPelevationPath", "GPpanoramax", "GPreporting"];
   var gfiActiveBeforePanel = false;
@@ -123355,7 +123494,7 @@ ${steps}
       const isBottomLayout = computed(() => layoutMode.value === "bottom");
       const tabListOrientation = computed(() => isBottomLayout.value ? "horizontal" : "vertical");
       const { zoomIn, zoomOut, toggleFullscreen, isFullscreen } = useMapViewportControls();
-      const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef);
+      const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef);
       const compassLabel = computed(
         () => canRestore.value ? "Revenir à l’orientation précédente" : "Réorienter la carte vers le nord"
       );
@@ -123855,7 +123994,7 @@ ${steps}
               }, [
                 createBaseVNode("span", {
                   class: "ec-icon-compass-north ec-rotate-control__icon",
-                  style: normalizeStyle({ transform: `rotate(${unref(rotation)}rad)` }),
+                  style: normalizeStyle({ transform: `rotate(${unref(displayRotation)}rad)` }),
                   "aria-hidden": "true"
                 }, null, 4)
               ], 8, _hoisted_6),

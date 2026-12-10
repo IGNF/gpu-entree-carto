@@ -12,6 +12,7 @@ Boussole : remet la carte face au nord, puis permet de revenir à l’orientatio
 - **Clic sur carte tournée** : retour animé au nord (250 ms), l’orientation quittée est mémorisée ; le libellé devient « Revenir à l’orientation précédente ».
 - **Clic sur carte au nord** : retour animé à l’orientation mémorisée, s’il y en a une (sinon, aucun effet). Une rotation manuelle entre-temps remplace la mémoire au clic suivant.
 - La carte tourne avec **Alt + Maj + glisser** (ordinateur) ou la **rotation à deux doigts** (mobile), interactions OpenLayers par défaut.
+- L’aiguille prend toujours le plus court chemin (pas de retour en sens inverse au-delà de 180°).
 - Animation de l’aiguille désactivée si « réduire les animations ».
 
 ## Placement

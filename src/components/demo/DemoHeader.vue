@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router'
 
 const DEMO_HEADER_MENU_BUTTON_ID = 'ec-demo-button-header'
 const DEMO_HEADER_MODAL_ID = 'ec-demo-modal-header'
+const THEME_MODAL_ID = 'fr-theme-modal'
 
 const route = useRoute()
 
@@ -92,7 +93,16 @@ const isActive = computed(() => (name: string) => {
         >
           Fermer
         </button>
-        <div class="fr-header__menu-links" />
+        <div class="fr-header__menu-links">
+          <button
+            type="button"
+            class="fr-btn fr-icon-theme-fill fr-btn--icon-left"
+            :aria-controls="THEME_MODAL_ID"
+            data-fr-opened="false"
+          >
+            Paramètres d’affichage
+          </button>
+        </div>
         <nav id="ec-demo-navigation" class="fr-nav" role="navigation" aria-label="Menu principal">
           <ul class="fr-nav__list">
             <li v-for="link in links" :key="link.name" class="fr-nav__item">
@@ -106,6 +116,16 @@ const isActive = computed(() => (name: string) => {
             </li>
           </ul>
         </nav>
+        <!-- Ordinateur : bouton icône tout à droite de la barre de navigation. -->
+        <button
+          type="button"
+          class="fr-btn fr-btn--tertiary-no-outline fr-icon-theme-fill ec-demo-header__theme"
+          :aria-controls="THEME_MODAL_ID"
+          data-fr-opened="false"
+          title="Paramètres d’affichage"
+        >
+          Paramètres d’affichage
+        </button>
       </div>
     </div>
   </header>
@@ -114,5 +134,19 @@ const isActive = computed(() => (name: string) => {
 <style scoped>
 .ec-demo-header {
   flex-shrink: 0;
+}
+
+.ec-demo-header__theme {
+  display: none;
+}
+
+@media (min-width: 62em) {
+  .ec-demo-header__theme {
+    display: inline-flex;
+    position: fixed;
+    top: 0.5rem;
+    right: 0.75rem;
+    z-index: 10000;
+  }
 }
 </style>

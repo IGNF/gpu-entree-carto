@@ -26,6 +26,7 @@ const DSFR_PREVIEW_FROM_REMIX = {
   'fr-icon-subway-line': 'subway-line',
   'fr-icon-plane-line': 'plane-line',
   'fr-icon-parking-box-line': 'parking-box-line',
+  'fr-icon-theme-fill': 'contrast-2-fill',
 }
 
 /** @type {Map<string, string>} className → relative path from doc/ */

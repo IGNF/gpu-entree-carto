@@ -17,7 +17,7 @@ const LABEL = 'Réorienter la carte vers le nord'
 const RESTORE_LABEL = 'Revenir à l’orientation précédente'
 
 const mapRef = inject<ShallowRef<Map | null>>('olMap', shallowRef(null))
-const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef)
+const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef)
 
 class RotateNorthOlControl extends Control {
   readonly icon: HTMLElement
@@ -57,7 +57,7 @@ class RotateNorthOlControl extends Control {
 const control = useOlControl(() => new RotateNorthOlControl())
 
 watch(
-  [rotation, canRestore, control],
+  [displayRotation, canRestore, control],
   ([angle, restore, current]) => {
     if (current instanceof RotateNorthOlControl) {
       current.icon.style.transform = `rotate(${angle}rad)`

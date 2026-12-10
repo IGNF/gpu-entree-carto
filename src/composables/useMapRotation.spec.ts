@@ -47,6 +47,19 @@ describe('useMapRotation', () => {
     expect(api.canRestore.value).toBe(false)
   })
 
+  it('l’angle d’affichage reste continu quand la rotation franchit ±π ou revient à 2π', () => {
+    const { view, api } = setup()
+    view.setRotation(3)
+    view.setRotation(3.5) // brut > π : pas de saut
+    expect(api.displayRotation.value).toBeCloseTo(3.5)
+    view.setRotation(-2.9) // même sens (+0.88 rad), pas −6.4
+    expect(api.displayRotation.value).toBeCloseTo(3.5 + (2 * Math.PI - 6.4))
+    view.setRotation(2 * Math.PI)
+    expect(api.canRestore.value).toBe(false)
+    api.toggleNorth()
+    expect(view.animate).not.toHaveBeenCalled() // 2π = nord
+  })
+
   it('carte au nord sans orientation mémorisée : aucun effet', () => {
     const { view, api } = setup()
     api.toggleNorth()

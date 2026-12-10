@@ -38,7 +38,7 @@ Le thème suit le schéma clair / sombre DSFR (`useScheme`).
 
 ## Démo
 
-Sur `/map` (`DemoView.vue`), bouton fixe **« Notif test »** (haut gauche) → `pushRandomLifeNotification()` pour valider le rendu (texte aléatoire, type aléatoire). **Temporaire** — à retirer une fois les intégrations métier en place.
+Sur `/map` (`DemoView.vue`), bouton fixe **« Tips »** (haut droite sur ordinateur, à gauche du bouton « Paramètres d’affichage ») → `pushRandomTip()` : astuce ou pensée aléatoire (une centaine), type de notification aléatoire.
 
 ## Personnalisation
 

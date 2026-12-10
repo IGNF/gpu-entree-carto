@@ -594,6 +594,11 @@
 .ec-tab-panels__geopf-slot--overview > .gpf-widget > .gpf-widget-button,
 .ec-tab-panels__geopf-slot--territories > .gpf-widget > .gpf-widget-button {
   width: var(--ec-widget-btn-size, 48px);
+  height: var(--ec-widget-btn-size, 48px);
+  min-width: var(--ec-widget-btn-size, 48px);
+  min-height: var(--ec-widget-btn-size, 48px);
+  max-width: var(--ec-widget-btn-size, 48px);
+  max-height: var(--ec-widget-btn-size, 48px);
   padding: 0;
 }
 
@@ -611,6 +616,8 @@
 .ec-tab-panels__geopf-slot--territories > .ec-tab-panels__geopf-widget.gpf-widget > .gpf-btn-icon {
   width: var(--ec-widget-btn-size, 48px) !important;
   height: var(--ec-widget-btn-size, 48px) !important;
+  min-width: var(--ec-widget-btn-size, 48px) !important;
+  min-height: var(--ec-widget-btn-size, 48px) !important;
 }
 
 .ec-map-shell--tab-panels-layout-bottom

@@ -2,24 +2,51 @@
 defineProps<{
   percent: number
   detail: string
+  /** Fichiers prêts : la barre cède la place au bouton « Récupérer ». */
+  ready: boolean
+  message: string
 }>()
+defineEmits<{ retrieve: []; dismiss: [] }>()
 </script>
 
 <template>
-  <div class="print-export-progress" role="status" aria-live="polite" aria-busy="true">
-    <p class="print-export-progress__title fr-text--md fr-mb-2w">Traitement en cours…</p>
-    <div
-      class="print-export-progress__bar"
-      role="progressbar"
-      :aria-valuenow="percent"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuetext="`${percent} % — ${detail}`"
-    >
-      <div class="print-export-progress__bar-fill" :style="{ width: `${percent}%` }" />
-    </div>
-    <p class="print-export-progress__detail fr-text--sm fr-mt-2w">{{ detail }}</p>
-    <p class="print-export-progress__percent fr-text--xs fr-mt-1w">{{ percent }} %</p>
+  <div
+    class="print-export-progress"
+    role="status"
+    aria-live="polite"
+    :aria-busy="ready ? 'false' : 'true'"
+  >
+    <template v-if="ready">
+      <p class="print-export-progress__title fr-text--md fr-mb-2w">Export prêt</p>
+      <p v-if="message" class="print-export-progress__detail fr-text--sm fr-mb-2w">
+        {{ message }}
+      </p>
+      <div class="print-export-progress__actions">
+        <DsfrButton
+          id="print-page-retrieve"
+          label="Récupérer"
+          title="Enregistrer ou partager le fichier exporté"
+          icon=""
+          @click="$emit('retrieve')"
+        />
+        <DsfrButton label="Fermer" secondary icon="" @click="$emit('dismiss')" />
+      </div>
+    </template>
+    <template v-else>
+      <p class="print-export-progress__title fr-text--md fr-mb-2w">Traitement en cours…</p>
+      <div
+        class="print-export-progress__bar"
+        role="progressbar"
+        :aria-valuenow="percent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuetext="`${percent} % — ${detail}`"
+      >
+        <div class="print-export-progress__bar-fill" :style="{ width: `${percent}%` }" />
+      </div>
+      <p class="print-export-progress__detail fr-text--sm fr-mt-2w">{{ detail }}</p>
+      <p class="print-export-progress__percent fr-text--xs fr-mt-1w">{{ percent }} %</p>
+    </template>
   </div>
 </template>
 
@@ -64,5 +91,11 @@ defineProps<{
   text-align: center;
   margin: 0;
   color: var(--text-mention-grey, #666);
+}
+
+.print-export-progress__actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
 }
 </style>

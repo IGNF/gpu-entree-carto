@@ -547,7 +547,8 @@ a.ec-fiche-info__doc-card-title:hover {
   max-width: 28rem;
   margin: 2rem auto;
   padding: 1rem 1.25rem 1.25rem;
-  background: #fff;
+  background: var(--background-default-grey, #fff);
+  color: var(--text-default-grey, #161616);
   border-radius: 0.25rem;
   box-shadow: 0 4px 24px rgb(0 0 0 / 18%);
 }

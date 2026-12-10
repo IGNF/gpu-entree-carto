@@ -4,6 +4,8 @@ export const COEFF_PX2MM = 0.264583333
 export const MM_PER_INCH = 25.4
 export const BASE_DPI = 96
 export const HIGH_DPI_VALUE = 300
+/** Plafond sur téléphone / tablette : la mémoire des toiles (iOS ≈ 384 Mo) ne suffit pas à 300 DPI. */
+export const MOBILE_MAX_DPI = 150
 export const MAX_HIGH_DPI_PAPER_AREA = 250 * 353
 
 export const PAPER_FORMATS_MM: Record<PaperFormatId, { width: number; height: number }> = {
@@ -15,6 +17,11 @@ export const PAPER_FORMATS_MM: Record<PaperFormatId, { width: number; height: nu
   A5: { width: 148, height: 210 },
   B4: { width: 250, height: 353 },
   B5: { width: 176, height: 250 },
+}
+
+/** Appareil tactile (téléphone / tablette). */
+export function isCoarsePointerDevice(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
 }
 
 export function isPaperFormatAllowedAtHighDpi(paperFormat: PaperFormatId): boolean {
@@ -40,7 +47,19 @@ export function paperFormatSelectOptions(): { value: PaperFormatId; text: string
  */
 export function dpiSelectOptions(
   paperFormat: PaperFormatId,
+  coarse = isCoarsePointerDevice(),
 ): { value: number; text: string; disabled?: boolean }[] {
+  if (coarse) {
+    return [
+      { value: BASE_DPI, text: '96 DPI (écran)' },
+      { value: MOBILE_MAX_DPI, text: '150 DPI (impression)' },
+      {
+        value: HIGH_DPI_VALUE,
+        text: '300 DPI — indisponible sur téléphone / tablette',
+        disabled: true,
+      },
+    ]
+  }
   const highAllowed = isPaperFormatAllowedAtHighDpi(paperFormat)
   return [
     { value: BASE_DPI, text: '96 DPI (écran)' },
@@ -53,7 +72,12 @@ export function dpiSelectOptions(
 }
 
 /** DPI effectif pour un format : un grand format choisi à 300 DPI repasse en 96 DPI. */
-export function resolveDpiForPaperFormat(dpi: number, paperFormat: PaperFormatId): number {
+export function resolveDpiForPaperFormat(
+  dpi: number,
+  paperFormat: PaperFormatId,
+  coarse = isCoarsePointerDevice(),
+): number {
+  if (coarse && dpi > MOBILE_MAX_DPI) return MOBILE_MAX_DPI
   if (dpi === HIGH_DPI_VALUE && !isPaperFormatAllowedAtHighDpi(paperFormat)) return BASE_DPI
   return dpi
 }
