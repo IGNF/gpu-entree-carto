@@ -161,7 +161,7 @@ const {
 const isBottomLayout = computed(() => layoutMode.value === 'bottom')
 const tabListOrientation = computed(() => (isBottomLayout.value ? 'horizontal' : 'vertical'))
 const { zoomIn, zoomOut, toggleFullscreen, isFullscreen } = useMapViewportControls()
-const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef)
+const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef)
 const compassLabel = computed(() =>
   canRestore.value ? 'Revenir à l’orientation précédente' : 'Réorienter la carte vers le nord',
 )
@@ -728,7 +728,7 @@ onUnmounted(() => {
         >
           <span
             class="ec-icon-compass-north ec-rotate-control__icon"
-            :style="{ transform: `rotate(${rotation}rad)` }"
+            :style="{ transform: `rotate(${displayRotation}rad)` }"
             aria-hidden="true"
           />
         </button>

@@ -4963,6 +4963,11 @@ button.fr-btn.ec-data-layers__legend-btn:focus-visible {
 .ec-tab-panels__geopf-slot--overview > .gpf-widget > .gpf-widget-button,
 .ec-tab-panels__geopf-slot--territories > .gpf-widget > .gpf-widget-button {
   width: var(--ec-widget-btn-size, 48px);
+  height: var(--ec-widget-btn-size, 48px);
+  min-width: var(--ec-widget-btn-size, 48px);
+  min-height: var(--ec-widget-btn-size, 48px);
+  max-width: var(--ec-widget-btn-size, 48px);
+  max-height: var(--ec-widget-btn-size, 48px);
   padding: 0;
 }
 
@@ -4980,6 +4985,8 @@ button.fr-btn.ec-data-layers__legend-btn:focus-visible {
 .ec-tab-panels__geopf-slot--territories > .ec-tab-panels__geopf-widget.gpf-widget > .gpf-btn-icon {
   width: var(--ec-widget-btn-size, 48px) !important;
   height: var(--ec-widget-btn-size, 48px) !important;
+  min-width: var(--ec-widget-btn-size, 48px) !important;
+  min-height: var(--ec-widget-btn-size, 48px) !important;
 }
 
 .ec-map-shell--tab-panels-layout-bottom
@@ -6587,8 +6594,38 @@ button.fr-btn.ec-data-layers__legend-btn:focus-visible {
 
 .gpf-widget[id^='GPsearchEngine-Advanced'] .GPSearchBar .GPInputGroup,
 .gpf-widget[id^='GPsearchEngine-Advanced'] .GPSearchBar .GPInputGroup > input,
-.gpf-widget[id^='GPsearchEngine-Advanced'] button[id^='GPshowSearchEnginePicto-'].fr-btn {
+.gpf-widget[id^='GPsearchEngine-Advanced'] button[id^='GPshowSearchEnginePicto-'].fr-btn,
+.gpf-widget[id^='GPsearchEngine-Advanced'] .GPsearchInputSubmit {
   height: var(--ec-widget-btn-size);
+  min-height: var(--ec-widget-btn-size);
+  max-height: var(--ec-widget-btn-size);
+}
+
+/*
+ * Très étroit (barre 36 px) : le séparateur geopf (2rem + marges 8px) et l’icône DSFR 24 px
+ * dépassent ; on les réduit pour que « Avancée » et la loupe restent centrés.
+ */
+@media (max-width: 345px) {
+  .gpf-widget[id^='GPsearchEngine-Advanced'] .GPsearchInputSubmit {
+    --icon-size: 1rem;
+    padding: 0;
+  }
+
+  .gpf-widget[id^='GPsearchEngine-Advanced'] .GPOptionsContainer {
+    align-items: center !important;
+    height: var(--ec-widget-btn-size) !important;
+  }
+
+  .gpf-widget[id^='GPsearchEngine-Advanced'] .GPOptionsContainer::before {
+    height: calc(var(--ec-widget-btn-size) - 12px);
+    margin: 0;
+  }
+
+  .gpf-widget[id^='GPsearchEngine-Advanced'] .GPSearchEngine-advanced-btn {
+    height: auto;
+    min-height: 0;
+    align-self: center;
+  }
 }
 
 .GPsearchInputSubmit {

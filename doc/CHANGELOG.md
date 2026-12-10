@@ -56,6 +56,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement [
 
 ### Corrigé
 
+- Boussole : l’icône ne fait plus de demi-tour inverse lors de grandes rotations.
+- Affichage très étroit : boutons de la barre basse et barre de recherche de lieu (loupe, « Avancée ») à la bonne taille et alignés.
 - Fiche info : la modale des références cadastrales est lisible en mode sombre.
 - Fiche info : les règles d’urbanisme d’un document affiché en prévisualisation s’affichent.
 - Fiche info : en passant de Parcelle à Coordonnées (ou l’inverse) là où il n’y a pas de parcelle, la fiche du nouveau mode s’affiche bien (coordonnées et règles au point, ou « Pas de parcelle à cet emplacement. »).

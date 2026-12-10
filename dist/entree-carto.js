@@ -31392,10 +31392,14 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
   });
   const RESET_NORTH_DURATION_MS = 250;
+  function wrapAngle(angle2) {
+    return angle2 - 2 * Math.PI * Math.ceil((angle2 - Math.PI) / (2 * Math.PI));
+  }
   function useMapRotation(mapRef) {
     const rotation = /* @__PURE__ */ ref(0);
+    const displayRotation = /* @__PURE__ */ ref(0);
     const previousRotation = /* @__PURE__ */ ref(null);
-    const isNorth = computed(() => Math.abs(rotation.value) < 1e-6);
+    const isNorth = computed(() => Math.abs(wrapAngle(rotation.value)) < 1e-6);
     const canRestore = computed(() => isNorth.value && previousRotation.value != null);
     let key2 = null;
     watch(
@@ -31405,9 +31409,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         key2 = null;
         if (!map2) return;
         const view = map2.getView();
-        rotation.value = view.getRotation();
+        rotation.value = displayRotation.value = view.getRotation();
         key2 = view.on("change:rotation", () => {
-          rotation.value = view.getRotation();
+          const next = view.getRotation();
+          displayRotation.value += wrapAngle(next - rotation.value);
+          rotation.value = next;
         });
         onCleanup(() => {
           if (key2) unByKey(key2);
@@ -31429,7 +31435,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         view.animate({ rotation: target2, duration: RESET_NORTH_DURATION_MS });
       }
     }
-    return { rotation, canRestore, toggleNorth };
+    return { rotation, displayRotation, canRestore, toggleNorth };
   }
   let geopfSlotSeq = 0;
   function placeElementInGeopfContainer(map2, element, corner, options) {
@@ -31465,7 +31471,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     __name: "RotateControl",
     setup(__props) {
       const mapRef = inject("olMap", /* @__PURE__ */ shallowRef(null));
-      const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef);
+      const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef);
       class RotateNorthOlControl extends Control$1 {
         constructor() {
           const root = document.createElement("div");
@@ -31499,7 +31505,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       const control = useOlControl(() => new RotateNorthOlControl());
       watch(
-        [rotation, canRestore, control],
+        [displayRotation, canRestore, control],
         ([angle2, restore, current]) => {
           if (current instanceof RotateNorthOlControl) {
             current.icon.style.transform = `rotate(${angle2}rad)`;
@@ -123488,7 +123494,7 @@ ${steps}
       const isBottomLayout = computed(() => layoutMode.value === "bottom");
       const tabListOrientation = computed(() => isBottomLayout.value ? "horizontal" : "vertical");
       const { zoomIn, zoomOut, toggleFullscreen, isFullscreen } = useMapViewportControls();
-      const { rotation, canRestore, toggleNorth } = useMapRotation(mapRef);
+      const { displayRotation, canRestore, toggleNorth } = useMapRotation(mapRef);
       const compassLabel = computed(
         () => canRestore.value ? "Revenir à l’orientation précédente" : "Réorienter la carte vers le nord"
       );
@@ -123988,7 +123994,7 @@ ${steps}
               }, [
                 createBaseVNode("span", {
                   class: "ec-icon-compass-north ec-rotate-control__icon",
-                  style: normalizeStyle({ transform: `rotate(${unref(rotation)}rad)` }),
+                  style: normalizeStyle({ transform: `rotate(${unref(displayRotation)}rad)` }),
                   "aria-hidden": "true"
                 }, null, 4)
               ], 8, _hoisted_6),

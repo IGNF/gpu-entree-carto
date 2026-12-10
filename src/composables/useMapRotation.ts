@@ -6,6 +6,11 @@ import { unByKey } from 'ol/Observable'
 /** Durée de la remise au nord (comme le bouton boussole de gpu-client / OpenLayers). */
 const RESET_NORTH_DURATION_MS = 250
 
+/** Ramène un angle dans ]−π, π]. */
+function wrapAngle(angle: number): number {
+  return angle - 2 * Math.PI * Math.ceil((angle - Math.PI) / (2 * Math.PI))
+}
+
 /**
  * Orientation de la carte (radians) et bascule nord / orientation précédente, pour la boussole
  * (ordinateur et mobile).
@@ -13,9 +18,11 @@ const RESET_NORTH_DURATION_MS = 250
  */
 export function useMapRotation(mapRef: Ref<Map | null>) {
   const rotation = ref(0)
+  /** Angle de l’icône : continu (plus court chemin), sans saut de ±2π qui ferait repivoter l’aiguille. */
+  const displayRotation = ref(0)
   /** Orientation quittée au dernier retour au nord (valable tant que la carte reste au nord). */
   const previousRotation = ref<number | null>(null)
-  const isNorth = computed(() => Math.abs(rotation.value) < 1e-6)
+  const isNorth = computed(() => Math.abs(wrapAngle(rotation.value)) < 1e-6)
   const canRestore = computed(() => isNorth.value && previousRotation.value != null)
   let key: EventsKey | null = null
 
@@ -26,9 +33,11 @@ export function useMapRotation(mapRef: Ref<Map | null>) {
       key = null
       if (!map) return
       const view = map.getView()
-      rotation.value = view.getRotation()
+      rotation.value = displayRotation.value = view.getRotation()
       key = view.on('change:rotation', () => {
-        rotation.value = view.getRotation()
+        const next = view.getRotation()
+        displayRotation.value += wrapAngle(next - rotation.value)
+        rotation.value = next
       })
       onCleanup(() => {
         if (key) unByKey(key)
@@ -52,5 +61,5 @@ export function useMapRotation(mapRef: Ref<Map | null>) {
     }
   }
 
-  return { rotation, canRestore, toggleNorth }
+  return { rotation, displayRotation, canRestore, toggleNorth }
 }
