@@ -90,6 +90,14 @@
   color: var(--text-title-grey, #161616);
 }
 
+/* Service de tuiles en erreur (useTileLoadErrors) */
+.ec-data-layers__failing {
+  margin-left: 0.25rem;
+  color: var(--text-default-warning, #b34000);
+  font-weight: 400;
+  vertical-align: -0.125em;
+}
+
 .ec-data-layers__head-end {
   flex: 0 0 auto;
   display: inline-flex;

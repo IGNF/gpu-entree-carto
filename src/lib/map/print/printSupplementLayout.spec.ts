@@ -777,6 +777,78 @@ describe('countSupplementPageSlices', () => {
     expect(finalized.sliceCount).toBe(3)
   })
 
+  /** Fiche parcelle de test : tuiles (corps) puis encarts, positions en px. */
+  function ficheWithBlocks(tiles: Array<[number, number]>, foot: [number, number]): HTMLElement {
+    const page = document.createElement('article')
+    page.className = 'ec-print-supplement-page ec-print-fiche'
+    const rect = (top: number, bottom: number) => () =>
+      ({
+        top,
+        bottom,
+        left: 0,
+        right: 400,
+        width: 400,
+        height: bottom - top,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
+    page.getBoundingClientRect = rect(0, foot[1])
+    for (const [top, bottom] of [...tiles, foot]) {
+      const el = document.createElement('div')
+      el.className = top === foot[0] ? 'ec-print-fiche__footnote-callout' : 'ec-fiche-info__tile'
+      el.getBoundingClientRect = rect(top, bottom)
+      Object.defineProperty(el, 'offsetHeight', { configurable: true, value: bottom - top })
+      page.appendChild(el)
+    }
+    return page
+  }
+
+  it('finalizeFicheParcelFootnoteSlicePlan garde les encarts sur la dernière feuille du corps s’ils y tiennent', () => {
+    const page = ficheWithBlocks(
+      [
+        [40, 380],
+        [400, 600],
+      ],
+      [620, 700],
+    )
+    const finalized = finalizeFicheParcelFootnoteSlicePlan(
+      page,
+      { sliceCount: 2, sliceStarts: [0, 400] },
+      400,
+    )
+    expect(finalized.sliceStarts).toEqual([0, 400])
+  })
+
+  it('finalizeFicheParcelFootnoteSlicePlan conserve toutes les coupures d’un corps sur trois feuilles', () => {
+    const page = ficheWithBlocks(
+      [
+        [40, 380],
+        [400, 780],
+        [800, 1180],
+      ],
+      [1190, 1250],
+    )
+    const finalized = finalizeFicheParcelFootnoteSlicePlan(
+      page,
+      { sliceCount: 4, sliceStarts: [0, 400, 800, 1200] },
+      400,
+    )
+    expect(finalized.sliceStarts).toEqual([0, 400, 800, 1190])
+  })
+
+  it('ficheFootnotesVisibleForSlice : encarts en limite de feuille visibles sur la suivante seulement', () => {
+    const page = ficheWithBlocks(
+      [
+        [40, 380],
+        [400, 780],
+      ],
+      [800, 860],
+    )
+    expect(ficheFootnotesVisibleForSlice(page, 400, 800)).toBe(false)
+    expect(ficheFootnotesVisibleForSlice(page, 800, 1200)).toBe(true)
+  })
+
   it('trimTrailingSupplementSliceStarts retire les tranches au-delà du contenu', () => {
     const page = document.createElement('article')
     page.className = 'ec-print-supplement-page ec-print-fiche'

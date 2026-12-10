@@ -1,7 +1,8 @@
 import Map from 'ol/Map'
 import View from 'ol/View'
 import { defaults as defaultControls } from 'ol/control'
-import Zoom from 'ol/control/Zoom'
+import type Zoom from 'ol/control/Zoom'
+import { createFrenchZoomControl, frenchRotateOptions } from '@/ol/frenchControls'
 import Attribution from 'ol/control/Attribution'
 import { defaults as defaultInteractions } from 'ol/interaction'
 import DragPan from 'ol/interaction/DragPan'
@@ -160,7 +161,11 @@ export class GeometryEditor {
 
     const baseLayers = this.options.tileLayers.map(createTileLayer)
 
-    const controls = defaultControls({ attribution: false, zoom: false })
+    const controls = defaultControls({
+      attribution: false,
+      zoom: false,
+      rotateOptions: frenchRotateOptions(),
+    })
 
     const blockView = this.options.blockView
     this.map = new Map({
@@ -492,7 +497,7 @@ export class GeometryEditor {
   private applyShowZoom(): void {
     const want = this.options.showZoom && !this.options.blockView
     if (want && !this.zoomControl) {
-      this.zoomControl = new Zoom()
+      this.zoomControl = createFrenchZoomControl()
       this.map.addControl(this.zoomControl)
     } else if (!want && this.zoomControl) {
       this.map.removeControl(this.zoomControl)

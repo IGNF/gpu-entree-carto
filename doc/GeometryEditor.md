@@ -199,6 +199,9 @@ const tools = EntreeCartoGeometryEditor.attachGeometryTools(map, {
 
 `GeometryEditor` (formulaire) reste la façade gpu-site ; la carte principale utilise le wrapper Vue `SketchControl.vue`.
 
+
+Boutons de zoom / boussole OpenLayers en français (« Zoomer », « Dézoomer », « Réorienter la carte vers le nord ») via `src/ol/frenchControls.ts`.
+
 ## Aimantation
 
 L'aimantation aux éléments déjà dessinés (sommets et segments) est **désactivée par défaut**. Elle ne s'active que tant que **Ctrl** (ou Cmd sur Mac) est maintenu pendant le dessin ou la modification ; Ctrl + clic pose alors un point accroché. Au tactile, il n'y a jamais d'aimantation.

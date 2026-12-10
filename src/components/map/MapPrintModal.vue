@@ -434,6 +434,15 @@ const parcelInfosHtml = computed(() =>
 const parcelDocumentsHtml = computed(() =>
   buildParcelDocumentsPrintHtml(parcelSelectionForPrint.value),
 )
+/** Parcelles superposées au point : imprimées à la suite de la première. */
+const parcelExtraPrintEntries = computed(() =>
+  (parcelSelectionForPrint.value?.extraParcels ?? []).map((extra) => ({
+    title: parcelPrintTitle(extra),
+    infosHtml: buildParcelInfosPrintHtml(extra, printPreviewLegendZoom.value),
+    documentsHtml: buildParcelDocumentsPrintHtml(extra),
+    cadastreReferences: extra.cadastreReferences ?? null,
+  })),
+)
 
 async function refreshPrintFicheSelections(): Promise<void> {
   const generation = ++printFicheLoadGeneration
@@ -2293,6 +2302,7 @@ async function onClickExportMap(): Promise<void> {
                                 :infos-html="parcelInfosHtml"
                                 :documents-html="parcelDocumentsHtml"
                                 :cadastre-references="parcelCadastreReferences"
+                                :extra-parcels="parcelExtraPrintEntries"
                               />
                               <MapPrintLegendsPage
                                 v-if="printModalOpened && currentPreviewPage?.kind === 'legends'"
@@ -2358,6 +2368,7 @@ async function onClickExportMap(): Promise<void> {
             :infos-html="parcelInfosHtml"
             :documents-html="parcelDocumentsHtml"
             :cadastre-references="parcelCadastreReferences"
+            :extra-parcels="parcelExtraPrintEntries"
           />
           <MapPrintLegendsPage
             v-if="measureKind === 'legends'"

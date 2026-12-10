@@ -443,16 +443,21 @@ export function finalizeFicheParcelFootnoteSlicePlan(
     return { sliceCount: 2, sliceStarts: [0, splitAt] }
   }
 
+  // Toutes les coupures du corps (sinon le contenu au-delà de deux feuilles était perdu), sans les
+  // tranches uniformes situées après le corps.
   const contentStarts = starts.filter(
     (start) =>
       start > 0 && start < splitAt - epsilon && (mainBottom < 1 || start <= mainBottom + epsilon),
   )
-  const bodyStart = contentStarts.length ? contentStarts[contentStarts.length - 1] : null
-  if (bodyStart == null) {
-    return { sliceCount: 2, sliceStarts: [0, splitAt] }
+  const lastBodyStart = contentStarts.length ? contentStarts[contentStarts.length - 1] : 0
+  // Encarts tenant sur la dernière feuille du corps : pas de feuille dédiée.
+  if (
+    contentStarts.length &&
+    footBottom <= lastBodyStart + pageHeightPx + SLICE_OVERFLOW_TOLERANCE_PX
+  ) {
+    return { sliceCount: contentStarts.length + 1, sliceStarts: [0, ...contentStarts] }
   }
-  /** Au plus une coupure corps + une feuille encarts (pas de tranches uniformes intermédiaires). */
-  return { sliceCount: 3, sliceStarts: [0, bodyStart, splitAt] }
+  return { sliceCount: contentStarts.length + 2, sliceStarts: [0, ...contentStarts, splitAt] }
 }
 
 /** Encarts visibles sur la tranche qui contient le haut du bloc encarts (pas seulement la dernière page). */
@@ -466,7 +471,8 @@ export function ficheFootnotesVisibleForSlice(
   const footTop = ficheFootnoteBlockTop(page, layoutScale)
   if (footTop < 1) return sliceEndPx > sliceStartPx + 8
   const epsilon = Math.max(4, (sliceEndPx - sliceStartPx) * 0.008)
-  return footTop >= sliceStartPx - epsilon && footTop < sliceEndPx + epsilon
+  // Encarts en limite de feuille (feuille dédiée) : sur la suivante seulement, pas en double.
+  return footTop >= sliceStartPx - epsilon && footTop < sliceEndPx - epsilon
 }
 
 /** Supprime les débuts de tranche au-delà du contenu mesuré (aperçu blanc). */

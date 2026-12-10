@@ -35,6 +35,7 @@
 | MapModeSelector             | `src/components/map/MapModeSelector.vue`                     | [MapModeSelector.md](./MapModeSelector.md)                   |
 | ClickInfoControl            | `src/components/map/ClickInfoControl.vue`                    | [ClickInfoControl.md](./ClickInfoControl.md)                 |
 | FicheInfoPanel              | `src/components/panels/FicheInfoPanel.vue`                   | [FicheInfo.md](./FicheInfo.md), [FicheInfoApi.md](./FicheInfoApi.md) |
+| FicheParcelBlock | `src/components/panels/FicheParcelBlock.vue` | [FicheInfo.md](./FicheInfo.md) |
 | MapPermalinkSync            | `src/components/map/MapPermalinkSync.vue`                    | [MapPermalink.md](./MapPermalink.md)                         |
 | TabPanelsControl            | `src/components/map/TabPanelsControl.vue`                    | [TabPanelsControl.md](./TabPanelsControl.md)                    |
 | LayerCataloguePanel         | `src/components/panels/LayerCataloguePanel.vue`              | [TabPanelsControl.md](./TabPanelsControl.md#composants-panneau) |

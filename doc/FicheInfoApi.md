@@ -63,6 +63,7 @@ Même forme que `/api/fiche-info` actuel (`GpuFicheInfoPayload`) + extensions v2
 | `parcel`, `grid`, `dus`, `psmvs`, `sups`, `scots`, `proceduresByDocument` | Fiche gpu-site existante |
 | `parcelFiche` ou `features` | Règles + documents parcelle (remplace `gpu_api_parcel_fiche` si présent) |
 | `parcelGeometry`, `gridGeometry` | GeoJSON pour surbrillance carte (EPSG:4326) |
+| `otherParcels` | Parcelles superposées au point en plus de `parcel` (mode parcelle) : propriétés cadastre, `geometry`, `parcelFiche` ; vide ou absent sinon |
 | `parcelId`, `territoryParcelId` | Bascules mode parcelle / territoire |
 | Document : `id`, `viewUrl`, `legalStatus`, `effectiveStatus` | Tuiles DSFR + badges |
 

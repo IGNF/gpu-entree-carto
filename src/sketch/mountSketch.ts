@@ -6,7 +6,8 @@ import '@/geometry-editor/styles/geometry-editor.css'
 import Map from 'ol/Map'
 import View from 'ol/View'
 import { defaults as defaultControls } from 'ol/control'
-import Zoom from 'ol/control/Zoom'
+import type Zoom from 'ol/control/Zoom'
+import { createFrenchZoomControl, frenchRotateOptions } from '@/ol/frenchControls'
 import TileLayer from 'ol/layer/Tile'
 import XYZ from 'ol/source/XYZ'
 import { fromLonLat } from 'ol/proj'
@@ -138,7 +139,11 @@ export function mountSketch(
       minZoom: resolved.minZoom,
       maxZoom: resolved.maxZoom,
     }),
-    controls: defaultControls({ attribution: false, zoom: false }),
+    controls: defaultControls({
+      attribution: false,
+      zoom: false,
+      rotateOptions: frenchRotateOptions(),
+    }),
   })
 
   let zoomControl: Zoom | null = null
@@ -179,7 +184,7 @@ export function mountSketch(
       zoomControl = null
     }
     if (resolved.showZoom) {
-      zoomControl = new Zoom()
+      zoomControl = createFrenchZoomControl()
       map.addControl(zoomControl)
     }
   }

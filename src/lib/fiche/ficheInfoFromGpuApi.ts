@@ -94,10 +94,19 @@ export type GpuFicheDeletedGrid = {
   properties?: { insee?: string; name?: string; is_rnu?: boolean }
 }
 
+/** Parcelle superposée au point (ex. limite de communes) : propriétés cadastre + géométrie + fiche. */
+export type GpuFicheOtherParcel = Record<string, unknown> & {
+  id?: string
+  geometry?: unknown
+  parcelFiche?: GpuParcelFichePayload
+}
+
 export type GpuFicheInfoPayload = {
   parcel?: Record<string, unknown> | null
   parcelId?: string
   parcelFiche?: GpuParcelFichePayload
+  /** Autres parcelles contenant le point, en plus de `parcel`. */
+  otherParcels?: GpuFicheOtherParcel[]
   /** Mode coordonnées (`/api/fiche-info?scope=coordonnees`) : règles au point cliqué, même format. */
   pointFiche?: GpuParcelFichePayload
   features?: GpuParcelFichePayload['features']
@@ -467,9 +476,6 @@ function buildDocumentTabs(data: GpuFicheInfoPayload, mode: MapModeId): FicheInf
       ? buildProceduresTabHtml(procedureTiles, documentTitlesByOriginalName(data))
       : ''
     if (mecProceduresHtml) bodyHtml += mecProceduresHtml
-    if (territory) {
-      bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures</h3>${bodyHtml}`
-    }
     tabs.push({
       id: TAB_PROCEDURES,
       label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, 'Procédures') : 'Procédures',
@@ -578,8 +584,12 @@ export function ficheSelectionFromGpuApi(
   const parcelLabel = hasParcel
     ? parcelShortLabel(parcel) || 'Parcelle'
     : NO_PARCEL_AT_POINT_MESSAGE
+  // Parcelles superposées au point : « 0B 0140 / 0D 0182 » sur le bouton de bascule.
   const parcelSwitchLabel = hasParcel
-    ? parcelShortLabel(parcel) || 'Parcelle'
+    ? [parcel, ...(data.otherParcels ?? [])]
+        .map((p) => parcelShortLabel(p))
+        .filter(Boolean)
+        .join(' / ') || 'Parcelle'
     : NO_PARCEL_AT_POINT_SWITCH_LABEL
   const documentTabs = mode === MAP_MODE_TERRITORY ? buildDocumentTabs(data, mode) : undefined
   const bodyHtml =
@@ -621,6 +631,25 @@ export function ficheSelectionFromGpuApi(
         base.parcelInfosHtml = undefined
       }
     }
+  }
+
+  if (mode === MAP_MODE_PARCEL && hasParcel && data.otherParcels?.length) {
+    base.extraParcels = data.otherParcels.map(({ parcelFiche, geometry, ...parcel }) =>
+      ficheSelectionFromGpuApi(
+        {
+          ...data,
+          parcel,
+          parcelId: parcel.id,
+          parcelFiche,
+          parcelGeometry: geometry,
+          features: undefined,
+          otherParcels: undefined,
+        },
+        MAP_MODE_PARCEL,
+        lon,
+        lat,
+      ),
+    )
   }
 
   if (mode === MAP_MODE_TERRITORY && documentTabs?.length && absorbedHtml) {
@@ -694,5 +723,6 @@ export function refreshFicheSelectionCatalogVisibility(
     headerHtml: rebuilt.headerHtml,
     parcelInfosHtml: rebuilt.parcelInfosHtml,
     parcelDocumentsHtml: rebuilt.parcelDocumentsHtml,
+    extraParcels: rebuilt.extraParcels,
   }
 }

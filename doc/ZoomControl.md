@@ -12,6 +12,10 @@ Contrôle de zoom Géoplateforme (`GeoportalZoom` via `geopf-extensions-openlaye
 | ---------- | ---------------------- | ---------------- | -------------- |
 | `position` | `GeopfControlPosition` | `'bottom-right'` | Position geopf |
 
+## Libellés
+
+Infobulles et noms accessibles **« Zoomer »** / **« Dézoomer »**, identiques sur la pile mobile (`TabPanelsControl`), le croquis et l’éditeur de géométrie (`src/ol/frenchControls.ts`).
+
 ## Placement
 
 Bas-droite, **sous** le plein écran (colonne `position-container-bottom-right`, même `bottom` que l’échelle).  

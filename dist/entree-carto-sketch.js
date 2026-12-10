@@ -34110,6 +34110,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
   const nameChar10 = nameStartChar10 + "\\-\\.\\d·̀-ͯ‿-⁀";
   const nameStartChar11 = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿";
   const nameChar11 = nameStartChar11 + "\\-\\.\\d·̀-ͯ҇‿-⁀";
+  const XML_WS = "\\x20\\x09\\x0D\\x0A";
   const buildRegexes = (startChar, char, flags = "") => {
     const ncStart = startChar.replace(":", "");
     const ncChar = char.replace(":", "");
@@ -34119,7 +34120,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       ncName: new RegExp(`^${ncNamePat}$`, flags),
       qName: new RegExp(`^${ncNamePat}(?::${ncNamePat})?$`, flags),
       nmToken: new RegExp(`^[${char}]+$`, flags),
-      nmTokens: new RegExp(`^[${char}]+(?:\\s+[${char}]+)*$`, flags)
+      nmTokens: new RegExp(`^[${char}]+(?:[${XML_WS}]+[${char}]+)*$`, flags)
     };
   };
   const regexes10 = buildRegexes(nameStartChar10, nameChar10);
@@ -34131,7 +34132,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     if (asciiOnly) return regexesAscii;
     return xmlVersion === "1.1" ? regexes11 : regexes10;
   };
-  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => getRegexes(xmlVersion, asciiOnly).qName.test(str);
+  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => typeof str === "string" && getRegexes(xmlVersion, asciiOnly).qName.test(str);
   class DocTypeReader {
     constructor(options, xmlVersion) {
       this.suppressValidationErr = !options;
@@ -47299,6 +47300,26 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       values
     };
   }
+  const ZOOM_IN_LABEL = "Zoomer";
+  const ZOOM_OUT_LABEL = "Dézoomer";
+  const ROTATE_LABEL = "Réorienter la carte vers le nord";
+  function hiddenSymbol(text) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  function createFrenchZoomControl() {
+    return new Zoom({
+      zoomInLabel: hiddenSymbol("+"),
+      zoomOutLabel: hiddenSymbol("–"),
+      zoomInTipLabel: ZOOM_IN_LABEL,
+      zoomOutTipLabel: ZOOM_OUT_LABEL
+    });
+  }
+  function frenchRotateOptions() {
+    return { tipLabel: ROTATE_LABEL, label: hiddenSymbol("⇧") };
+  }
   class Tile extends Target {
     /**
      * @param {import("./tilecoord.js").TileCoord} tileCoord Tile coordinate.
@@ -51699,7 +51720,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         minZoom: resolved.minZoom,
         maxZoom: resolved.maxZoom
       }),
-      controls: defaults$1({ attribution: false, zoom: false })
+      controls: defaults$1({
+        attribution: false,
+        zoom: false,
+        rotateOptions: frenchRotateOptions()
+      })
     });
     let zoomControl = null;
     const sketch = new SketchControl({
@@ -51735,7 +51760,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         zoomControl = null;
       }
       if (resolved.showZoom) {
-        zoomControl = new Zoom();
+        zoomControl = createFrenchZoomControl();
         map.addControl(zoomControl);
       }
     }

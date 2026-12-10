@@ -5,6 +5,7 @@
  */
 import { useOlControl } from '@/composables/useOlControl'
 import { CONTROL_POSITIONS, type GeopfControlPosition } from '@/map/controlPositions'
+import { ZOOM_IN_LABEL, ZOOM_OUT_LABEL } from '@/ol/frenchControls'
 import GeoportalZoom from 'geopf-extensions-openlayers/src/packages/Controls/Zoom/GeoportalZoom.js'
 
 const props = withDefaults(
@@ -20,8 +21,8 @@ useOlControl(
   () =>
     new GeoportalZoom({
       position: props.position,
-      zoomInTipLabel: 'Zoom avant',
-      zoomOutTipLabel: 'Zoom arrière',
+      zoomInTipLabel: ZOOM_IN_LABEL,
+      zoomOutTipLabel: ZOOM_OUT_LABEL,
     }),
 )
 </script>

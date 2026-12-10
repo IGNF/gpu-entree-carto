@@ -208,6 +208,31 @@ describe('ficheSelectionFromGpuApi', () => {
     expect(sel.documentTabs).toBeUndefined()
   })
 
+  it('mode parcelle : parcelles superposées au point à la suite de la première', () => {
+    const other = {
+      id: '95_197_000_000_AK_0433',
+      section: 'AK',
+      numero: '0433',
+      nom_com: 'Deuil-la-Barre',
+      code_insee: '95197',
+      geometry: { type: 'Point', coordinates: [2.33, 48.96] },
+      parcelFiche: { features: [] },
+    }
+    const data = { ...samplePayload, otherParcels: [other] }
+    const sel = ficheSelectionFromGpuApi(data, MAP_MODE_PARCEL, 2.33, 48.96)
+    expect(sel.parcelLabel).toBe('AK 0432')
+    expect(sel.extraParcels?.map((p) => p.parcelLabel)).toEqual(['AK 0433'])
+    expect(sel.parcelSwitchLabel).toBe('AK 0432 / AK 0433')
+    expect(ficheSelectionFromGpuApi(data, MAP_MODE_TERRITORY, 2.33, 48.96).parcelSwitchLabel).toBe(
+      'AK 0432 / AK 0433',
+    )
+    expect(sel.extraParcels?.[0]?.cadastreReferences?.headline).toContain('0433')
+    expect(sel.extraParcels?.[0]?.raw?._parcelFiche).toEqual({ features: [] })
+    expect(
+      ficheSelectionFromGpuApi(data, MAP_MODE_TERRITORY, 2.33, 48.96).extraParcels,
+    ).toBeUndefined()
+  })
+
   it('mode parcelle : Infos WFS masquées sans DU en production, affichées sinon', () => {
     const sansBdd = ficheSelectionFromGpuApi(
       {

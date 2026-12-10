@@ -7,8 +7,8 @@ export type LayerPermalinkState = {
   checked: boolean
   /** w — opacité 0–1 */
   opacity: number
-  /** x — index pile Couches de données (0 = haut) */
-  stackIndex: number
+  /** x — index pile Couches de données (0 = haut) ; absent = ordre par défaut */
+  stackIndex?: number
   /** y — niveaux de gris (0 couleur, 1 gris) */
   grayscale: boolean
   /** z — visible sur la carte dans le panneau (1 affichée, 0 masquée) */
@@ -21,6 +21,10 @@ export function formatPermalinkOpacity(opacity: number): string {
   return String(rounded)
 }
 
+/**
+ * Formats lus : `v:w:x:y:z` (actuel), `v:w:x:y` et `v:w` (anciens liens gpu-client : case + opacité).
+ * Sans `x`, l'ordre de la pile reste celui par défaut.
+ */
 export function decodeLayerPermalinkValue(raw: string): LayerPermalinkState | null {
   const parts = raw.split(':')
   if (parts.length < 2) return null
@@ -28,36 +32,28 @@ export function decodeLayerPermalinkValue(raw: string): LayerPermalinkState | nu
   if (head !== '0' && head !== '1') return null
   const checked = head === '1'
   const opacity = Number(parts[1])
-  const stackIndex = parts.length >= 3 ? Number(parts[2]) : 0
-  if (!Number.isFinite(opacity)) return null
-
-  if (parts.length >= 5) {
-    const grayscale = parts[3] === '1'
-    const visible = parts[4] === '1'
-    return {
-      checked,
-      opacity,
-      stackIndex: Number.isFinite(stackIndex) ? stackIndex : 0,
-      grayscale,
-      visible,
-    }
-  }
-
-  // Legacy 4 segments (v:w:x:y) — y = gris ; visibilité = 1 si coché catalogue
-  const grayscale = parts.length >= 4 ? parts[3] === '1' : false
-  return {
+  if (parts[1] === '' || !Number.isFinite(opacity)) return null
+  const x = parts.length >= 3 && parts[2] !== '' ? Number(parts[2]) : NaN
+  const state: LayerPermalinkState = {
     checked,
-    opacity,
-    stackIndex: Number.isFinite(stackIndex) ? stackIndex : 0,
-    grayscale,
-    visible: checked,
+    opacity: Math.min(1, Math.max(0, opacity)),
+    grayscale: parts.length >= 4 ? parts[3] === '1' : false,
+    // z absent (anciens formats) : affichée si cochée
+    visible: parts.length >= 5 ? parts[4] === '1' : checked,
   }
+  if (Number.isInteger(x) && x >= 0) state.stackIndex = x
+  return state
 }
 
+/** Forme courte `v:w` (= ancien format gpu-client) quand pile, gris et affichage sont par défaut. */
 export function encodeLayerPermalinkValue(state: LayerPermalinkState): string {
   const v = state.checked ? 1 : 0
   const w = formatPermalinkOpacity(state.opacity)
-  const x = state.stackIndex
+  if (state.stackIndex === undefined && !state.grayscale && (state.visible || !state.checked)) {
+    return `${v}:${w}`
+  }
+  // x vide = ordre par défaut (ex. `1:0.7::0:0` couche masquée sans pile personnalisée)
+  const x = state.stackIndex ?? ''
   const y = state.grayscale ? 1 : 0
   const z = state.visible ? 1 : 0
   return `${v}:${w}:${x}:${y}:${z}`

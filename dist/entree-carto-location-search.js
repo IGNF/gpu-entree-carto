@@ -4,7 +4,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
 (function(exports) {
   "use strict";
   /**
-  * @vue/shared v3.5.46
+  * @vue/shared v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -302,7 +302,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     );
   };
   /**
-  * @vue/reactivity v3.5.46
+  * @vue/reactivity v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -448,6 +448,19 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
   }
   function getCurrentScope() {
     return activeEffectScope;
+  }
+  function onScopeDispose(fn, failSilently = false) {
+    if (activeEffectScope) {
+      if (activeEffectScope.active) {
+        activeEffectScope.cleanups.push(fn);
+      } else {
+        fn();
+      }
+    } else if (!failSilently) {
+      warn$2(
+        `onScopeDispose() is called when there is no active effect scope to be associated with.`
+      );
+    }
   }
   let activeSub;
   const pausedQueueEffects = /* @__PURE__ */ new WeakSet();
@@ -967,16 +980,17 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     track(arr = /* @__PURE__ */ toRaw(arr), "iterate", ARRAY_ITERATE_KEY);
     return arr;
   }
-  function toWrapped(target, item) {
+  const toReadonlyReactive = (item) => toReadonly(toReactive(item));
+  function getWrapper(target) {
     if (/* @__PURE__ */ isReadonly(target)) {
-      return /* @__PURE__ */ isReactive(target) ? toReadonly(toReactive(item)) : toReadonly(item);
+      return /* @__PURE__ */ isReactive(target) ? toReadonlyReactive : toReadonly;
     }
-    return toReactive(item);
+    return toReactive;
   }
   const arrayInstrumentations = {
     __proto__: null,
     [Symbol.iterator]() {
-      return iterator(this, Symbol.iterator, (item) => toWrapped(this, item));
+      return iterator(this, Symbol.iterator, getWrapper(this));
     },
     concat(...args) {
       return reactiveReadArray(this).concat(
@@ -984,8 +998,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       );
     },
     entries() {
+      const wrap = getWrapper(this);
       return iterator(this, "entries", (value) => {
-        value[1] = toWrapped(this, value[1]);
+        value[1] = wrap(value[1]);
         return value;
       });
     },
@@ -998,7 +1013,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         "filter",
         fn,
         thisArg,
-        (v) => v.map((item) => toWrapped(this, item)),
+        (v) => v.map(getWrapper(this)),
         arguments
       );
     },
@@ -1008,7 +1023,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         "find",
         fn,
         thisArg,
-        (item) => toWrapped(this, item),
+        // only the found item is wrapped, so read the flags only then
+        (item) => getWrapper(this)(item),
         arguments
       );
     },
@@ -1021,7 +1037,8 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         "findLast",
         fn,
         thisArg,
-        (item) => toWrapped(this, item),
+        // only the found item is wrapped, so read the flags only then
+        (item) => getWrapper(this)(item),
         arguments
       );
     },
@@ -1083,7 +1100,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       return noTracking(this, "unshift", args);
     },
     values() {
-      return iterator(this, "values", (item) => toWrapped(this, item));
+      return iterator(this, "values", getWrapper(this));
     }
   };
   function iterator(self2, method, wrapValue) {
@@ -1135,8 +1152,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     let wrappedFn = fn;
     if (arr !== self2) {
       if (needsWrap) {
+        const wrap = getWrapper(self2);
         wrappedFn = function(item, index) {
-          return fn.call(this, toWrapped(self2, item), index, self2);
+          return fn.call(this, wrap(item), index, self2);
         };
       } else if (fn.length > 2) {
         wrappedFn = function(item, index) {
@@ -1154,13 +1172,14 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     let wrapInitialAccumulator = false;
     if (arr !== self2) {
       if (needsWrap) {
+        const wrap = getWrapper(self2);
         wrapInitialAccumulator = args.length === 0;
         wrappedFn = function(acc, item, index) {
           if (wrapInitialAccumulator) {
             wrapInitialAccumulator = false;
-            acc = toWrapped(self2, acc);
+            acc = wrap(acc);
           }
-          return fn.call(this, acc, toWrapped(self2, item), index, self2);
+          return fn.call(this, acc, wrap(item), index, self2);
         };
       } else if (fn.length > 3) {
         wrappedFn = function(acc, item, index) {
@@ -1169,7 +1188,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       }
     }
     const result = arr[method](wrappedFn, ...args);
-    return wrapInitialAccumulator ? toWrapped(self2, result) : result;
+    return wrapInitialAccumulator ? getWrapper(self2)(result) : result;
   }
   function searchProxy(self2, method, args) {
     const arr = /* @__PURE__ */ toRaw(self2);
@@ -1846,7 +1865,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
   }
   function watch$1(source, cb, options = EMPTY_OBJ) {
-    const { immediate, deep, once, scheduler, augmentJob, call } = options;
+    const { immediate, deep, once, scheduler, augmentJob, call, onStop } = options;
     const warnInvalidSource = (s) => {
       (options.onWarn || warn$2)(
         `Invalid watch source: `,
@@ -1915,7 +1934,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     if (cb && deep) {
       const baseGetter = getter;
       const depth = deep === true ? Infinity : deep;
-      getter = () => traverse(baseGetter(), depth);
+      getter = () => traverse(baseGetter(), isMultiSource ? depth + 1 : depth);
     }
     const scope = getCurrentScope();
     const watchHandle = () => {
@@ -1924,9 +1943,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         remove(scope.effects, effect2);
       }
     };
+    let onceCallbackInvoked = false;
     if (once && cb) {
       const _cb = cb;
       cb = (...args) => {
+        onceCallbackInvoked = true;
         try {
           return _cb(...args);
         } finally {
@@ -1936,7 +1957,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     }
     let oldValue = isMultiSource ? new Array(source.length).fill(INITIAL_WATCHER_VALUE) : INITIAL_WATCHER_VALUE;
     const job = (immediateFirstRun) => {
-      if (!(effect2.flags & 1) || !effect2.dirty && !immediateFirstRun) {
+      if (onceCallbackInvoked || !(effect2.flags & 1) || !effect2.dirty && !immediateFirstRun) {
         return;
       }
       if (cb) {
@@ -1986,6 +2007,12 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         cleanupMap.delete(effect2);
       }
     };
+    if (onStop) {
+      effect2.onStop = () => {
+        cleanup();
+        onStop();
+      };
+    }
     {
       effect2.onTrack = options.onTrack;
       effect2.onTrigger = options.onTrigger;
@@ -2019,8 +2046,17 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     if (/* @__PURE__ */ isRef(value)) {
       traverse(value.value, depth, seen);
     } else if (isArray(value)) {
-      for (let i = 0; i < value.length; i++) {
-        traverse(value[i], depth, seen);
+      if (/* @__PURE__ */ isReactive(value) && !/* @__PURE__ */ isReadonly(value) && !/* @__PURE__ */ isShallow(value)) {
+        const raw = /* @__PURE__ */ toRaw(value);
+        track(raw, "iterate", ARRAY_ITERATE_KEY);
+        for (let i = 0; i < raw.length; i++) {
+          const item = raw[i];
+          traverse(/* @__PURE__ */ isRef(item) ? item : toReactive(item), depth, seen);
+        }
+      } else {
+        for (let i = 0; i < value.length; i++) {
+          traverse(value[i], depth, seen);
+        }
       }
     } else if (isSet(value) || isMap(value)) {
       value.forEach((v) => {
@@ -2030,8 +2066,9 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       for (const key in value) {
         traverse(value[key], depth, seen);
       }
-      for (const key of Object.getOwnPropertySymbols(value)) {
-        if (Object.prototype.propertyIsEnumerable.call(value, key)) {
+      const raw = /* @__PURE__ */ toRaw(value);
+      for (const key of Object.getOwnPropertySymbols(raw)) {
+        if (Object.prototype.propertyIsEnumerable.call(raw, key)) {
           traverse(value[key], depth, seen);
         }
       }
@@ -2039,7 +2076,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     return value;
   }
   /**
-  * @vue/runtime-core v3.5.46
+  * @vue/runtime-core v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -2923,7 +2960,27 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         return watchStopHandle;
       }
     }
-    const instance = currentInstance;
+    let instance = currentInstance;
+    let watcherJob;
+    if (instance && getCurrentScope() !== instance.scope) {
+      if (instance.scope.active) {
+        const ownerScope = instance.scope.run(() => new EffectScope());
+        ownerScope.run(
+          () => onScopeDispose(
+            () => (
+              // deferred: the watchers this unmount stops still report to the owner
+              Promise.resolve().then(() => {
+                instance = null;
+                if (watcherJob) watcherJob.i = null;
+              })
+            )
+          )
+        );
+        baseWatchOptions.onStop = () => ownerScope.stop();
+      } else {
+        instance = null;
+      }
+    }
     baseWatchOptions.call = (fn, type, args) => callWithAsyncErrorHandling(fn, instance, type, args);
     let isPre = false;
     if (flush === "post") {
@@ -2942,6 +2999,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       };
     }
     baseWatchOptions.augmentJob = (job) => {
+      watcherJob = job;
       if (cb) {
         job.flags |= 4;
       }
@@ -7808,10 +7866,10 @@ Component that was made reactive: `,
       window.devtoolsFormatters = [formatter];
     }
   }
-  const version = "3.5.46";
+  const version = "3.5.47";
   const warn = warn$1;
   /**
-  * @vue/runtime-dom v3.5.46
+  * @vue/runtime-dom v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -8434,7 +8492,7 @@ Expected function or array of functions, received type ${typeof value}.`
     return container;
   }
   /**
-  * vue v3.5.46
+  * vue v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/

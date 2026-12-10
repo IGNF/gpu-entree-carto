@@ -36,6 +36,10 @@ push.info({ title: 'Information', message: '…' })
 
 Le thème suit le schéma clair / sombre DSFR (`useScheme`).
 
+## Alerte « Données indisponibles » (tuiles en erreur)
+
+`useTileLoadErrors` (`src/composables/useTileLoadErrors.ts`, monté par `TabPanelsControl`) écoute `tileloaderror` / `tileloadend` des sources tuilées de la carte (couches ajoutées au fil de l’eau, groupes compris). Pour une couche, **≥ 3 erreurs en 10 s** et au moins autant d’erreurs que de succès → `push.warning` unique (« « X » ne s’affiche pas entièrement : le service ne répond pas. », variante fond de plan), puis plus d’alerte pour cette couche pendant **5 min**. Un chargement réussi efface l’état. Les agrégats WMS multi-couches sont ignorés (ils se dégroupent d’abord, voir `gpuWmsLayers`). Les couches en erreur sont signalées dans [DataLayersManagerPanel](./DataLayersManagerPanel.md).
+
 ## Démo
 
 Sur `/map` (`DemoView.vue`), bouton fixe **« Tips »** (haut droite sur ordinateur, à gauche du bouton « Paramètres d’affichage ») → `pushRandomTip()` : astuce ou pensée aléatoire (une centaine), type de notification aléatoire.

@@ -39,4 +39,13 @@ describe('ficheParcelCallouts', () => {
     expect(html).toContain('Pour plus d’informations, consultez la FAQ.')
     expect(html).not.toContain('<a class="fr-link"')
   })
+
+  it('termine par l’encart Envergo au point de la cerise (5 décimales au plus)', () => {
+    const html = buildParcelFichePanelFootnotesHtml({ lon: 4.20427859, lat: 45.6797661 })
+    expect(html).toMatch(
+      /<strong>réglementation environnementale<\/strong>.*Envergo<\/a>\.<\/p><\/div>$/,
+    )
+    expect(html).toContain('?lng=4.20428&amp;lat=45.67977&amp;zoom=15&amp;mtm_campaign=service-gpu')
+    expect(buildParcelFichePanelFootnotesHtml()).not.toContain('Envergo')
+  })
 })

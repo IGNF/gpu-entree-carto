@@ -2,10 +2,10 @@ var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
 };
-var __defNormalProp = (obj, key, value2) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value: value2 }) : obj[key] = value2;
-var __publicField = (obj, key, value2) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value2);
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
-var __privateAdd = (obj, member, value2) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value2);
+var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
 var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 this.gpu = (function() {
   "use strict";
@@ -29,7 +29,7 @@ this.gpu = (function() {
     config.scriptDir = path.split("/").slice(0, -1).join("/");
   }
   /**
-  * @vue/shared v3.5.46
+  * @vue/shared v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -68,9 +68,9 @@ this.gpu = (function() {
     return (isObject(val) || isFunction(val)) && isFunction(val.then) && isFunction(val.catch);
   };
   const objectToString$1 = Object.prototype.toString;
-  const toTypeString = (value2) => objectToString$1.call(value2);
-  const toRawType = (value2) => {
-    return toTypeString(value2).slice(8, -1);
+  const toTypeString = (value) => objectToString$1.call(value);
+  const toRawType = (value) => {
+    return toTypeString(value).slice(8, -1);
   };
   const isPlainObject = (val) => toTypeString(val) === "[object Object]";
   const isIntegerKey = (key2) => isString(key2) && key2 !== "NaN" && key2[0] !== "-" && "" + parseInt(key2, 10) === key2;
@@ -110,25 +110,25 @@ this.gpu = (function() {
     const s = str ? `on${capitalize$1(str)}` : ``;
     return s;
   });
-  const hasChanged = (value2, oldValue) => !Object.is(value2, oldValue);
+  const hasChanged = (value, oldValue) => !Object.is(value, oldValue);
   const invokeArrayFns = (fns, ...arg) => {
     for (let i2 = 0; i2 < fns.length; i2++) {
       fns[i2](...arg);
     }
   };
-  const def = (obj, key2, value2, writable = false) => {
+  const def = (obj, key2, value, writable = false) => {
     Object.defineProperty(obj, key2, {
       configurable: true,
       enumerable: false,
       writable,
-      value: value2
+      value
     });
   };
   const looseToNumber = (val) => {
     const n = parseFloat(val);
     return isNaN(n) ? val : n;
   };
-  const toNumber$1 = (val) => {
+  const toNumber$2 = (val) => {
     const n = isString(val) ? Number(val) : NaN;
     return isNaN(n) ? val : n;
   };
@@ -136,11 +136,11 @@ this.gpu = (function() {
   const getGlobalThis = () => {
     return _globalThis || (_globalThis = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
   };
-  function normalizeStyle(value2) {
-    if (isArray(value2)) {
+  function normalizeStyle(value) {
+    if (isArray(value)) {
       const res = {};
-      for (let i2 = 0; i2 < value2.length; i2++) {
-        const item = value2[i2];
+      for (let i2 = 0; i2 < value.length; i2++) {
+        const item = value[i2];
         const normalized = isString(item) ? parseStringStyle(item) : normalizeStyle(item);
         if (normalized) {
           for (const key2 in normalized) {
@@ -149,8 +149,8 @@ this.gpu = (function() {
         }
       }
       return res;
-    } else if (isString(value2) || isObject(value2)) {
-      return value2;
+    } else if (isString(value) || isObject(value)) {
+      return value;
     }
   }
   const listDelimiterRE = /;(?![^(]*\))/g;
@@ -166,20 +166,20 @@ this.gpu = (function() {
     });
     return ret;
   }
-  function normalizeClass(value2) {
+  function normalizeClass(value) {
     let res = "";
-    if (isString(value2)) {
-      res = value2;
-    } else if (isArray(value2)) {
-      for (let i2 = 0; i2 < value2.length; i2++) {
-        const normalized = normalizeClass(value2[i2]);
+    if (isString(value)) {
+      res = value;
+    } else if (isArray(value)) {
+      for (let i2 = 0; i2 < value.length; i2++) {
+        const normalized = normalizeClass(value[i2]);
         if (normalized) {
           res += normalized + " ";
         }
       }
-    } else if (isObject(value2)) {
-      for (const name2 in value2) {
-        if (value2[name2]) {
+    } else if (isObject(value)) {
+      for (const name2 in value) {
+        if (value[name2]) {
           res += name2 + " ";
         }
       }
@@ -205,8 +205,8 @@ this.gpu = (function() {
   const isMathMLTag = /* @__PURE__ */ makeMap(MATH_TAGS);
   const specialBooleanAttrs = `itemscope,allowfullscreen,disablepictureinpicture,disableremoteplayback,formnovalidate,ismap,nomodule,novalidate,playsinline,readonly`;
   const isSpecialBooleanAttr = /* @__PURE__ */ makeMap(specialBooleanAttrs);
-  function includeBooleanAttr(value2) {
-    return !!value2 || value2 === "";
+  function includeBooleanAttr(value) {
+    return !!value || value === "";
   }
   function looseCompareArrays(a3, b, seen) {
     if (a3.length !== b.length) return false;
@@ -303,8 +303,8 @@ this.gpu = (function() {
   function looseIndexOf(arr, val) {
     return arr.findIndex((item) => looseEqual(item, val));
   }
-  function toComparableString(value2) {
-    return Object.getPrototypeOf(value2) === null && value2[Symbol.toPrimitive] == null && typeof value2.toString !== "function" && typeof value2.valueOf !== "function" ? toTypeString(value2) : String(value2);
+  function toComparableString(value) {
+    return Object.getPrototypeOf(value) === null && value[Symbol.toPrimitive] == null && typeof value.toString !== "function" && typeof value.valueOf !== "function" ? toTypeString(value) : String(value);
   }
   const isRef$1 = (val) => {
     return !!(val && val["__v_isRef"] === true);
@@ -344,25 +344,25 @@ this.gpu = (function() {
       isSymbol(v) ? `Symbol(${(_a2 = v.description) != null ? _a2 : i2})` : v
     );
   };
-  function normalizeCssVarValue(value2) {
-    if (value2 == null) {
+  function normalizeCssVarValue(value) {
+    if (value == null) {
       return "initial";
     }
-    if (typeof value2 === "string") {
-      return value2 === "" ? " " : value2;
+    if (typeof value === "string") {
+      return value === "" ? " " : value;
     }
-    if (typeof value2 !== "number" || !Number.isFinite(value2)) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
       {
         console.warn(
           "[Vue warn] Invalid value used for CSS binding. Expected a string or a finite number but received:",
-          value2
+          value
         );
       }
     }
-    return String(value2);
+    return String(value);
   }
   /**
-  * @vue/reactivity v3.5.46
+  * @vue/reactivity v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -651,7 +651,7 @@ this.gpu = (function() {
         e2 = next;
       }
     }
-    let error;
+    let error2;
     while (batchedSub) {
       let e2 = batchedSub;
       batchedSub = void 0;
@@ -664,13 +664,13 @@ this.gpu = (function() {
             ;
             e2.trigger();
           } catch (err) {
-            if (!error) error = err;
+            if (!error2) error2 = err;
           }
         }
         e2 = next;
       }
     }
-    if (error) throw error;
+    if (error2) throw error2;
   }
   function prepareDeps(sub) {
     for (let link = sub.deps; link; link = link.nextDep) {
@@ -730,10 +730,10 @@ this.gpu = (function() {
     shouldTrack = true;
     try {
       prepareDeps(computed2);
-      const value2 = computed2.fn(computed2._value);
-      if (dep.version === 0 || hasChanged(value2, computed2._value)) {
+      const value = computed2.fn(computed2._value);
+      if (dep.version === 0 || hasChanged(value, computed2._value)) {
         computed2.flags |= 128;
-        computed2._value = value2;
+        computed2._value = value;
         dep.version++;
       }
     } catch (err) {
@@ -1044,16 +1044,17 @@ this.gpu = (function() {
     track(arr = /* @__PURE__ */ toRaw(arr), "iterate", ARRAY_ITERATE_KEY);
     return arr;
   }
-  function toWrapped(target2, item) {
+  const toReadonlyReactive = (item) => toReadonly(toReactive(item));
+  function getWrapper(target2) {
     if (/* @__PURE__ */ isReadonly(target2)) {
-      return /* @__PURE__ */ isReactive(target2) ? toReadonly(toReactive(item)) : toReadonly(item);
+      return /* @__PURE__ */ isReactive(target2) ? toReadonlyReactive : toReadonly;
     }
-    return toReactive(item);
+    return toReactive;
   }
   const arrayInstrumentations = {
     __proto__: null,
     [Symbol.iterator]() {
-      return iterator(this, Symbol.iterator, (item) => toWrapped(this, item));
+      return iterator(this, Symbol.iterator, getWrapper(this));
     },
     concat(...args) {
       return reactiveReadArray(this).concat(
@@ -1061,9 +1062,10 @@ this.gpu = (function() {
       );
     },
     entries() {
-      return iterator(this, "entries", (value2) => {
-        value2[1] = toWrapped(this, value2[1]);
-        return value2;
+      const wrap2 = getWrapper(this);
+      return iterator(this, "entries", (value) => {
+        value[1] = wrap2(value[1]);
+        return value;
       });
     },
     every(fn2, thisArg) {
@@ -1075,7 +1077,7 @@ this.gpu = (function() {
         "filter",
         fn2,
         thisArg,
-        (v) => v.map((item) => toWrapped(this, item)),
+        (v) => v.map(getWrapper(this)),
         arguments
       );
     },
@@ -1085,7 +1087,8 @@ this.gpu = (function() {
         "find",
         fn2,
         thisArg,
-        (item) => toWrapped(this, item),
+        // only the found item is wrapped, so read the flags only then
+        (item) => getWrapper(this)(item),
         arguments
       );
     },
@@ -1098,7 +1101,8 @@ this.gpu = (function() {
         "findLast",
         fn2,
         thisArg,
-        (item) => toWrapped(this, item),
+        // only the found item is wrapped, so read the flags only then
+        (item) => getWrapper(this)(item),
         arguments
       );
     },
@@ -1160,7 +1164,7 @@ this.gpu = (function() {
       return noTracking(this, "unshift", args);
     },
     values() {
-      return iterator(this, "values", (item) => toWrapped(this, item));
+      return iterator(this, "values", getWrapper(this));
     }
   };
   function iterator(self2, method, wrapValue) {
@@ -1212,8 +1216,9 @@ this.gpu = (function() {
     let wrappedFn = fn2;
     if (arr !== self2) {
       if (needsWrap) {
+        const wrap2 = getWrapper(self2);
         wrappedFn = function(item, index2) {
-          return fn2.call(this, toWrapped(self2, item), index2, self2);
+          return fn2.call(this, wrap2(item), index2, self2);
         };
       } else if (fn2.length > 2) {
         wrappedFn = function(item, index2) {
@@ -1231,13 +1236,14 @@ this.gpu = (function() {
     let wrapInitialAccumulator = false;
     if (arr !== self2) {
       if (needsWrap) {
+        const wrap2 = getWrapper(self2);
         wrapInitialAccumulator = args.length === 0;
         wrappedFn = function(acc, item, index2) {
           if (wrapInitialAccumulator) {
             wrapInitialAccumulator = false;
-            acc = toWrapped(self2, acc);
+            acc = wrap2(acc);
           }
-          return fn2.call(this, acc, toWrapped(self2, item), index2, self2);
+          return fn2.call(this, acc, wrap2(item), index2, self2);
         };
       } else if (fn2.length > 3) {
         wrappedFn = function(acc, item, index2) {
@@ -1246,7 +1252,7 @@ this.gpu = (function() {
       }
     }
     const result = arr[method](wrappedFn, ...args);
-    return wrapInitialAccumulator ? toWrapped(self2, result) : result;
+    return wrapInitialAccumulator ? getWrapper(self2)(result) : result;
   }
   function searchProxy(self2, method, args) {
     const arr = /* @__PURE__ */ toRaw(self2);
@@ -1326,8 +1332,8 @@ this.gpu = (function() {
         return res;
       }
       if (/* @__PURE__ */ isRef(res)) {
-        const value2 = targetIsArray && isIntegerKey(key2) ? res : res.value;
-        return isReadonly2 && isObject(value2) ? /* @__PURE__ */ readonly(value2) : value2;
+        const value = targetIsArray && isIntegerKey(key2) ? res : res.value;
+        return isReadonly2 && isObject(value) ? /* @__PURE__ */ readonly(value) : value;
       }
       if (isObject(res)) {
         return isReadonly2 ? /* @__PURE__ */ readonly(res) : /* @__PURE__ */ reactive(res);
@@ -1339,16 +1345,16 @@ this.gpu = (function() {
     constructor(isShallow2 = false) {
       super(false, isShallow2);
     }
-    set(target2, key2, value2, receiver) {
+    set(target2, key2, value, receiver) {
       let oldValue = target2[key2];
       const isArrayWithIntegerKey = isArray(target2) && isIntegerKey(key2);
       if (!this._isShallow) {
         const isOldValueReadonly = /* @__PURE__ */ isReadonly(oldValue);
-        if (!/* @__PURE__ */ isShallow(value2) && !/* @__PURE__ */ isReadonly(value2)) {
+        if (!/* @__PURE__ */ isShallow(value) && !/* @__PURE__ */ isReadonly(value)) {
           oldValue = /* @__PURE__ */ toRaw(oldValue);
-          value2 = /* @__PURE__ */ toRaw(value2);
+          value = /* @__PURE__ */ toRaw(value);
         }
-        if (!isArrayWithIntegerKey && /* @__PURE__ */ isRef(oldValue) && !/* @__PURE__ */ isRef(value2)) {
+        if (!isArrayWithIntegerKey && /* @__PURE__ */ isRef(oldValue) && !/* @__PURE__ */ isRef(value)) {
           if (isOldValueReadonly) {
             {
               warn$3(
@@ -1358,7 +1364,7 @@ this.gpu = (function() {
             }
             return true;
           } else {
-            oldValue.value = value2;
+            oldValue.value = value;
             return true;
           }
         }
@@ -1367,14 +1373,14 @@ this.gpu = (function() {
       const result = Reflect.set(
         target2,
         key2,
-        value2,
+        value,
         /* @__PURE__ */ isRef(target2) ? target2 : receiver
       );
       if (target2 === /* @__PURE__ */ toRaw(receiver) && result) {
         if (!hadKey) {
-          trigger(target2, "add", key2, value2);
-        } else if (hasChanged(value2, oldValue)) {
-          trigger(target2, "set", key2, value2, oldValue);
+          trigger(target2, "add", key2, value);
+        } else if (hasChanged(value, oldValue)) {
+          trigger(target2, "set", key2, value, oldValue);
         }
       }
       return result;
@@ -1431,7 +1437,7 @@ this.gpu = (function() {
   const readonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler();
   const shallowReactiveHandlers = /* @__PURE__ */ new MutableReactiveHandler(true);
   const shallowReadonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler(true);
-  const toShallow = (value2) => value2;
+  const toShallow = (value) => value;
   const getProto = (v) => Reflect.getPrototypeOf(v);
   function createIterableMethod(method, isReadonly2, isShallow2) {
     return function(...args) {
@@ -1453,9 +1459,9 @@ this.gpu = (function() {
         {
           // iterator protocol
           next() {
-            const { value: value2, done } = innerIterator.next();
-            return done ? { value: value2, done } : {
-              value: isPair ? [wrap2(value2[0]), wrap2(value2[1])] : wrap2(value2),
+            const { value, done } = innerIterator.next();
+            return done ? { value, done } : {
+              value: isPair ? [wrap2(value[0]), wrap2(value[1])] : wrap2(value),
               done
             };
           }
@@ -1520,8 +1526,8 @@ this.gpu = (function() {
         const rawTarget = /* @__PURE__ */ toRaw(target2);
         const wrap2 = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
         !readonly2 && track(rawTarget, "iterate", ITERATE_KEY);
-        return target2.forEach((value2, key2) => {
-          return callback.call(thisArg, wrap2(value2), wrap2(key2), observed);
+        return target2.forEach((value, key2) => {
+          return callback.call(thisArg, wrap2(value), wrap2(key2), observed);
         });
       }
     };
@@ -1533,21 +1539,21 @@ this.gpu = (function() {
         delete: createReadonlyMethod("delete"),
         clear: createReadonlyMethod("clear")
       } : {
-        add(value2) {
+        add(value) {
           const target2 = /* @__PURE__ */ toRaw(this);
           const proto = getProto(target2);
-          const rawValue = /* @__PURE__ */ toRaw(value2);
-          const valueToAdd = !shallow && !/* @__PURE__ */ isShallow(value2) && !/* @__PURE__ */ isReadonly(value2) ? rawValue : value2;
-          const hadKey = proto.has.call(target2, valueToAdd) || hasChanged(value2, valueToAdd) && proto.has.call(target2, value2) || hasChanged(rawValue, valueToAdd) && proto.has.call(target2, rawValue);
+          const rawValue = /* @__PURE__ */ toRaw(value);
+          const valueToAdd = !shallow && !/* @__PURE__ */ isShallow(value) && !/* @__PURE__ */ isReadonly(value) ? rawValue : value;
+          const hadKey = proto.has.call(target2, valueToAdd) || hasChanged(value, valueToAdd) && proto.has.call(target2, value) || hasChanged(rawValue, valueToAdd) && proto.has.call(target2, rawValue);
           if (!hadKey) {
             target2.add(valueToAdd);
             trigger(target2, "add", valueToAdd, valueToAdd);
           }
           return this;
         },
-        set(key2, value2) {
-          if (!shallow && !/* @__PURE__ */ isShallow(value2) && !/* @__PURE__ */ isReadonly(value2)) {
-            value2 = /* @__PURE__ */ toRaw(value2);
+        set(key2, value) {
+          if (!shallow && !/* @__PURE__ */ isShallow(value) && !/* @__PURE__ */ isReadonly(value)) {
+            value = /* @__PURE__ */ toRaw(value);
           }
           const target2 = /* @__PURE__ */ toRaw(this);
           const { has, get: get2 } = getProto(target2);
@@ -1559,11 +1565,11 @@ this.gpu = (function() {
             checkIdentityKeys(target2, has, key2);
           }
           const oldValue = get2.call(target2, key2);
-          target2.set(key2, value2);
+          target2.set(key2, value);
           if (!hadKey) {
-            trigger(target2, "add", key2, value2);
-          } else if (hasChanged(value2, oldValue)) {
-            trigger(target2, "set", key2, value2, oldValue);
+            trigger(target2, "add", key2, value);
+          } else if (hasChanged(value, oldValue)) {
+            trigger(target2, "set", key2, value, oldValue);
           }
           return this;
         },
@@ -1747,48 +1753,48 @@ this.gpu = (function() {
     return proxy;
   }
   // @__NO_SIDE_EFFECTS__
-  function isReactive(value2) {
-    if (/* @__PURE__ */ isReadonly(value2)) {
-      return /* @__PURE__ */ isReactive(value2["__v_raw"]);
+  function isReactive(value) {
+    if (/* @__PURE__ */ isReadonly(value)) {
+      return /* @__PURE__ */ isReactive(value["__v_raw"]);
     }
-    return !!(value2 && value2["__v_isReactive"]);
+    return !!(value && value["__v_isReactive"]);
   }
   // @__NO_SIDE_EFFECTS__
-  function isReadonly(value2) {
-    return !!(value2 && value2["__v_isReadonly"]);
+  function isReadonly(value) {
+    return !!(value && value["__v_isReadonly"]);
   }
   // @__NO_SIDE_EFFECTS__
-  function isShallow(value2) {
-    return !!(value2 && value2["__v_isShallow"]);
+  function isShallow(value) {
+    return !!(value && value["__v_isShallow"]);
   }
   // @__NO_SIDE_EFFECTS__
-  function isProxy(value2) {
-    return value2 ? !!value2["__v_raw"] : false;
+  function isProxy(value) {
+    return value ? !!value["__v_raw"] : false;
   }
   // @__NO_SIDE_EFFECTS__
   function toRaw(observed) {
     const raw = observed && observed["__v_raw"];
     return raw ? /* @__PURE__ */ toRaw(raw) : observed;
   }
-  function markRaw(value2) {
-    if (!hasOwn(value2, "__v_skip") && Object.isExtensible(value2)) {
-      def(value2, "__v_skip", true);
+  function markRaw(value) {
+    if (!hasOwn(value, "__v_skip") && Object.isExtensible(value)) {
+      def(value, "__v_skip", true);
     }
-    return value2;
+    return value;
   }
-  const toReactive = (value2) => isObject(value2) ? /* @__PURE__ */ reactive(value2) : value2;
-  const toReadonly = (value2) => isObject(value2) ? /* @__PURE__ */ readonly(value2) : value2;
+  const toReactive = (value) => isObject(value) ? /* @__PURE__ */ reactive(value) : value;
+  const toReadonly = (value) => isObject(value) ? /* @__PURE__ */ readonly(value) : value;
   // @__NO_SIDE_EFFECTS__
   function isRef(r) {
     return r ? r["__v_isRef"] === true : false;
   }
   // @__NO_SIDE_EFFECTS__
-  function ref(value2) {
-    return createRef(value2, false);
+  function ref(value) {
+    return createRef(value, false);
   }
   // @__NO_SIDE_EFFECTS__
-  function shallowRef(value2) {
-    return createRef(value2, true);
+  function shallowRef(value) {
+    return createRef(value, true);
   }
   function createRef(rawValue, shallow) {
     if (/* @__PURE__ */ isRef(rawValue)) {
@@ -1797,12 +1803,12 @@ this.gpu = (function() {
     return new RefImpl(rawValue, shallow);
   }
   class RefImpl {
-    constructor(value2, isShallow2) {
+    constructor(value, isShallow2) {
       this.dep = new Dep();
       this["__v_isRef"] = true;
       this["__v_isShallow"] = false;
-      this._rawValue = isShallow2 ? value2 : /* @__PURE__ */ toRaw(value2);
-      this._value = isShallow2 ? value2 : toReactive(value2);
+      this._rawValue = isShallow2 ? value : /* @__PURE__ */ toRaw(value);
+      this._value = isShallow2 ? value : toReactive(value);
       this["__v_isShallow"] = isShallow2;
     }
     get value() {
@@ -1842,13 +1848,13 @@ this.gpu = (function() {
   }
   const shallowUnwrapHandlers = {
     get: (target2, key2, receiver) => key2 === "__v_raw" ? target2 : unref(Reflect.get(target2, key2, receiver)),
-    set: (target2, key2, value2, receiver) => {
+    set: (target2, key2, value, receiver) => {
       const oldValue = target2[key2];
-      if (/* @__PURE__ */ isRef(oldValue) && !/* @__PURE__ */ isRef(value2)) {
-        oldValue.value = value2;
+      if (/* @__PURE__ */ isRef(oldValue) && !/* @__PURE__ */ isRef(value)) {
+        oldValue.value = value;
         return true;
       } else {
-        return Reflect.set(target2, key2, value2, receiver);
+        return Reflect.set(target2, key2, value, receiver);
       }
     }
   };
@@ -2013,7 +2019,7 @@ this.gpu = (function() {
     }
   }
   function watch$1(source, cb, options = EMPTY_OBJ) {
-    const { immediate, deep, once, scheduler, augmentJob, call } = options;
+    const { immediate, deep, once, scheduler, augmentJob, call, onStop } = options;
     const warnInvalidSource = (s) => {
       (options.onWarn || warn$3)(
         `Invalid watch source: `,
@@ -2082,7 +2088,7 @@ this.gpu = (function() {
     if (cb && deep) {
       const baseGetter = getter;
       const depth = deep === true ? Infinity : deep;
-      getter = () => traverse(baseGetter(), depth);
+      getter = () => traverse(baseGetter(), isMultiSource ? depth + 1 : depth);
     }
     const scope = getCurrentScope();
     const watchHandle = () => {
@@ -2091,9 +2097,11 @@ this.gpu = (function() {
         remove(scope.effects, effect2);
       }
     };
+    let onceCallbackInvoked = false;
     if (once && cb) {
       const _cb = cb;
       cb = (...args) => {
+        onceCallbackInvoked = true;
         try {
           return _cb(...args);
         } finally {
@@ -2103,7 +2111,7 @@ this.gpu = (function() {
     }
     let oldValue = isMultiSource ? new Array(source.length).fill(INITIAL_WATCHER_VALUE) : INITIAL_WATCHER_VALUE;
     const job = (immediateFirstRun) => {
-      if (!(effect2.flags & 1) || !effect2.dirty && !immediateFirstRun) {
+      if (onceCallbackInvoked || !(effect2.flags & 1) || !effect2.dirty && !immediateFirstRun) {
         return;
       }
       if (cb) {
@@ -2153,6 +2161,12 @@ this.gpu = (function() {
         cleanupMap.delete(effect2);
       }
     };
+    if (onStop) {
+      effect2.onStop = () => {
+        cleanup();
+        onStop();
+      };
+    }
     {
       effect2.onTrack = options.onTrack;
       effect2.onTrigger = options.onTrigger;
@@ -2173,40 +2187,50 @@ this.gpu = (function() {
     watchHandle.stop = watchHandle;
     return watchHandle;
   }
-  function traverse(value2, depth = Infinity, seen) {
-    if (depth <= 0 || !isObject(value2) || value2["__v_skip"]) {
-      return value2;
+  function traverse(value, depth = Infinity, seen) {
+    if (depth <= 0 || !isObject(value) || value["__v_skip"]) {
+      return value;
     }
     seen = seen || /* @__PURE__ */ new Map();
-    if ((seen.get(value2) || 0) >= depth) {
-      return value2;
+    if ((seen.get(value) || 0) >= depth) {
+      return value;
     }
-    seen.set(value2, depth);
+    seen.set(value, depth);
     depth--;
-    if (/* @__PURE__ */ isRef(value2)) {
-      traverse(value2.value, depth, seen);
-    } else if (isArray(value2)) {
-      for (let i2 = 0; i2 < value2.length; i2++) {
-        traverse(value2[i2], depth, seen);
+    if (/* @__PURE__ */ isRef(value)) {
+      traverse(value.value, depth, seen);
+    } else if (isArray(value)) {
+      if (/* @__PURE__ */ isReactive(value) && !/* @__PURE__ */ isReadonly(value) && !/* @__PURE__ */ isShallow(value)) {
+        const raw = /* @__PURE__ */ toRaw(value);
+        track(raw, "iterate", ARRAY_ITERATE_KEY);
+        for (let i2 = 0; i2 < raw.length; i2++) {
+          const item = raw[i2];
+          traverse(/* @__PURE__ */ isRef(item) ? item : toReactive(item), depth, seen);
+        }
+      } else {
+        for (let i2 = 0; i2 < value.length; i2++) {
+          traverse(value[i2], depth, seen);
+        }
       }
-    } else if (isSet(value2) || isMap(value2)) {
-      value2.forEach((v) => {
+    } else if (isSet(value) || isMap(value)) {
+      value.forEach((v) => {
         traverse(v, depth, seen);
       });
-    } else if (isPlainObject(value2)) {
-      for (const key2 in value2) {
-        traverse(value2[key2], depth, seen);
+    } else if (isPlainObject(value)) {
+      for (const key2 in value) {
+        traverse(value[key2], depth, seen);
       }
-      for (const key2 of Object.getOwnPropertySymbols(value2)) {
-        if (Object.prototype.propertyIsEnumerable.call(value2, key2)) {
-          traverse(value2[key2], depth, seen);
+      const raw = /* @__PURE__ */ toRaw(value);
+      for (const key2 of Object.getOwnPropertySymbols(raw)) {
+        if (Object.prototype.propertyIsEnumerable.call(raw, key2)) {
+          traverse(value[key2], depth, seen);
         }
       }
     }
-    return value2;
+    return value;
   }
   /**
-  * @vue/runtime-core v3.5.46
+  * @vue/runtime-core v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -2306,20 +2330,20 @@ this.gpu = (function() {
     }
     return res;
   }
-  function formatProp(key2, value2, raw) {
-    if (isString(value2)) {
-      value2 = JSON.stringify(value2);
-      return raw ? value2 : [`${key2}=${value2}`];
-    } else if (typeof value2 === "number" || typeof value2 === "boolean" || value2 == null) {
-      return raw ? value2 : [`${key2}=${value2}`];
-    } else if (/* @__PURE__ */ isRef(value2)) {
-      value2 = formatProp(key2, /* @__PURE__ */ toRaw(value2.value), true);
-      return raw ? value2 : [`${key2}=Ref<`, value2, `>`];
-    } else if (isFunction(value2)) {
-      return [`${key2}=fn${value2.name ? `<${value2.name}>` : ``}`];
+  function formatProp(key2, value, raw) {
+    if (isString(value)) {
+      value = JSON.stringify(value);
+      return raw ? value : [`${key2}=${value}`];
+    } else if (typeof value === "number" || typeof value === "boolean" || value == null) {
+      return raw ? value : [`${key2}=${value}`];
+    } else if (/* @__PURE__ */ isRef(value)) {
+      value = formatProp(key2, /* @__PURE__ */ toRaw(value.value), true);
+      return raw ? value : [`${key2}=Ref<`, value, `>`];
+    } else if (isFunction(value)) {
+      return [`${key2}=fn${value.name ? `<${value.name}>` : ``}`];
     } else {
-      value2 = /* @__PURE__ */ toRaw(value2);
-      return raw ? value2 : [`${key2}=`, value2];
+      value = /* @__PURE__ */ toRaw(value);
+      return raw ? value : [`${key2}=`, value];
     }
   }
   function assertNumber(val, type) {
@@ -2950,7 +2974,7 @@ this.gpu = (function() {
     const instance = getComponentPublicInstance(currentRenderingInstance);
     const bindings = vnode.dirs || (vnode.dirs = []);
     for (let i2 = 0; i2 < directives.length; i2++) {
-      let [dir, value2, arg, modifiers = EMPTY_OBJ] = directives[i2];
+      let [dir, value, arg, modifiers = EMPTY_OBJ] = directives[i2];
       if (dir) {
         if (isFunction(dir)) {
           dir = {
@@ -2959,12 +2983,12 @@ this.gpu = (function() {
           };
         }
         if (dir.deep) {
-          traverse(value2);
+          traverse(value);
         }
         bindings.push({
           dir,
           instance,
-          value: value2,
+          value,
           oldValue: void 0,
           arg,
           modifiers
@@ -3013,7 +3037,7 @@ this.gpu = (function() {
       }
     }
   }
-  function provide(key2, value2) {
+  function provide(key2, value) {
     {
       if (!currentInstance || currentInstance.isMounted) {
         warn$1(`provide() can only be used inside setup().`);
@@ -3025,7 +3049,7 @@ this.gpu = (function() {
       if (parentProvides === provides) {
         provides = currentInstance.provides = Object.create(parentProvides);
       }
-      provides[key2] = value2;
+      provides[key2] = value;
     }
   }
   function inject(key2, defaultValue, treatDefaultAsFactory = false) {
@@ -3112,7 +3136,27 @@ this.gpu = (function() {
         return watchStopHandle;
       }
     }
-    const instance = currentInstance;
+    let instance = currentInstance;
+    let watcherJob;
+    if (instance && getCurrentScope() !== instance.scope) {
+      if (instance.scope.active) {
+        const ownerScope = instance.scope.run(() => new EffectScope());
+        ownerScope.run(
+          () => onScopeDispose(
+            () => (
+              // deferred: the watchers this unmount stops still report to the owner
+              Promise.resolve().then(() => {
+                instance = null;
+                if (watcherJob) watcherJob.i = null;
+              })
+            )
+          )
+        );
+        baseWatchOptions.onStop = () => ownerScope.stop();
+      } else {
+        instance = null;
+      }
+    }
     baseWatchOptions.call = (fn2, type, args) => callWithAsyncErrorHandling(fn2, instance, type, args);
     let isPre = false;
     if (flush === "post") {
@@ -3131,6 +3175,7 @@ this.gpu = (function() {
       };
     }
     baseWatchOptions.augmentJob = (job) => {
+      watcherJob = job;
       if (cb) {
         job.flags |= 4;
       }
@@ -3152,15 +3197,15 @@ this.gpu = (function() {
     }
     return watchHandle;
   }
-  function instanceWatch(source, value2, options) {
+  function instanceWatch(source, value, options) {
     const publicThis = this.proxy;
     const getter = isString(source) ? source.includes(".") ? createPathGetter(publicThis, source) : () => publicThis[source] : source.bind(publicThis, publicThis);
     let cb;
-    if (isFunction(value2)) {
-      cb = value2;
+    if (isFunction(value)) {
+      cb = value;
     } else {
-      cb = value2.handler;
-      options = value2;
+      cb = value.handler;
+      options = value;
     }
     const reset2 = setCurrentInstance(this);
     const res = doWatch(getter, cb.bind(publicThis), options);
@@ -3499,17 +3544,20 @@ this.gpu = (function() {
         } else {
           vnode.anchor = nextSibling(node);
           hydrateAnchor(target2, targetNode);
-          if (!vnode.targetAnchor) {
+          const hasSSRAnchor = !!vnode.targetAnchor;
+          if (!hasSSRAnchor) {
             prepareAnchor(target2, vnode, createText, insert);
           }
           hydrateChildren(
-            targetNode && nextSibling(targetNode),
+            // #15937 without SSR anchors, mount instead of hydrating unrelated nodes.
+            hasSSRAnchor ? targetNode && nextSibling(targetNode) : null,
             vnode,
             target2,
             parentComponent,
             parentSuspense,
             slotScopeIds,
-            optimized
+            optimized,
+            vnode.targetAnchor
           );
         }
       }
@@ -3660,11 +3708,13 @@ this.gpu = (function() {
                 earlyRemove();
                 el2[leaveCbKey] = void 0;
                 delete enterHooks.delayedLeave;
+                delete leavingHooks.delayLeave;
                 oldInnerChild = void 0;
               };
               enterHooks.delayedLeave = () => {
                 delayedLeave();
                 delete enterHooks.delayedLeave;
+                delete leavingHooks.delayLeave;
                 oldInnerChild = void 0;
               };
             };
@@ -4031,7 +4081,7 @@ this.gpu = (function() {
       return;
     }
     const refValue = vnode.shapeFlag & 4 ? getComponentPublicInstance(vnode.component) : vnode.el;
-    const value2 = isUnmount ? null : refValue;
+    const value = isUnmount ? null : refValue;
     const { i: owner, r: ref3 } = rawRef;
     if (!owner) {
       warn$1(
@@ -4084,7 +4134,7 @@ this.gpu = (function() {
       }
     }
     if (isFunction(ref3)) {
-      callWithErrorHandling(ref3, owner, 12, [value2, refs]);
+      callWithErrorHandling(ref3, owner, 12, [value, refs]);
     } else {
       const _isString = isString(ref3);
       const _isRef = /* @__PURE__ */ isRef(ref3);
@@ -4113,20 +4163,20 @@ this.gpu = (function() {
               }
             }
           } else if (_isString) {
-            refs[ref3] = value2;
+            refs[ref3] = value;
             if (canSetSetupRef(ref3)) {
-              setupState[ref3] = value2;
+              setupState[ref3] = value;
             }
           } else if (_isRef) {
             if (canSetRef(ref3, rawRef.k)) {
-              ref3.value = value2;
+              ref3.value = value;
             }
-            if (rawRef.k) refs[rawRef.k] = value2;
+            if (rawRef.k) refs[rawRef.k] = value;
           } else {
             warn$1("Invalid template ref type:", ref3, `(${typeof ref3})`);
           }
         };
-        if (value2) {
+        if (value) {
           const job = () => {
             doSet();
             pendingSetRefMap.delete(rawRef);
@@ -4548,16 +4598,16 @@ If this is a native custom element, make sure to exclude it from component resol
         }
       }
     },
-    set({ _: instance }, key2, value2) {
+    set({ _: instance }, key2, value) {
       const { data, setupState, ctx } = instance;
       if (hasSetupBinding(setupState, key2)) {
-        setupState[key2] = value2;
+        setupState[key2] = value;
         return true;
       } else if (setupState.__isScriptSetup && hasOwn(setupState, key2)) {
         warn$1(`Cannot mutate <script setup> binding "${key2}" from Options API.`);
         return false;
       } else if (data !== EMPTY_OBJ && hasOwn(data, key2)) {
-        data[key2] = value2;
+        data[key2] = value;
         return true;
       } else if (hasOwn(instance.props, key2)) {
         warn$1(`Attempting to mutate prop "${key2}". Props are readonly.`);
@@ -4573,10 +4623,10 @@ If this is a native custom element, make sure to exclude it from component resol
           Object.defineProperty(ctx, key2, {
             enumerable: true,
             configurable: true,
-            value: value2
+            value
           });
         } else {
-          ctx[key2] = value2;
+          ctx[key2] = value;
         }
       }
       return true;
@@ -5141,7 +5191,7 @@ If this is a native custom element, make sure to exclude it from component resol
         _container: null,
         _context: context,
         _instance: null,
-        version: version$4,
+        version: version$3,
         get config() {
           return context.config;
         },
@@ -5236,7 +5286,7 @@ If this is a native custom element, make sure to exclude it from component resol
             rootContainer.__vue_app__ = app;
             {
               app._instance = vnode.component;
-              devtoolsInitApp(app, version$4);
+              devtoolsInitApp(app, version$3);
             }
             return getComponentPublicInstance(vnode.component);
           } else {
@@ -5271,7 +5321,7 @@ If you want to remount the same app, move your app creation logic into a factory
             warn$1(`Cannot unmount an app that is not mounted.`);
           }
         },
-        provide(key2, value2) {
+        provide(key2, value) {
           if (key2 in context.provides) {
             if (hasOwn(context.provides, key2)) {
               warn$1(
@@ -5283,7 +5333,7 @@ If you want to remount the same app, move your app creation logic into a factory
               );
             }
           }
-          context.provides[key2] = value2;
+          context.provides[key2] = value;
           return app;
         },
         runWithContext(fn2) {
@@ -5329,20 +5379,20 @@ If you want to remount the same app, move your app creation logic into a factory
           track2();
           return options.get ? options.get(localValue) : localValue;
         },
-        set(value2) {
-          const emittedValue = options.set ? options.set(value2) : value2;
-          if (!hasChanged(emittedValue, localValue) && !(prevSetValue !== EMPTY_OBJ && hasChanged(value2, prevSetValue))) {
+        set(value) {
+          const emittedValue = options.set ? options.set(value) : value;
+          if (!hasChanged(emittedValue, localValue) && !(prevSetValue !== EMPTY_OBJ && hasChanged(value, prevSetValue))) {
             return;
           }
           const rawProps = i2.vnode.props;
           const hasVModel = !!(rawProps && // check if parent has passed v-model
           (name2 in rawProps || camelizedName in rawProps || hyphenatedName in rawProps) && (`onUpdate:${name2}` in rawProps || `onUpdate:${camelizedName}` in rawProps || `onUpdate:${hyphenatedName}` in rawProps));
           if (!hasVModel) {
-            localValue = value2;
+            localValue = value;
             trigger2();
           }
           i2.emit(`update:${name2}`, emittedValue);
-          if (hasChanged(value2, prevSetValue) && (hasChanged(value2, emittedValue) && !hasChanged(emittedValue, prevEmittedValue) || // #13524: browsers differ in when they flush microtasks between
+          if (hasChanged(value, prevSetValue) && (hasChanged(value, emittedValue) && !hasChanged(emittedValue, prevEmittedValue) || // #13524: browsers differ in when they flush microtasks between
           // event listeners. If a v-model listener emits an intermediate value
           // and a following listener restores the model to its previous prop
           // value before parent updates are flushed, the parent render can be
@@ -5351,7 +5401,7 @@ If you want to remount the same app, move your app creation logic into a factory
           hasVModel && prevSetValue !== EMPTY_OBJ && !hasChanged(emittedValue, localValue))) {
             trigger2();
           }
-          prevSetValue = value2;
+          prevSetValue = value;
           prevEmittedValue = emittedValue;
         }
       };
@@ -5867,11 +5917,11 @@ If you want to remount the same app, move your app creation logic into a factory
           if (isEmitListener(instance.emitsOptions, key2)) {
             continue;
           }
-          const value2 = rawProps[key2];
+          const value = rawProps[key2];
           if (options) {
             if (hasOwn(attrs, key2)) {
-              if (value2 !== attrs[key2]) {
-                attrs[key2] = value2;
+              if (value !== attrs[key2]) {
+                attrs[key2] = value;
                 hasAttrsChanged = true;
               }
             } else {
@@ -5880,14 +5930,14 @@ If you want to remount the same app, move your app creation logic into a factory
                 options,
                 rawCurrentProps,
                 camelizedKey,
-                value2,
+                value,
                 instance,
                 false
               );
             }
           } else {
-            if (value2 !== attrs[key2]) {
-              attrs[key2] = value2;
+            if (value !== attrs[key2]) {
+              attrs[key2] = value;
               hasAttrsChanged = true;
             }
           }
@@ -5946,17 +5996,17 @@ If you want to remount the same app, move your app creation logic into a factory
         if (isReservedProp(key2)) {
           continue;
         }
-        const value2 = rawProps[key2];
+        const value = rawProps[key2];
         let camelKey;
         if (options && hasOwn(options, camelKey = camelize(key2))) {
           if (!needCastKeys || !needCastKeys.includes(camelKey)) {
-            props[camelKey] = value2;
+            props[camelKey] = value;
           } else {
-            (rawCastValues || (rawCastValues = {}))[camelKey] = value2;
+            (rawCastValues || (rawCastValues = {}))[camelKey] = value;
           }
         } else if (!isEmitListener(instance.emitsOptions, key2)) {
-          if (!(key2 in attrs) || value2 !== attrs[key2]) {
-            attrs[key2] = value2;
+          if (!(key2 in attrs) || value !== attrs[key2]) {
+            attrs[key2] = value;
             hasAttrsChanged = true;
           }
         }
@@ -5979,29 +6029,29 @@ If you want to remount the same app, move your app creation logic into a factory
     }
     return hasAttrsChanged;
   }
-  function resolvePropValue(options, props, key2, value2, instance, isAbsent) {
+  function resolvePropValue(options, props, key2, value, instance, isAbsent) {
     const opt = options[key2];
     if (opt != null) {
       const hasDefault = hasOwn(opt, "default");
-      if (hasDefault && value2 === void 0) {
+      if (hasDefault && value === void 0) {
         const defaultValue = opt.default;
         if (opt.type !== Function && !opt.skipFactory && isFunction(defaultValue)) {
           const { propsDefaults } = instance;
           if (key2 in propsDefaults) {
-            value2 = propsDefaults[key2];
+            value = propsDefaults[key2];
           } else {
             const reset2 = setCurrentInstance(instance);
-            value2 = propsDefaults[key2] = defaultValue.call(
+            value = propsDefaults[key2] = defaultValue.call(
               null,
               props
             );
             reset2();
           }
         } else {
-          value2 = defaultValue;
+          value = defaultValue;
         }
         if (instance.ce) {
-          instance.ce._setProp(key2, value2);
+          instance.ce._setProp(key2, value);
         }
       }
       if (opt[
@@ -6009,16 +6059,16 @@ If you want to remount the same app, move your app creation logic into a factory
         /* shouldCast */
       ]) {
         if (isAbsent && !hasDefault) {
-          value2 = false;
+          value = false;
         } else if (opt[
           1
           /* shouldCastTrue */
-        ] && (value2 === "" || value2 === hyphenate(key2))) {
-          value2 = true;
+        ] && (value === "" || value === hyphenate(key2))) {
+          value = true;
         }
       }
     }
-    return value2;
+    return value;
   }
   const mixinPropsCache = /* @__PURE__ */ new WeakMap();
   function normalizePropsOptions(comp, appContext, asMixin = false) {
@@ -6146,13 +6196,13 @@ If you want to remount the same app, move your app creation logic into a factory
       );
     }
   }
-  function validateProp(name2, value2, prop, props, isAbsent) {
+  function validateProp(name2, value, prop, props, isAbsent) {
     const { type, required, validator, skipCheck } = prop;
     if (required && isAbsent) {
       warn$1('Missing required prop: "' + name2 + '"');
       return;
     }
-    if (value2 == null && !required) {
+    if (value == null && !required) {
       return;
     }
     if (type != null && type !== true && !skipCheck) {
@@ -6160,54 +6210,54 @@ If you want to remount the same app, move your app creation logic into a factory
       const types = isArray(type) ? type : [type];
       const expectedTypes = [];
       for (let i2 = 0; i2 < types.length && !isValid; i2++) {
-        const { valid, expectedType } = assertType(value2, types[i2]);
+        const { valid, expectedType } = assertType(value, types[i2]);
         expectedTypes.push(expectedType || "");
         isValid = valid;
       }
       if (!isValid) {
-        warn$1(getInvalidTypeMessage(name2, value2, expectedTypes));
+        warn$1(getInvalidTypeMessage(name2, value, expectedTypes));
         return;
       }
     }
-    if (validator && !validator(value2, props)) {
+    if (validator && !validator(value, props)) {
       warn$1('Invalid prop: custom validator check failed for prop "' + name2 + '".');
     }
   }
   const isSimpleType = /* @__PURE__ */ makeMap(
     "String,Number,Boolean,Function,Symbol,BigInt"
   );
-  function assertType(value2, type) {
+  function assertType(value, type) {
     let valid;
     const expectedType = getType(type);
     if (expectedType === "null") {
-      valid = value2 === null;
+      valid = value === null;
     } else if (isSimpleType(expectedType)) {
-      const t = typeof value2;
+      const t = typeof value;
       valid = t === expectedType.toLowerCase();
       if (!valid && t === "object") {
-        valid = value2 instanceof type;
+        valid = value instanceof type;
       }
     } else if (expectedType === "Object") {
-      valid = isObject(value2);
+      valid = isObject(value);
     } else if (expectedType === "Array") {
-      valid = isArray(value2);
+      valid = isArray(value);
     } else {
-      valid = value2 instanceof type;
+      valid = value instanceof type;
     }
     return {
       valid,
       expectedType
     };
   }
-  function getInvalidTypeMessage(name2, value2, expectedTypes) {
+  function getInvalidTypeMessage(name2, value, expectedTypes) {
     if (expectedTypes.length === 0) {
       return `Prop type [] for prop "${name2}" won't match anything. Did you mean to use type Array instead?`;
     }
     let message = `Invalid prop: type check failed for prop "${name2}". Expected ${expectedTypes.map(capitalize$1).join(" | ")}`;
     const expectedType = expectedTypes[0];
-    const receivedType = toRawType(value2);
-    const expectedValue = styleValue(value2, expectedType);
-    const receivedValue = styleValue(value2, receivedType);
+    const receivedType = toRawType(value);
+    const expectedValue = styleValue(value, expectedType);
+    const receivedValue = styleValue(value, receivedType);
     if (expectedTypes.length === 1 && isExplicable(expectedType) && isCoercible(expectedType, receivedType)) {
       message += ` with value ${expectedValue}`;
     }
@@ -6217,15 +6267,15 @@ If you want to remount the same app, move your app creation logic into a factory
     }
     return message;
   }
-  function styleValue(value2, type) {
-    if (isSymbol(value2)) {
-      return value2.toString();
+  function styleValue(value, type) {
+    if (isSymbol(value)) {
+      return value.toString();
     } else if (type === "String") {
-      return `"${value2}"`;
+      return `"${value}"`;
     } else if (type === "Number") {
-      return `${Number(value2)}`;
+      return `${Number(value)}`;
     } else {
-      return `${value2}`;
+      return `${value}`;
     }
   }
   function isExplicable(type) {
@@ -6234,12 +6284,12 @@ If you want to remount the same app, move your app creation logic into a factory
   }
   function isCoercible(...args) {
     return args.every((elem) => {
-      const value2 = elem.toLowerCase();
-      return value2 !== "boolean" && value2 !== "symbol";
+      const value = elem.toLowerCase();
+      return value !== "boolean" && value !== "symbol";
     });
   }
   const isInternalKey = (key2) => key2 === "_" || key2 === "_ctx" || key2 === "$stable";
-  const normalizeSlotValue = (value2) => isArray(value2) ? value2.map(normalizeVNode) : [normalizeVNode(value2)];
+  const normalizeSlotValue = (value) => isArray(value) ? value.map(normalizeVNode) : [normalizeVNode(value)];
   const normalizeSlot = (key2, rawSlot, ctx) => {
     if (rawSlot._n) {
       return rawSlot;
@@ -6259,16 +6309,16 @@ If you want to remount the same app, move your app creation logic into a factory
     const ctx = rawSlots._ctx;
     for (const key2 in rawSlots) {
       if (isInternalKey(key2)) continue;
-      const value2 = rawSlots[key2];
-      if (isFunction(value2)) {
-        slots[key2] = normalizeSlot(key2, value2, ctx);
-      } else if (value2 != null) {
+      const value = rawSlots[key2];
+      if (isFunction(value)) {
+        slots[key2] = normalizeSlot(key2, value, ctx);
+      } else if (value != null) {
         {
           warn$1(
             `Non-function value encountered for slot "${key2}". Prefer function slots for better performance.`
           );
         }
-        const normalized = normalizeSlotValue(value2);
+        const normalized = normalizeSlotValue(value);
         slots[key2] = () => normalized;
       }
     }
@@ -7965,9 +8015,9 @@ For more details, see https://link.vuejs.org/feature-flags.`
     currentBlock = blockStack[blockStack.length - 1] || null;
   }
   let isBlockTreeEnabled = 1;
-  function setBlockTracking(value2, inVOnce = false) {
-    isBlockTreeEnabled += value2;
-    if (value2 < 0 && currentBlock && inVOnce) {
+  function setBlockTracking(value, inVOnce = false) {
+    isBlockTreeEnabled += value;
+    if (value < 0 && currentBlock && inVOnce) {
       currentBlock.hasOnce = true;
     }
   }
@@ -8004,8 +8054,8 @@ For more details, see https://link.vuejs.org/feature-flags.`
       )
     );
   }
-  function isVNode(value2) {
-    return value2 ? value2.__v_isVNode === true : false;
+  function isVNode(value) {
+    return value ? value.__v_isVNode === true : false;
   }
   function isSameVNodeType(n1, n2) {
     if (n2.shapeFlag & 6 && n1.component) {
@@ -8737,8 +8787,8 @@ Component that was made reactive: `,
     }
     return name2 ? classify(name2) : isRoot ? `App` : `Anonymous`;
   }
-  function isClassComponent(value2) {
-    return isFunction(value2) && "__vccOpts" in value2;
+  function isClassComponent(value) {
+    return isFunction(value) && "__vccOpts" in value;
   }
   const computed = (getterOrOptions, debugOptions) => {
     const c = /* @__PURE__ */ computed$1(getterOrOptions, debugOptions, isInSSRComponentSetup);
@@ -8793,14 +8843,14 @@ Component that was made reactive: `,
           return ["div", vueStyle, `VueInstance`];
         } else if (/* @__PURE__ */ isRef(obj)) {
           pauseTracking();
-          const value2 = obj.value;
+          const value = obj.value;
           resetTracking();
           return [
             "div",
             {},
             ["span", vueStyle, genRefFlag(obj)],
             "<",
-            formatValue(value2),
+            formatValue(value),
             `>`
           ];
         } else if (/* @__PURE__ */ isReactive(obj)) {
@@ -8954,10 +9004,10 @@ Component that was made reactive: `,
       window.devtoolsFormatters = [formatter];
     }
   }
-  const version$4 = "3.5.46";
+  const version$3 = "3.5.47";
   const warn$2 = warn$1;
   /**
-  * @vue/runtime-dom v3.5.46
+  * @vue/runtime-dom v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -9225,7 +9275,7 @@ Component that was made reactive: `,
     }
   }
   function NumberOf(val) {
-    const res = toNumber$1(val);
+    const res = toNumber$2(val);
     {
       assertNumber(res, "<transition> explicit duration");
     }
@@ -9336,17 +9386,17 @@ Component that was made reactive: `,
     const targetDocument = el2 ? el2.ownerDocument : document;
     return targetDocument.body.offsetHeight;
   }
-  function patchClass(el2, value2, isSVG2) {
+  function patchClass(el2, value, isSVG2) {
     const transitionClasses = el2[vtcKey];
     if (transitionClasses) {
-      value2 = (value2 ? [value2, ...transitionClasses] : [...transitionClasses]).join(" ");
+      value = (value ? [value, ...transitionClasses] : [...transitionClasses]).join(" ");
     }
-    if (value2 == null) {
+    if (value == null) {
       el2.removeAttribute("class");
     } else if (isSVG2) {
-      el2.setAttribute("class", value2);
+      el2.setAttribute("class", value);
     } else {
-      el2.className = value2;
+      el2.className = value;
     }
   }
   const vShowOriginalDisplay = /* @__PURE__ */ Symbol("_vod");
@@ -9354,23 +9404,23 @@ Component that was made reactive: `,
   const vShow = {
     // used for prop mismatch check during hydration
     name: "show",
-    beforeMount(el2, { value: value2 }, { transition }) {
+    beforeMount(el2, { value }, { transition }) {
       el2[vShowOriginalDisplay] = el2.style.display === "none" ? "" : el2.style.display;
-      if (transition && value2) {
+      if (transition && value) {
         transition.beforeEnter(el2);
       } else {
-        setDisplay(el2, value2);
+        setDisplay(el2, value);
       }
     },
-    mounted(el2, { value: value2 }, { transition }) {
-      if (transition && value2) {
+    mounted(el2, { value }, { transition }) {
+      if (transition && value) {
         transition.enter(el2);
       }
     },
-    updated(el2, { value: value2, oldValue }, { transition }) {
-      if (!value2 === !oldValue) return;
+    updated(el2, { value, oldValue }, { transition }) {
+      if (!value === !oldValue) return;
       if (transition) {
-        if (value2) {
+        if (value) {
           transition.beforeEnter(el2);
           setDisplay(el2, true);
           transition.enter(el2);
@@ -9380,16 +9430,16 @@ Component that was made reactive: `,
           });
         }
       } else {
-        setDisplay(el2, value2);
+        setDisplay(el2, value);
       }
     },
-    beforeUnmount(el2, { value: value2 }) {
-      setDisplay(el2, value2);
+    beforeUnmount(el2, { value }) {
+      setDisplay(el2, value);
     }
   };
-  function setDisplay(el2, value2) {
-    el2.style.display = value2 ? el2[vShowOriginalDisplay] : "none";
-    el2[vShowHidden] = !value2;
+  function setDisplay(el2, value) {
+    el2.style.display = value ? el2[vShowOriginalDisplay] : "none";
+    el2[vShowHidden] = !value;
   }
   const CSS_VAR_TEXT = /* @__PURE__ */ Symbol("CSS_VAR_TEXT");
   function useCssVars(getter) {
@@ -9519,9 +9569,9 @@ Component that was made reactive: `,
       const style = el2.style;
       let cssText = "";
       for (const key2 in vars) {
-        const value2 = normalizeCssVarValue(vars[key2]);
-        style.setProperty(`--${key2}`, value2);
-        cssText += `--${key2}: ${value2};`;
+        const value = normalizeCssVarValue(vars[key2]);
+        style.setProperty(`--${key2}`, value);
+        cssText += `--${key2}: ${value};`;
       }
       style[CSS_VAR_TEXT] = cssText;
     }
@@ -9552,15 +9602,15 @@ Component that was made reactive: `,
         if (key2 === "display") {
           hasControlledDisplay = true;
         }
-        const value2 = next[key2];
-        if (value2 != null) {
+        const value = next[key2];
+        if (value != null) {
           if (!shouldPreserveTextareaResizeStyle(
             el2,
             key2,
             !isString(prev) && prev ? prev[key2] : void 0,
-            value2
+            value
           )) {
-            setStyle(style, key2, value2);
+            setStyle(style, key2, value);
           }
         } else {
           setStyle(style, key2, "");
@@ -9647,28 +9697,28 @@ Component that was made reactive: `,
     return el2.tagName === "TEXTAREA" && (key2 === "width" || key2 === "height") && isString(next) && prev === next;
   }
   const xlinkNS = "http://www.w3.org/1999/xlink";
-  function patchAttr(el2, key2, value2, isSVG2, instance, isBoolean = isSpecialBooleanAttr(key2)) {
+  function patchAttr(el2, key2, value, isSVG2, instance, isBoolean = isSpecialBooleanAttr(key2)) {
     if (isSVG2 && key2.startsWith("xlink:")) {
-      if (value2 == null) {
+      if (value == null) {
         el2.removeAttributeNS(xlinkNS, key2.slice(6, key2.length));
       } else {
-        el2.setAttributeNS(xlinkNS, key2, value2);
+        el2.setAttributeNS(xlinkNS, key2, value);
       }
     } else {
-      if (value2 == null || isBoolean && !includeBooleanAttr(value2)) {
+      if (value == null || isBoolean && !includeBooleanAttr(value)) {
         el2.removeAttribute(key2);
       } else {
         el2.setAttribute(
           key2,
-          isBoolean ? "" : isSymbol(value2) ? String(value2) : value2
+          isBoolean ? "" : isSymbol(value) ? String(value) : value
         );
       }
     }
   }
-  function patchDOMProp(el2, key2, value2, parentComponent, attrName) {
+  function patchDOMProp(el2, key2, value, parentComponent, attrName) {
     if (key2 === "innerHTML" || key2 === "textContent") {
-      if (value2 != null) {
-        el2[key2] = key2 === "innerHTML" ? unsafeToTrustedHTML(value2) : value2;
+      if (value != null) {
+        el2[key2] = key2 === "innerHTML" ? unsafeToTrustedHTML(value) : value;
       }
       return;
     }
@@ -9676,39 +9726,39 @@ Component that was made reactive: `,
     if (key2 === "value" && tag !== "PROGRESS" && // custom elements may use _value internally
     !tag.includes("-")) {
       const oldValue = tag === "OPTION" ? el2.getAttribute("value") || "" : el2.value;
-      const newValue = value2 == null ? (
+      const newValue = value == null ? (
         // #11647: value should be set as empty string for null and undefined,
         // but <input type="checkbox"> should be set as 'on'.
         el2.type === "checkbox" ? "on" : ""
-      ) : String(value2);
+      ) : String(value);
       if (oldValue !== newValue || !("_value" in el2)) {
         el2.value = newValue;
       }
-      if (value2 == null) {
+      if (value == null) {
         el2.removeAttribute(key2);
       }
-      el2._value = value2;
+      el2._value = value;
       return;
     }
     let needRemove = false;
-    if (value2 === "" || value2 == null) {
+    if (value === "" || value == null) {
       const type = typeof el2[key2];
       if (type === "boolean") {
-        value2 = includeBooleanAttr(value2);
-      } else if (value2 == null && type === "string") {
-        value2 = "";
+        value = includeBooleanAttr(value);
+      } else if (value == null && type === "string") {
+        value = "";
         needRemove = true;
       } else if (type === "number") {
-        value2 = 0;
+        value = 0;
         needRemove = true;
       }
     }
     try {
-      el2[key2] = value2;
+      el2[key2] = value;
     } catch (e2) {
       if (!needRemove) {
         warn$2(
-          `Failed setting prop "${key2}" on <${tag.toLowerCase()}>: value ${value2} is invalid.`,
+          `Failed setting prop "${key2}" on <${tag.toLowerCase()}>: value ${value} is invalid.`,
           e2
         );
       }
@@ -9764,14 +9814,14 @@ Component that was made reactive: `,
       } else if (e2._vts <= invoker.attached) {
         return;
       }
-      const value2 = invoker.value;
-      if (isArray(value2)) {
+      const value = invoker.value;
+      if (isArray(value)) {
         const originalStop = e2.stopImmediatePropagation;
         e2.stopImmediatePropagation = () => {
           originalStop.call(e2);
           e2._stopped = true;
         };
-        const handlers = value2.slice();
+        const handlers = value.slice();
         const args = [e2];
         for (let i2 = 0; i2 < handlers.length; i2++) {
           if (e2._stopped) {
@@ -9789,7 +9839,7 @@ Component that was made reactive: `,
         }
       } else {
         callWithAsyncErrorHandling(
-          value2,
+          value,
           instance,
           5,
           [e2]
@@ -9800,13 +9850,13 @@ Component that was made reactive: `,
     invoker.attached = getNow();
     return invoker;
   }
-  function sanitizeEventValue(value2, propName2) {
-    if (isFunction(value2) || isArray(value2)) {
-      return value2;
+  function sanitizeEventValue(value, propName2) {
+    if (isFunction(value) || isArray(value)) {
+      return value;
     }
     warn$2(
       `Wrong type passed as event handler to ${propName2} - did you forget @ or : in front of your prop?
-Expected function or array of functions, received type ${typeof value2}.`
+Expected function or array of functions, received type ${typeof value}.`
     );
     return NOOP;
   }
@@ -9843,12 +9893,12 @@ Expected function or array of functions, received type ${typeof value2}.`
       patchAttr(el2, key2, nextValue, isSVG2);
     }
   };
-  function shouldSetAsProp(el2, key2, value2, isSVG2) {
+  function shouldSetAsProp(el2, key2, value, isSVG2) {
     if (isSVG2) {
       if (key2 === "innerHTML" || key2 === "textContent") {
         return true;
       }
-      if (key2 in el2 && isNativeOn(key2) && isFunction(value2)) {
+      if (key2 in el2 && isNativeOn(key2) && isFunction(value)) {
         return true;
       }
       return false;
@@ -9874,7 +9924,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         return false;
       }
     }
-    if (isNativeOn(key2) && isString(value2)) {
+    if (isNativeOn(key2) && isString(value)) {
       return false;
     }
     return key2 in el2;
@@ -9892,7 +9942,7 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   const getModelAssigner = (vnode) => {
     const fn2 = vnode.props["onUpdate:modelValue"] || false;
-    return isArray(fn2) ? (value2) => invokeArrayFns(fn2, value2) : fn2;
+    return isArray(fn2) ? (value) => invokeArrayFns(fn2, value) : fn2;
   };
   function onCompositionStart(e2) {
     e2.target.composing = true;
@@ -9906,10 +9956,10 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   const assignKey = /* @__PURE__ */ Symbol("_assign");
   const initialValueKey = /* @__PURE__ */ Symbol("_initialValue");
-  function castValue(value2, trim, number) {
-    if (trim) value2 = value2.trim();
-    if (number) value2 = looseToNumber(value2);
-    return value2;
+  function castValue(value, trim, number) {
+    if (trim) value = value.trim();
+    if (number) value = looseToNumber(value);
+    return value;
   }
   const vModelText = {
     created(el2, { modifiers: { lazy, trim, number } }, vnode) {
@@ -9938,8 +9988,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     },
     // set value on mounted so it's after min/max for type="range"
-    mounted(el2, { value: value2, modifiers: { trim, number } }) {
-      const newValue = value2 == null ? "" : value2;
+    mounted(el2, { value, modifiers: { trim, number } }) {
+      const newValue = value == null ? "" : value;
       const initialValue = el2[initialValueKey];
       delete el2[initialValueKey];
       if (initialValue !== void 0 && (el2.type === "text" || el2.type === "textarea") && el2.value !== initialValue) {
@@ -9948,17 +9998,17 @@ Expected function or array of functions, received type ${typeof value2}.`
         el2.value = newValue;
       }
     },
-    beforeUpdate(el2, { value: value2, oldValue, modifiers: { lazy, trim, number } }, vnode) {
+    beforeUpdate(el2, { value, oldValue, modifiers: { lazy, trim, number } }, vnode) {
       el2[assignKey] = getModelAssigner(vnode);
       if (el2.composing) return;
       const elValue = (number || el2.type === "number") && !/^0\d/.test(el2.value) ? looseToNumber(el2.value) : el2.value;
-      const newValue = value2 == null ? "" : value2;
+      const newValue = value == null ? "" : value;
       if (elValue === newValue) {
         return;
       }
       const rootNode = el2.getRootNode();
       if ((rootNode instanceof Document || rootNode instanceof ShadowRoot) && rootNode.activeElement === el2 && el2.type !== "range") {
-        if (lazy && value2 === oldValue) {
+        if (lazy && value === oldValue) {
           return;
         }
         if (trim && el2.value.trim() === newValue) {
@@ -10008,41 +10058,41 @@ Expected function or array of functions, received type ${typeof value2}.`
       setChecked(el2, binding, vnode);
     }
   };
-  function setChecked(el2, { value: value2, oldValue }, vnode) {
-    el2._modelValue = value2;
+  function setChecked(el2, { value, oldValue }, vnode) {
+    el2._modelValue = value;
     let checked;
-    if (isArray(value2)) {
-      checked = looseIndexOf(value2, vnode.props.value) > -1;
-    } else if (isSet(value2)) {
-      checked = value2.has(vnode.props.value);
+    if (isArray(value)) {
+      checked = looseIndexOf(value, vnode.props.value) > -1;
+    } else if (isSet(value)) {
+      checked = value.has(vnode.props.value);
     } else {
-      if (value2 === oldValue) return;
-      checked = looseEqual(value2, getCheckboxValue(el2, true));
+      if (value === oldValue) return;
+      checked = looseEqual(value, getCheckboxValue(el2, true));
     }
     if (el2.checked !== checked) {
       el2.checked = checked;
     }
   }
   const vModelRadio = {
-    created(el2, { value: value2 }, vnode) {
-      el2.checked = looseEqual(value2, vnode.props.value);
+    created(el2, { value }, vnode) {
+      el2.checked = looseEqual(value, vnode.props.value);
       el2[assignKey] = getModelAssigner(vnode);
       addEventListener(el2, "change", () => {
         el2[assignKey](getValue(el2));
       });
     },
-    beforeUpdate(el2, { value: value2, oldValue }, vnode) {
+    beforeUpdate(el2, { value, oldValue }, vnode) {
       el2[assignKey] = getModelAssigner(vnode);
-      if (value2 !== oldValue) {
-        el2.checked = looseEqual(value2, vnode.props.value);
+      if (value !== oldValue) {
+        el2.checked = looseEqual(value, vnode.props.value);
       }
     }
   };
   const vModelSelect = {
     // <select multiple> value need to be deep traversed
     deep: true,
-    created(el2, { value: value2, modifiers: { number } }, vnode) {
-      el2._modelValue = value2;
+    created(el2, { value, modifiers: { number } }, vnode) {
+      el2._modelValue = value;
       addEventListener(el2, "change", () => {
         const selectedVal = Array.prototype.filter.call(el2.options, (o) => o.selected).map(
           (o) => number ? looseToNumber(getValue(o)) : getValue(o)
@@ -10067,39 +10117,39 @@ Expected function or array of functions, received type ${typeof value2}.`
     },
     // set value in mounted & updated because <select> relies on its children
     // <option>s.
-    mounted(el2, { value: value2, modifiers: { number } }) {
-      setSelected(el2, value2, number);
+    mounted(el2, { value, modifiers: { number } }) {
+      setSelected(el2, value, number);
     },
-    beforeUpdate(el2, { value: value2 }, vnode) {
-      el2._modelValue = value2;
+    beforeUpdate(el2, { value }, vnode) {
+      el2._modelValue = value;
       el2[assignKey] = getModelAssigner(vnode);
     },
-    updated(el2, { value: value2, modifiers: { number } }) {
+    updated(el2, { value, modifiers: { number } }) {
       const pending2 = el2._pendingValue;
       el2._pendingValue = void 0;
-      if (!pending2 || pending2[0] !== el2.multiple || !isSameSelectValue(value2, pending2[1], pending2[0])) {
-        setSelected(el2, value2, number);
+      if (!pending2 || pending2[0] !== el2.multiple || !isSameSelectValue(value, pending2[1], pending2[0])) {
+        setSelected(el2, value, number);
       }
     }
   };
-  function isSameSelectValue(value2, assignedValue, multiple) {
-    if (!multiple) return looseEqual(value2, assignedValue);
-    if (isArray(value2)) return looseEqual(value2, assignedValue);
-    if (isSet(value2)) {
-      if (value2.size !== assignedValue.length) return false;
+  function isSameSelectValue(value, assignedValue, multiple) {
+    if (!multiple) return looseEqual(value, assignedValue);
+    if (isArray(value)) return looseEqual(value, assignedValue);
+    if (isSet(value)) {
+      if (value.size !== assignedValue.length) return false;
       for (const item of assignedValue) {
-        if (!value2.has(item)) return false;
+        if (!value.has(item)) return false;
       }
       return true;
     }
     return false;
   }
-  function setSelected(el2, value2, number = false) {
+  function setSelected(el2, value, number = false) {
     const isMultiple = el2.multiple;
-    const isArrayValue = isArray(value2);
-    if (isMultiple && !isArrayValue && !isSet(value2)) {
+    const isArrayValue = isArray(value);
+    if (isMultiple && !isArrayValue && !isSet(value)) {
       warn$2(
-        `<select multiple v-model> expects an Array or Set value for its binding, but got ${Object.prototype.toString.call(value2).slice(8, -1)}.`
+        `<select multiple v-model> expects an Array or Set value for its binding, but got ${Object.prototype.toString.call(value).slice(8, -1)}.`
       );
       return;
     }
@@ -10110,14 +10160,14 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (isArrayValue) {
           const optionType = typeof optionValue;
           if (optionType === "string" || optionType === "number") {
-            option.selected = value2.some((v) => String(v) === String(optionValue));
+            option.selected = value.some((v) => String(v) === String(optionValue));
           } else {
-            option.selected = looseIndexOf(value2, optionValue) > -1;
+            option.selected = looseIndexOf(value, optionValue) > -1;
           }
         } else {
-          option.selected = value2.has(optionValue) || number && typeof optionValue === "string" && value2.has(looseToNumber(optionValue));
+          option.selected = value.has(optionValue) || number && typeof optionValue === "string" && value.has(looseToNumber(optionValue));
         }
-      } else if (looseEqual(getValue(option), value2)) {
+      } else if (looseEqual(getValue(option), value)) {
         if (el2.selectedIndex !== i2) el2.selectedIndex = i2;
         return;
       }
@@ -10171,8 +10221,14 @@ Expected function or array of functions, received type ${typeof value2}.`
   const withKeys = (fn2, modifiers) => {
     const cache2 = fn2._withKeys || (fn2._withKeys = {});
     const cacheKey = modifiers.join(".");
-    return cache2[cacheKey] || (cache2[cacheKey] = ((event) => {
+    const cached = cache2[cacheKey];
+    if (cached) return cached;
+    const hasButtonModifier = modifiers.some((m) => m === "left" || m === "right");
+    return cache2[cacheKey] = ((event) => {
       if (!("key" in event)) {
+        if (hasButtonModifier) {
+          return fn2(event);
+        }
         return;
       }
       const eventKey = hyphenate(event.key);
@@ -10181,7 +10237,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       )) {
         return fn2(event);
       }
-    }));
+    });
   };
   const rendererOptions = /* @__PURE__ */ extend$5({ patchProp }, nodeOps);
   let renderer;
@@ -10275,7 +10331,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     return container;
   }
   /**
-  * vue v3.5.46
+  * vue v3.5.47
   * (c) 2018-present Yuxi (Evan) You and Vue contributors
   * @license MIT
   **/
@@ -10517,8 +10573,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     );
     return uidObj.ol_uid || (uidObj.ol_uid = String(++uidCounter_$1));
   }
-  function isThenable(value2) {
-    return !!value2 && typeof value2.then === "function" && typeof value2.catch === "function";
+  function isThenable(value) {
+    return !!value && typeof value.then === "function" && typeof value.catch === "function";
   }
   function TRUE() {
     return true;
@@ -10544,16 +10600,16 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   function toPromise(getter) {
     function promiseGetter() {
-      let value2;
+      let value;
       try {
-        value2 = getter();
+        value = getter();
       } catch (err) {
         return Promise.reject(err);
       }
-      if (isThenable(value2)) {
-        return value2;
+      if (isThenable(value)) {
+        return value;
       }
-      return Promise.resolve(value2);
+      return Promise.resolve(value);
     }
     return promiseGetter();
   }
@@ -10866,11 +10922,11 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      */
     get(key2) {
-      let value2;
+      let value;
       if (this.values_ && this.values_.hasOwnProperty(key2)) {
-        value2 = this.values_[key2];
+        value = this.values_[key2];
       }
-      return value2;
+      return value;
     }
     /**
      * Get a list of object property names.
@@ -10940,18 +10996,18 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {boolean} [silent] Update without triggering an event.
      * @api
      */
-    set(key2, value2, silent) {
+    set(key2, value, silent) {
       const values = (
         /** @type {Object<string, *>} */
         this.values_ || (this.values_ = /** @type {Partial<NoInfer<Properties>>} */
         {})
       );
       if (silent) {
-        values[key2] = value2;
+        values[key2] = value;
       } else {
         const oldValue = values[key2];
-        values[key2] = value2;
-        if (oldValue !== value2) {
+        values[key2] = value;
+        if (oldValue !== value) {
           this.notify(key2, oldValue);
         }
       }
@@ -12035,8 +12091,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     RESOLUTION: "resolution",
     ROTATION: "rotation"
   };
-  function clamp$1(value2, min, max) {
-    return Math.min(Math.max(value2, min), max);
+  function clamp$1(value, min, max) {
+    return Math.min(Math.max(value, min), max);
   }
   function squaredSegmentDistance(x, y, x1, y1, x2, y2) {
     const dx = x2 - x1;
@@ -12198,19 +12254,19 @@ Expected function or array of functions, received type ${typeof value2}.`
     const maxY = Math.max.apply(null, ys2);
     return createOrUpdate$2(minX, minY, maxX, maxY, dest);
   }
-  function buffer(extent, value2, dest) {
+  function buffer(extent, value, dest) {
     if (dest) {
-      dest[0] = extent[0] - value2;
-      dest[1] = extent[1] - value2;
-      dest[2] = extent[2] + value2;
-      dest[3] = extent[3] + value2;
+      dest[0] = extent[0] - value;
+      dest[1] = extent[1] - value;
+      dest[2] = extent[2] + value;
+      dest[3] = extent[3] + value;
       return dest;
     }
     return [
-      extent[0] - value2,
-      extent[1] - value2,
-      extent[2] + value2,
-      extent[3] + value2
+      extent[0] - value,
+      extent[1] - value,
+      extent[2] + value,
+      extent[3] + value
     ];
   }
   function clone$2(extent, dest) {
@@ -12515,9 +12571,9 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return extent;
   }
-  function scaleFromCenter(extent, value2) {
-    const deltaX = (extent[2] - extent[0]) / 2 * (value2 - 1);
-    const deltaY = (extent[3] - extent[1]) / 2 * (value2 - 1);
+  function scaleFromCenter(extent, value) {
+    const deltaX = (extent[2] - extent[0]) / 2 * (value - 1);
+    const deltaY = (extent[3] - extent[1]) / 2 * (value - 1);
     extent[0] -= deltaX;
     extent[2] += deltaX;
     extent[1] -= deltaY;
@@ -14296,9 +14352,9 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("./Geometry.js").GeometryLayout} layout Layout.
      * @param {Array<number>} flatCoordinates Flat coordinates.
      */
-    setFlatCoordinates(layout, flatCoordinates) {
-      this.stride = getStrideForLayout(layout);
-      this.layout = layout;
+    setFlatCoordinates(layout2, flatCoordinates) {
+      this.stride = getStrideForLayout(layout2);
+      this.layout = layout2;
       this.flatCoordinates = flatCoordinates;
     }
     /**
@@ -14306,7 +14362,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {!Array<*>} coordinates Coordinates.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    setCoordinates(coordinates2, layout) {
+    setCoordinates(coordinates2, layout2) {
       abstract();
     }
     /**
@@ -14315,10 +14371,10 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {number} nesting Nesting.
      * @protected
      */
-    setLayout(layout, coordinates2, nesting) {
+    setLayout(layout2, coordinates2, nesting) {
       let stride;
-      if (layout) {
-        stride = getStrideForLayout(layout);
+      if (layout2) {
+        stride = getStrideForLayout(layout2);
       } else {
         for (let i2 = 0; i2 < nesting; ++i2) {
           if (coordinates2.length === 0) {
@@ -14330,9 +14386,9 @@ Expected function or array of functions, received type ${typeof value2}.`
           coordinates2[0];
         }
         stride = coordinates2.length;
-        layout = getLayoutForStride(stride);
+        layout2 = getLayoutForStride(stride);
       }
-      this.layout = layout;
+      this.layout = layout2;
       this.stride = stride;
     }
     /**
@@ -14439,26 +14495,26 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
   }
   function getLayoutForStride(stride) {
-    let layout;
+    let layout2;
     if (stride == 2) {
-      layout = "XY";
+      layout2 = "XY";
     } else if (stride == 3) {
-      layout = "XYZ";
+      layout2 = "XYZ";
     } else if (stride == 4) {
-      layout = "XYZM";
+      layout2 = "XYZM";
     }
     return (
       /** @type {import("./Geometry.js").GeometryLayout} */
-      layout
+      layout2
     );
   }
-  function getStrideForLayout(layout) {
+  function getStrideForLayout(layout2) {
     let stride;
-    if (layout == "XY") {
+    if (layout2 == "XY") {
       stride = 2;
-    } else if (layout == "XYZ" || layout == "XYM") {
+    } else if (layout2 == "XYZ" || layout2 == "XYM") {
       stride = 3;
-    } else if (layout == "XYZM") {
+    } else if (layout2 == "XYZM") {
       stride = 4;
     }
     return (
@@ -15060,8 +15116,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return simplifiedOffset;
   }
-  function snap(value2, tolerance) {
-    return tolerance * Math.round(value2 / tolerance);
+  function snap(value, tolerance) {
+    return tolerance * Math.round(value / tolerance);
   }
   function quantize(flatCoordinates, offset2, end, stride, tolerance, simplifiedFlatCoordinates, simplifiedOffset) {
     if (offset2 == end) {
@@ -15152,13 +15208,13 @@ Expected function or array of functions, received type ${typeof value2}.`
      *     For internal use, flat coordinates in combination with `layout` are also accepted.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    constructor(coordinates2, layout) {
+    constructor(coordinates2, layout2) {
       super();
       this.maxDelta_ = -1;
       this.maxDeltaRevision_ = -1;
-      if (layout !== void 0 && !Array.isArray(coordinates2[0])) {
+      if (layout2 !== void 0 && !Array.isArray(coordinates2[0])) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -15166,7 +15222,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<import("../coordinate.js").Coordinate>} */
           coordinates2,
-          layout
+          layout2
         );
       }
     }
@@ -15295,8 +15351,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 1);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 1);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -15314,9 +15370,9 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("../coordinate.js").Coordinate} coordinates Coordinates.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    constructor(coordinates2, layout) {
+    constructor(coordinates2, layout2) {
       super();
-      this.setCoordinates(coordinates2, layout);
+      this.setCoordinates(coordinates2, layout2);
     }
     /**
      * Make a complete copy of the geometry.
@@ -15398,8 +15454,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 0);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 0);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -15598,7 +15654,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      * @param {Array<number>} [ends] Ends (for internal use with flat coordinates).
      */
-    constructor(coordinates2, layout, ends) {
+    constructor(coordinates2, layout2, ends) {
       super();
       this.ends_ = [];
       this.flatInteriorPointRevision_ = -1;
@@ -15607,9 +15663,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       this.maxDeltaRevision_ = -1;
       this.orientedRevision_ = -1;
       this.orientedFlatCoordinates_ = null;
-      if (layout !== void 0 && ends) {
+      if (layout2 !== void 0 && ends) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -15618,7 +15674,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<Array<import("../coordinate.js").Coordinate>>} */
           coordinates2,
-          layout
+          layout2
         );
       }
     }
@@ -15815,7 +15871,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      */
     getLinearRings() {
-      const layout = this.layout;
+      const layout2 = this.layout;
       const flatCoordinates = this.flatCoordinates;
       const ends = this.ends_;
       const linearRings2 = [];
@@ -15824,7 +15880,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         const end = ends[i2];
         const linearRing2 = new LinearRing(
           flatCoordinates.slice(offset2, end),
-          layout
+          layout2
         );
         linearRings2.push(linearRing2);
         offset2 = end;
@@ -15908,8 +15964,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 2);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 2);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -15961,7 +16017,7 @@ Expected function or array of functions, received type ${typeof value2}.`
   function fromCircle(circle, sides, angle2) {
     sides = sides ? sides : 32;
     const stride = circle.getStride();
-    const layout = circle.getLayout();
+    const layout2 = circle.getLayout();
     const center = circle.getCenter();
     const arrayLength = stride * (sides + 1);
     const flatCoordinates = new Array(arrayLength);
@@ -15973,7 +16029,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
     const ends = [flatCoordinates.length];
-    const polygon = new Polygon(flatCoordinates, layout, ends);
+    const polygon = new Polygon(flatCoordinates, layout2, ends);
     makeRegular(polygon, center, circle.getRadius());
     return polygon;
   }
@@ -16927,8 +16983,8 @@ Expected function or array of functions, received type ${typeof value2}.`
          * @param {number} value Value.
          * @return {number} Resolution.
          */
-        (function(value2) {
-          const resolution = maxResolution / Math.pow(power, value2 * max);
+        (function(value) {
+          const resolution = maxResolution / Math.pow(power, value * max);
           return resolution;
         })
       );
@@ -16971,8 +17027,8 @@ Expected function or array of functions, received type ${typeof value2}.`
          * @return {number} Value.
          */
         (function(resolution) {
-          const value2 = Math.log(maxResolution / resolution) / logPower / max;
-          return value2;
+          const value = Math.log(maxResolution / resolution) / logPower / max;
+          return value;
         })
       );
     }
@@ -17955,9 +18011,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     );
     for (let i2 = 0, ii2 = fontRegExMatchIndex.length; i2 < ii2; ++i2) {
-      const value2 = match2[i2 + 1];
-      if (value2 !== void 0) {
-        style[fontRegExMatchIndex[i2]] = typeof value2 === "string" ? value2.trim() : value2;
+      const value = match2[i2 + 1];
+      if (value !== void 0) {
+        style[fontRegExMatchIndex[i2]] = typeof value === "string" ? value.trim() : value;
       }
     }
     if (isNaN(Number(style.weight)) && style.weight in fontWeights) {
@@ -21839,14 +21895,14 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {ValueType} type The value type.
      * @param {LiteralValue} value The literal value.
      */
-    constructor(type, value2) {
+    constructor(type, value) {
       if (!isSpecific(type)) {
         throw new Error(
           `literal expressions must have a specific type, got ${typeName(type)}`
         );
       }
       this.type = type;
-      this.value = value2;
+      this.value = value;
     }
   }
   class CallExpression {
@@ -22770,9 +22826,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       case Ops.Coalesce: {
         return (context2) => {
           for (let i2 = 0; i2 < length; ++i2) {
-            const value2 = args[i2](context2);
-            if (typeof value2 !== "undefined" && value2 !== null) {
-              return value2;
+            const value = args[i2](context2);
+            if (typeof value !== "undefined" && value !== null) {
+              return value;
             }
           }
           throw new Error("Expected one of the values to be non-null");
@@ -22782,9 +22838,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       case Ops.String: {
         return (context2) => {
           for (let i2 = 0; i2 < length; ++i2) {
-            const value2 = args[i2](context2);
-            if (typeof value2 === type) {
-              return value2;
+            const value = args[i2](context2);
+            if (typeof value === type) {
+              return value;
             }
           }
           throw new Error(`Expected one of the values to be a ${type}`);
@@ -22808,7 +22864,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       case Ops.Get: {
         return (context2) => {
           const args = expression.args;
-          let value2 = context2.properties[name2];
+          let value = context2.properties[name2];
           for (let i2 = 1, ii2 = args.length; i2 < ii2; ++i2) {
             const keyExpression = (
               /** @type {LiteralExpression} */
@@ -22818,9 +22874,9 @@ Expected function or array of functions, received type ${typeof value2}.`
               /** @type {string|number} */
               keyExpression.value
             );
-            value2 = value2[key2];
+            value = value[key2];
           }
-          return value2;
+          return value;
         };
       }
       case Ops.Var: {
@@ -22832,7 +22888,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           if (!(name2 in context2.properties)) {
             return false;
           }
-          let value2 = context2.properties[name2];
+          let value = context2.properties[name2];
           for (let i2 = 1, ii2 = args.length; i2 < ii2; ++i2) {
             const keyExpression = (
               /** @type {LiteralExpression} */
@@ -22842,10 +22898,10 @@ Expected function or array of functions, received type ${typeof value2}.`
               /** @type {string|number} */
               keyExpression.value
             );
-            if (!value2 || !Object.hasOwn(value2, key2)) {
+            if (!value || !Object.hasOwn(value, key2)) {
               return false;
             }
-            value2 = value2[key2];
+            value = value[key2];
           }
           return true;
         };
@@ -22913,17 +22969,17 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       case Ops.Between: {
         return (context2) => {
-          const value2 = args[0](context2);
+          const value = args[0](context2);
           const min = args[1](context2);
           const max = args[2](context2);
-          return value2 >= min && value2 <= max;
+          return value >= min && value <= max;
         };
       }
       case Ops.In: {
         return (context2) => {
-          const value2 = args[0](context2);
+          const value = args[0](context2);
           for (let i2 = 1; i2 < length; ++i2) {
-            if (value2 === args[i2](context2)) {
+            if (value === args[i2](context2)) {
               return true;
             }
           }
@@ -22948,11 +23004,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     switch (op) {
       case Ops.Multiply: {
         return (context2) => {
-          let value2 = 1;
+          let value = 1;
           for (let i2 = 0; i2 < length; ++i2) {
-            value2 *= args[i2](context2);
+            value *= args[i2](context2);
           }
-          return value2;
+          return value;
         };
       }
       case Ops.Divide: {
@@ -22960,11 +23016,11 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       case Ops.Add: {
         return (context2) => {
-          let value2 = 0;
+          let value = 0;
           for (let i2 = 0; i2 < length; ++i2) {
-            value2 += args[i2](context2);
+            value += args[i2](context2);
           }
-          return value2;
+          return value;
         };
       }
       case Ops.Subtract: {
@@ -22972,16 +23028,16 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       case Ops.Clamp: {
         return (context2) => {
-          const value2 = args[0](context2);
+          const value = args[0](context2);
           const min = args[1](context2);
-          if (value2 < min) {
+          if (value < min) {
             return min;
           }
           const max = args[2](context2);
-          if (value2 > max) {
+          if (value > max) {
             return max;
           }
-          return value2;
+          return value;
         };
       }
       case Ops.Mod: {
@@ -23045,9 +23101,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       args[i2] = compileExpression(expression.args[i2]);
     }
     return (context2) => {
-      const value2 = args[0](context2);
+      const value = args[0](context2);
       for (let i2 = 1; i2 < length - 1; i2 += 2) {
-        if (value2 === args[i2](context2)) {
+        if (value === args[i2](context2)) {
           return args[i2 + 1](context2);
         }
       }
@@ -23069,7 +23125,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     );
     return (context2) => {
       const base = args[0](context2);
-      const value2 = args[1](context2);
+      const value = args[1](context2);
       let previousInput;
       let previousOutput;
       for (let i2 = 2; i2 < length; i2 += 2) {
@@ -23079,14 +23135,14 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (isColor) {
           output = withAlpha(output);
         }
-        if (input >= value2) {
+        if (input >= value) {
           if (i2 === 2) {
             return output;
           }
           if (isColor) {
             return interpolateColorFn(
               base,
-              value2,
+              value,
               previousInput,
               previousOutput,
               input,
@@ -23095,7 +23151,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           }
           return interpolateNumber(
             base,
-            value2,
+            value,
             previousInput,
             previousOutput,
             input,
@@ -23118,11 +23174,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     switch (op) {
       case Ops.ToString: {
         return (context2) => {
-          const value2 = args[0](context2);
+          const value = args[0](context2);
           if (expression.args[0].type === ColorType) {
-            return toString(value2);
+            return toString(value);
           }
-          return value2.toString();
+          return value.toString();
         };
       }
       default: {
@@ -23130,28 +23186,28 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
   }
-  function interpolateNumber(base, value2, input1, output1, input2, output2) {
+  function interpolateNumber(base, value, input1, output1, input2, output2) {
     const delta = input2 - input1;
     if (delta === 0) {
       return output1;
     }
-    const along = value2 - input1;
+    const along = value - input1;
     const factor = base === 1 ? along / delta : (Math.pow(base, along) - 1) / (Math.pow(base, delta) - 1);
     return output1 + factor * (output2 - output1);
   }
-  function interpolateRgbColor(base, value2, input1, rgba1, input2, rgba2) {
+  function interpolateRgbColor(base, value, input1, rgba1, input2, rgba2) {
     const delta = input2 - input1;
     if (delta === 0) {
       return rgba1;
     }
     return [
-      interpolateNumber(base, value2, input1, rgba1[0], input2, rgba2[0]),
-      interpolateNumber(base, value2, input1, rgba1[1], input2, rgba2[1]),
-      interpolateNumber(base, value2, input1, rgba1[2], input2, rgba2[2]),
-      interpolateNumber(base, value2, input1, rgba1[3], input2, rgba2[3])
+      interpolateNumber(base, value, input1, rgba1[0], input2, rgba2[0]),
+      interpolateNumber(base, value, input1, rgba1[1], input2, rgba2[1]),
+      interpolateNumber(base, value, input1, rgba1[2], input2, rgba2[2]),
+      interpolateNumber(base, value, input1, rgba1[3], input2, rgba2[3])
     ];
   }
-  function interpolateHclColor(base, value2, input1, rgba1, input2, rgba2) {
+  function interpolateHclColor(base, value, input1, rgba1, input2, rgba2) {
     const delta = input2 - input1;
     if (delta === 0) {
       return rgba1;
@@ -23165,10 +23221,10 @@ Expected function or array of functions, received type ${typeof value2}.`
       deltaHue += 360;
     }
     const lcha = [
-      interpolateNumber(base, value2, input1, lcha1[0], input2, lcha2[0]),
-      interpolateNumber(base, value2, input1, lcha1[1], input2, lcha2[1]),
-      lcha1[2] + interpolateNumber(base, value2, input1, 0, input2, deltaHue),
-      interpolateNumber(base, value2, input1, rgba1[3], input2, rgba2[3])
+      interpolateNumber(base, value, input1, lcha1[0], input2, lcha2[0]),
+      interpolateNumber(base, value, input1, lcha1[1], input2, lcha2[1]),
+      lcha1[2] + interpolateNumber(base, value, input1, 0, input2, deltaHue),
+      interpolateNumber(base, value, input1, rgba1[3], input2, rgba2[3])
     ];
     return lchaToRgba(lcha);
   }
@@ -23265,9 +23321,9 @@ Expected function or array of functions, received type ${typeof value2}.`
               this.image_ = image2;
             }
             this.state = ImageState.LOADED;
-          }).catch((error) => {
+          }).catch((error2) => {
             this.state = ImageState.ERROR;
-            console.error(error);
+            console.error(error2);
           }).finally(() => this.changed());
         }
       }
@@ -23307,7 +23363,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (listening) {
           loadHandler();
         }
-      }).catch(function(error) {
+      }).catch(function(error2) {
         if (listening) {
           if (loaded) {
             loadHandler();
@@ -25148,7 +25204,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     setColor(color2) {
       const nextColor = color2 ? asArray(color2) : null;
-      if (this.color_ === nextColor || this.color_ && nextColor && this.color_.length === nextColor.length && this.color_.every((value2, index2) => value2 === nextColor[index2])) {
+      if (this.color_ === nextColor || this.color_ && nextColor && this.color_.length === nextColor.length && this.color_.every((value, index2) => value === nextColor[index2])) {
         return;
       }
       this.color_ = nextColor;
@@ -26978,11 +27034,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     if (!(name2 in flatStyle)) {
       return void 0;
     }
-    const value2 = (
+    const value = (
       /** @type {Record<string, *>} */
       flatStyle[name2]
     );
-    return value2 === void 0 ? void 0 : value2;
+    return value === void 0 ? void 0 : value;
   }
   function numberEvaluator(flatStyle, name2, context) {
     const encoded = getExpressionValue(flatStyle, name2);
@@ -27044,11 +27100,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     const evaluator = buildExpression(encoded, BooleanType, context);
     return function(context2) {
-      const value2 = evaluator(context2);
-      if (typeof value2 !== "boolean") {
+      const value = evaluator(context2);
+      if (typeof value !== "boolean") {
         throw new Error(`Expected a boolean for ${name2}`);
       }
-      return value2;
+      return value;
     };
   }
   function colorLikeEvaluator(flatStyle, name2, context) {
@@ -27067,11 +27123,11 @@ Expected function or array of functions, received type ${typeof value2}.`
       return null;
     }
     if (Array.isArray(encoded) && (encoded.length === 0 || typeof encoded[0] !== "string")) {
-      const evaluators = encoded.map((value2, index2) => {
-        if (typeof value2 === "number") {
-          return () => value2;
+      const evaluators = encoded.map((value, index2) => {
+        if (typeof value === "number") {
+          return () => value;
         }
-        const evaluator2 = buildExpression(value2, NumberType, context);
+        const evaluator2 = buildExpression(value, NumberType, context);
         return function(context2) {
           return requireNumber(evaluator2(context2), `${name2}[${index2}]`);
         };
@@ -27128,14 +27184,14 @@ Expected function or array of functions, received type ${typeof value2}.`
     };
   }
   function optionalNumber(flatStyle, property) {
-    const value2 = getExpressionValue(flatStyle, property);
-    if (value2 === void 0) {
+    const value = getExpressionValue(flatStyle, property);
+    if (value === void 0) {
       return void 0;
     }
-    if (typeof value2 !== "number") {
+    if (typeof value !== "number") {
       throw new Error(`Expected a number for ${property}`);
     }
-    return value2;
+    return value;
   }
   function optionalSize(flatStyle, property) {
     const encoded = getExpressionValue(flatStyle, property);
@@ -27205,53 +27261,53 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return encoded;
   }
-  function requireNumberArray(value2, property) {
-    if (!Array.isArray(value2)) {
+  function requireNumberArray(value, property) {
+    if (!Array.isArray(value)) {
       throw new Error(`Expected an array for ${property}`);
     }
-    const length = value2.length;
+    const length = value.length;
     for (let i2 = 0; i2 < length; ++i2) {
-      if (typeof value2[i2] !== "number") {
+      if (typeof value[i2] !== "number") {
         throw new Error(`Expected an array of numbers for ${property}`);
       }
     }
-    return value2;
+    return value;
   }
-  function requireString(value2, property) {
-    if (typeof value2 !== "string") {
+  function requireString(value, property) {
+    if (typeof value !== "string") {
       throw new Error(`Expected a string for ${property}`);
     }
-    return value2;
+    return value;
   }
-  function requireNumber(value2, property) {
-    if (typeof value2 !== "number") {
+  function requireNumber(value, property) {
+    if (typeof value !== "number") {
       throw new Error(`Expected a number for ${property}`);
     }
-    return value2;
+    return value;
   }
-  function requireColorLike(value2, property) {
-    if (typeof value2 === "string") {
-      return value2;
+  function requireColorLike(value, property) {
+    if (typeof value === "string") {
+      return value;
     }
-    const array = requireNumberArray(value2, property);
+    const array = requireNumberArray(value, property);
     const length = array.length;
     if (length < 3 || length > 4) {
       throw new Error(`Expected a color with 3 or 4 values for ${property}`);
     }
     return array;
   }
-  function requireSize(value2, property) {
-    const size2 = requireNumberArray(value2, property);
+  function requireSize(value, property) {
+    const size2 = requireNumberArray(value, property);
     if (size2.length !== 2) {
       throw new Error(`Expected an array of two numbers for ${property}`);
     }
     return size2;
   }
-  function requireSizeLike(value2, property) {
-    if (typeof value2 === "number") {
-      return value2;
+  function requireSizeLike(value, property) {
+    if (typeof value === "number") {
+      return value;
     }
-    return requireSize(value2, property);
+    return requireSize(value, property);
   }
   const Property$2 = {
     RENDER_ORDER: "renderOrder"
@@ -30781,11 +30837,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     });
     return { map: map2 };
   }
-  const _hoisted_1$u = {
+  const _hoisted_1$v = {
     class: "ec-map-shell",
     "data-testid": "map-shell"
   };
-  const _sfc_main$u = /* @__PURE__ */ defineComponent({
+  const _sfc_main$v = /* @__PURE__ */ defineComponent({
     __name: "MapShell",
     props: {
       layers: { default: () => [] },
@@ -30803,14 +30859,14 @@ Expected function or array of functions, received type ${typeof value2}.`
       provide("olMap", mapRef);
       watch(
         map2,
-        (value2) => {
-          mapRef.value = value2;
+        (value) => {
+          mapRef.value = value;
         },
         { immediate: true }
       );
       __expose({ map: map2 });
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("div", _hoisted_1$u, [
+        return openBlock(), createElementBlock("div", _hoisted_1$v, [
           createBaseVNode("div", {
             id: "gpu-map",
             ref_key: "mapEl",
@@ -30870,6 +30926,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     /** Impression carte entre croquis et minimap (CSS order -2). */
     mapPrint: "bottom-left"
   };
+  const ZOOM_IN_LABEL = "Zoomer";
+  const ZOOM_OUT_LABEL = "Dézoomer";
   var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
   function getDefaultExportFromCjs(x) {
     return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -31367,12 +31425,12 @@ Expected function or array of functions, received type ${typeof value2}.`
   if (window.ol && window.ol.control) {
     window.ol.control.GeoportalZoom = GeoportalZoom;
   }
-  const _hoisted_1$t = {
+  const _hoisted_1$u = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$t = /* @__PURE__ */ defineComponent({
+  const _sfc_main$u = /* @__PURE__ */ defineComponent({
     __name: "ZoomControl",
     props: {
       position: { default: CONTROL_POSITIONS.zoom }
@@ -31382,12 +31440,12 @@ Expected function or array of functions, received type ${typeof value2}.`
       useOlControl(
         () => new GeoportalZoom({
           position: props.position,
-          zoomInTipLabel: "Zoom avant",
-          zoomOutTipLabel: "Zoom arrière"
+          zoomInTipLabel: ZOOM_IN_LABEL,
+          zoomOutTipLabel: ZOOM_OUT_LABEL
         })
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$t);
+        return openBlock(), createElementBlock("span", _hoisted_1$u);
       };
     }
   });
@@ -31460,14 +31518,14 @@ Expected function or array of functions, received type ${typeof value2}.`
       container.appendChild(element);
     }
   }
-  const _hoisted_1$s = {
+  const _hoisted_1$t = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
   const LABEL = "Réorienter la carte vers le nord";
   const RESTORE_LABEL = "Revenir à l’orientation précédente";
-  const _sfc_main$s = /* @__PURE__ */ defineComponent({
+  const _sfc_main$t = /* @__PURE__ */ defineComponent({
     __name: "RotateControl",
     setup(__props) {
       const mapRef = inject("olMap", /* @__PURE__ */ shallowRef(null));
@@ -31516,7 +31574,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         { immediate: true }
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$s);
+        return openBlock(), createElementBlock("span", _hoisted_1$t);
       };
     }
   });
@@ -31716,12 +31774,12 @@ Expected function or array of functions, received type ${typeof value2}.`
   if (window.ol && window.ol.control) {
     window.ol.control.GeoportalFullScreen = GeoportalFullScreen;
   }
-  const _hoisted_1$r = {
+  const _hoisted_1$s = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$r = /* @__PURE__ */ defineComponent({
+  const _sfc_main$s = /* @__PURE__ */ defineComponent({
     __name: "FullScreenControl",
     props: {
       position: { default: CONTROL_POSITIONS.fullscreen }
@@ -31738,16 +31796,16 @@ Expected function or array of functions, received type ${typeof value2}.`
         });
       });
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$r);
+        return openBlock(), createElementBlock("span", _hoisted_1$s);
       };
     }
   });
-  const _hoisted_1$q = {
+  const _hoisted_1$r = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$q = /* @__PURE__ */ defineComponent({
+  const _sfc_main$r = /* @__PURE__ */ defineComponent({
     __name: "ScaleLineControl",
     setup(__props) {
       useOlControl(
@@ -31757,7 +31815,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         })
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$q);
+        return openBlock(), createElementBlock("span", _hoisted_1$r);
       };
     }
   });
@@ -31955,20 +32013,12 @@ Expected function or array of functions, received type ${typeof value2}.`
   const MIN_AUTOCOMPLETE_CHARS = 3;
   function installAutocompleteTrim(engine) {
     const original = engine.autocomplete.bind(engine);
-    engine.autocomplete = (value2) => {
-      const text2 = value2.trim();
+    engine.autocomplete = (value) => {
+      const text2 = value.trim();
       if (text2.length < MIN_AUTOCOMPLETE_CHARS) return;
       original(text2);
     };
   }
-  var checkDsfr = function() {
-    var style = getComputedStyle(document.documentElement);
-    var color2 = style.getPropertyValue("--blue-france-sun-113-625");
-    if (color2 === "") {
-      return false;
-    }
-    return true;
-  };
   class ControlExtended extends Control$1 {
     constructor(options) {
       options = options || {};
@@ -32031,7 +32081,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (!ANCHORS.includes(pos.toLowerCase())) {
         return;
       }
-      __privateMethod(this, _PositionFactory_instances, setAnchor_fn).call(this, pos, false);
+      __privateMethod(this, _PositionFactory_instances, setAnchor_fn).call(this, pos);
       if (pos.includes("bottom")) {
         this.container.children["position-container-" + pos].prepend(this.caller.element);
       } else {
@@ -32047,7 +32097,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (!ANCHORS.includes(pos.toLowerCase())) {
         return;
       }
-      __privateMethod(this, _PositionFactory_instances, setAnchor_fn).call(this, pos, true);
+      __privateMethod(this, _PositionFactory_instances, setAnchor_fn).call(this, pos);
     }
   }
   _PositionFactory_instances = new WeakSet();
@@ -32081,37 +32131,14 @@ Expected function or array of functions, received type ${typeof value2}.`
   /**
    * ...
    * @param {*} pos - ...
-   * @param {*} update - ...
    * @todo fonctionnement à tester !
    */
-  setAnchor_fn = function(pos, update) {
+  setAnchor_fn = function(pos) {
     var self2 = this;
-    const position2 = (pos2) => {
-      var element = self2.container.children["position-container-" + pos2];
-      return element.children.length;
-    };
     const sizeW = (pos2) => {
       var element = self2.container.children["position-container-" + pos2];
       var width = element.offsetWidth;
       return width;
-    };
-    const sizeH = (pos2) => {
-      var element = self2.container.children["position-container-" + pos2];
-      var height = element.offsetHeight;
-      if (update) {
-        if (pos2.includes("top")) {
-          height = 0;
-        }
-        for (let index2 = 0; index2 < element.children.length; index2++) {
-          const id2 = element.children[index2].id;
-          if (id2 === self2.caller.element.id) {
-            height = pos2.includes("bottom") ? height - self2.caller.element.offsetHeight : height * -1;
-            break;
-          }
-          height -= element.children[index2].offsetHeight;
-        }
-      }
-      return height;
     };
     const clear2 = (element) => {
       element.style.top = "unset";
@@ -32131,37 +32158,14 @@ Expected function or array of functions, received type ${typeof value2}.`
         return;
       }
       clear2(panel);
+      panel.style.top = "0px";
       switch (pos.toLowerCase()) {
         case "top-left":
-          if (checkDsfr()) {
-            panel.style.top = "0px";
-          } else {
-            panel.style.top = position2(pos) ? sizeH(pos) + "px" : "0px";
-          }
-          panel.style.left = sizeW(pos) + offset2 + "px";
-          break;
         case "bottom-left":
-          if (checkDsfr()) {
-            panel.style.top = "0px";
-          } else {
-            panel.style.bottom = position2(pos) ? sizeH(pos) + "px" : "0px";
-          }
           panel.style.left = sizeW(pos) + offset2 + "px";
           break;
         case "top-right":
-          if (checkDsfr()) {
-            panel.style.top = "0px";
-          } else {
-            panel.style.top = position2(pos) ? sizeH(pos) + "px" : "0px";
-          }
-          panel.style.right = sizeW(pos) + offset2 + "px";
-          break;
         case "bottom-right":
-          if (checkDsfr()) {
-            panel.style.top = "0px";
-          } else {
-            panel.style.bottom = position2(pos) ? sizeH(pos) + "px" : "0px";
-          }
           panel.style.right = sizeW(pos) + offset2 + "px";
           break;
       }
@@ -32192,10 +32196,10 @@ Expected function or array of functions, received type ${typeof value2}.`
     /**
      * @param {GeolocationPositionError} error error object.
      */
-    constructor(error) {
+    constructor(error2) {
       super(GeolocationErrorType.ERROR);
-      this.code = error.code;
-      this.message = error.message;
+      this.code = error2.code;
+      this.message = error2.message;
     }
   }
   class Geolocation extends BaseObject {
@@ -32303,8 +32307,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @private
      * @param {GeolocationPositionError} error error object.
      */
-    positionError_(error) {
-      this.dispatchEvent(new GeolocationError(error));
+    positionError_(error2) {
+      this.dispatchEvent(new GeolocationError(error2));
     }
     /**
      * Get the accuracy of the position in meters.
@@ -32770,6 +32774,31 @@ Expected function or array of functions, received type ${typeof value2}.`
     getItemTitle(obj) {
       return obj;
     }
+    /**
+     * Retourne un résultat résolu localement pour une saisie, sans appel à un service distant
+     * (ex. couple de coordonnées). Utilisé lors de la validation du formulaire.
+     * Méthode à surcharger dans les services concrets.
+     * @param {String} text Saisie utilisateur
+     * @returns {Object|null} Élément à sélectionner, ou null si aucun résultat local
+     */
+    getDirectResult(text2) {
+      return null;
+    }
+    /**
+     * Indique si un élément sélectionné peut être enregistré dans l'historique de recherche.
+     * Méthode à surcharger dans les services concrets.
+     * @param {Object} item Élément sélectionné
+     * @returns {Boolean} true si l'élément peut être historisé
+     */
+    isHistorizable(item) {
+      return true;
+    }
+    /**
+     * Invalide les requêtes en cours : leurs réponses ultérieures seront ignorées.
+     * Méthode à surcharger dans les services concrets.
+     */
+    cancel() {
+    }
   }
   if (window.ol) {
     if (!window.ol.service) {
@@ -32798,9 +32827,9 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @override
      * @param {String} value Valeur à compléter
      */
-    autocomplete(value2) {
+    autocomplete(value) {
       this._autocompleteLocations = [];
-      const rex = new RegExp(value2, "i");
+      const rex = new RegExp(value, "i");
       (this._searchTab || []).forEach((city) => {
         if (rex.test(city.toLowerCase())) {
           this._autocompleteLocations.push(city);
@@ -32953,6 +32982,7 @@ Expected function or array of functions, received type ${typeof value2}.`
   const history = "fr-icon-history-line";
   const defaultIcon = "fr-icon-map-pin-2-line";
   const typeClasses = {
+    "Coordinates": "fr-icon-compass-3-line",
     "StreetAddress": "fr-icon-map-pin-2-line",
     "PositionOfInterest": {
       "administratif": "fr-icon-france-line",
@@ -33055,12 +33085,15 @@ Expected function or array of functions, received type ${typeof value2}.`
     _initEvents(options) {
       if (this.searchService.get("autocomplete") !== false) {
         this.input.addEventListener("input", (function(e2) {
-          if (e2.target.value.length > 0) {
+          const value = e2.target.value;
+          if (value) {
             e2.target.dataset.erase = true;
           } else {
             delete e2.target.dataset.erase;
           }
-          if (!e2.target.value) {
+          if (e2.isTrusted) {
+            this._onUserInput(value, options);
+          } else if (!value) {
             this.showHistoric();
           }
         }).bind(this));
@@ -33105,23 +33138,29 @@ Expected function or array of functions, received type ${typeof value2}.`
               }
               this.input.dispatchEvent(new Event("input"));
               break;
-            default:
-              if (e2.target.value.length && e2.target.value.length >= options.minChars && e2.target.value !== this._currentValue) {
-                this.autocomplete(e2.target.value);
-              }
-              break;
           }
-          this._currentValue = e2.target.value;
         }).bind(this), false);
       }
       this.container.addEventListener("submit", (function(e2) {
         e2.preventDefault();
         const list = Array.from(this.autocompleteList.querySelectorAll("li"));
+        if (!list.some((li2) => li2.classList.contains("active"))) {
+          const direct = this.searchService.getDirectResult(this.input.value);
+          if (direct) {
+            clearTimeout(this._completeDelay);
+            this.searchService.cancel();
+            this.select(direct);
+            this.search({
+              location: direct
+            });
+            return false;
+          }
+        }
         if (e2 && e2.submitter && e2.submitter.type === "submit") {
           let input = e2.target.querySelector("input");
-          const value2 = input.value;
-          if (value2 && isException(value2)) {
-            const params2 = getExceptionParams(value2);
+          const value = input.value;
+          if (value && isException(value)) {
+            const params2 = getExceptionParams(value);
             this.search({
               "index": "poi",
               // HACK permet de rechercher les communes avec des noms courts (ex. "By")
@@ -33132,7 +33171,7 @@ Expected function or array of functions, received type ${typeof value2}.`
             });
             return false;
           }
-          if (value2.length < options.minChars) {
+          if (value.length < options.minChars) {
             return false;
           }
         }
@@ -33294,6 +33333,42 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
     /**
+     * Analyse la saisie après chaque modification du contenu par l'utilisateur :
+     * - résultat résolu localement (ex. coordonnées) : suggestion immédiate, prioritaire sur
+     *   les services distants dont les requêtes en cours sont ignorées ;
+     * - sinon, à partir de `minChars` : autocomplétion classique du service ;
+     * - sinon : la liste est vidée (ou l'historique affiché si le champ est vide)
+     *   et les requêtes en cours sont ignorées.
+     * @private
+     * @param {String} value Contenu du champ
+     * @param {SearchEngineBaseOptions} options Options du constructeur
+     */
+    _onUserInput(value, options) {
+      if (value && typeof this.searchService.getDirectResult === "function" && this.searchService.getDirectResult(value)) {
+        clearTimeout(this._completeDelay);
+        this._directListShown = true;
+        this.searchService.autocomplete(value);
+        return;
+      }
+      if (this._directListShown) {
+        this._directListShown = false;
+        this._updateList([]);
+      }
+      if (value && value.length >= options.minChars) {
+        this.autocomplete(value);
+        return;
+      }
+      clearTimeout(this._completeDelay);
+      if (typeof this.searchService.cancel === "function") {
+        this.searchService.cancel();
+      }
+      if (value) {
+        this._updateList([]);
+      } else {
+        this.showHistoric();
+      }
+    }
+    /**
      * Active ou désactive le contrôle (désactive l'input / bouton).
      * @param {Boolean} active Indique si le contrôle doit être désactivé
      * @returns {void}
@@ -33307,10 +33382,10 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {String} [value] Valeur de l'input
      * @api
      */
-    autocomplete(value2) {
+    autocomplete(value) {
       clearTimeout(this._completeDelay);
       this._completeDelay = setTimeout((function() {
-        this.searchService.autocomplete(value2);
+        this.searchService.autocomplete(value);
       }).bind(this), this.get("triggerDelay") || 100);
     }
     /**
@@ -33341,7 +33416,36 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     onSearch(e2) {
       clearTimeout(this._completeDelay);
+      this._reprojectSearchEvent(e2);
       this.dispatchEvent(e2);
+    }
+    /**
+     * Reprojette les géométries d'un événement de recherche dans la projection de la carte,
+     * lorsque le service précise la projection de ses résultats (`e.projection`).
+     * @private
+     * @param {Object} e Événement de recherche
+     */
+    _reprojectSearchEvent(e2) {
+      const map2 = this.getMap();
+      if (!e2 || !e2.projection || !map2) {
+        return;
+      }
+      const source = get$2(e2.projection);
+      const target2 = map2.getView().getProjection();
+      if (!source || equivalent$1(source, target2)) {
+        return;
+      }
+      const reproject = (feature) => {
+        if (!feature || typeof feature.clone !== "function" || !feature.getGeometry()) {
+          return feature;
+        }
+        const clone2 = feature.clone();
+        clone2.getGeometry().transform(source, target2);
+        return clone2;
+      };
+      e2.result = reproject(e2.result);
+      e2.extent = reproject(e2.extent);
+      e2.projection = target2.getCode();
     }
     /**
      * Callback sur sélection d'un item.
@@ -33353,7 +33457,6 @@ Expected function or array of functions, received type ${typeof value2}.`
       const title2 = this.getItemTitle(item);
       this.input.value = title2;
       this.input.dispatchEvent(new Event("input"));
-      this._currentValue = title2;
       this._updateHistoric(item);
       this._updateList();
       this.dispatchEvent({
@@ -33453,12 +33556,15 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @private
      * @param {Object} value Valeur à ajouter
      */
-    _updateHistoric(value2) {
+    _updateHistoric(value) {
+      if (typeof this.searchService.isHistorizable === "function" && this.searchService.isHistorizable(value) === false) {
+        return;
+      }
       if (this._historic) {
         let index2 = -1;
         for (let i2 = 0; i2 < this._historic.length; i2++) {
           const elem = this._historic[i2];
-          if (this._isEqual(elem, value2)) {
+          if (this._isEqual(elem, value)) {
             index2 = i2;
             break;
           }
@@ -33466,7 +33572,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (index2 !== -1) {
           this._historic.splice(index2, 1);
         }
-        const length = this._historic.unshift(value2);
+        const length = this._historic.unshift(value);
         if (length > this.get("maximumEntries")) {
           this._historic.pop();
         }
@@ -33690,15 +33796,15 @@ Expected function or array of functions, received type ${typeof value2}.`
      *     For internal use, flat coordinates in combination with `layout` are also accepted.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    constructor(coordinates2, layout) {
+    constructor(coordinates2, layout2) {
       super();
       this.flatMidpoint_ = null;
       this.flatMidpointRevision_ = -1;
       this.maxDelta_ = -1;
       this.maxDeltaRevision_ = -1;
-      if (layout !== void 0 && !Array.isArray(coordinates2[0])) {
+      if (layout2 !== void 0 && !Array.isArray(coordinates2[0])) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -33706,7 +33812,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<import("../coordinate.js").Coordinate>} */
           coordinates2,
-          layout
+          layout2
         );
       }
     }
@@ -33934,8 +34040,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 1);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 1);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -33956,7 +34062,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      * @param {Array<number>} [ends] Flat coordinate ends for internal use.
      */
-    constructor(coordinates2, layout, ends) {
+    constructor(coordinates2, layout2, ends) {
       super();
       this.ends_ = [];
       this.maxDelta_ = -1;
@@ -33965,11 +34071,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<Array<import("../coordinate.js").Coordinate>>} */
           coordinates2,
-          layout
+          layout2
         );
-      } else if (layout !== void 0 && ends) {
+      } else if (layout2 !== void 0 && ends) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -33986,8 +34092,8 @@ Expected function or array of functions, received type ${typeof value2}.`
           extend$4(flatCoordinates, lineString.getFlatCoordinates());
           ends2.push(flatCoordinates.length);
         }
-        const layout2 = lineStrings.length === 0 ? this.getLayout() : lineStrings[0].getLayout();
-        this.setFlatCoordinates(layout2, flatCoordinates);
+        const layout3 = lineStrings.length === 0 ? this.getLayout() : lineStrings[0].getLayout();
+        this.setFlatCoordinates(layout3, flatCoordinates);
         this.ends_ = ends2;
       }
     }
@@ -34137,14 +34243,14 @@ Expected function or array of functions, received type ${typeof value2}.`
     getLineStrings() {
       const flatCoordinates = this.flatCoordinates;
       const ends = this.ends_;
-      const layout = this.layout;
+      const layout2 = this.layout;
       const lineStrings = [];
       let offset2 = 0;
       for (let i2 = 0, ii2 = ends.length; i2 < ii2; ++i2) {
         const end = ends[i2];
         const lineString = new LineString(
           flatCoordinates.slice(offset2, end),
-          layout
+          layout2
         );
         lineStrings.push(lineString);
         offset2 = end;
@@ -34247,8 +34353,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 2);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 2);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -34269,11 +34375,11 @@ Expected function or array of functions, received type ${typeof value2}.`
      *     For internal use, flat coordinates in combination with `layout` are also accepted.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    constructor(coordinates2, layout) {
+    constructor(coordinates2, layout2) {
       super();
-      if (layout && !Array.isArray(coordinates2[0])) {
+      if (layout2 && !Array.isArray(coordinates2[0])) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -34281,7 +34387,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<import("../coordinate.js").Coordinate>} */
           coordinates2,
-          layout
+          layout2
         );
       }
     }
@@ -34379,11 +34485,11 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     getPoints() {
       const flatCoordinates = this.flatCoordinates;
-      const layout = this.layout;
+      const layout2 = this.layout;
       const stride = this.stride;
       const points = [];
       for (let i2 = 0, ii2 = flatCoordinates.length; i2 < ii2; i2 += stride) {
-        const point = new Point$1(flatCoordinates.slice(i2, i2 + stride), layout);
+        const point = new Point$1(flatCoordinates.slice(i2, i2 + stride), layout2);
         points.push(point);
       }
       return points;
@@ -34423,8 +34529,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 1);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 1);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -34460,7 +34566,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      * @param {Array<Array<number>>} [endss] Array of ends for internal use with flat coordinates.
      */
-    constructor(coordinates2, layout, endss) {
+    constructor(coordinates2, layout2, endss) {
       super();
       this.endss_ = [];
       this.flatInteriorPointsRevision_ = -1;
@@ -34486,13 +34592,13 @@ Expected function or array of functions, received type ${typeof value2}.`
           extend$4(flatCoordinates, polygon.getFlatCoordinates());
           thisEndss.push(ends);
         }
-        layout = polygons.length === 0 ? this.getLayout() : polygons[0].getLayout();
+        layout2 = polygons.length === 0 ? this.getLayout() : polygons[0].getLayout();
         coordinates2 = flatCoordinates;
         endss = thisEndss;
       }
-      if (layout !== void 0 && endss) {
+      if (layout2 !== void 0 && endss) {
         this.setFlatCoordinates(
-          layout,
+          layout2,
           /** @type {Array<number>} */
           coordinates2
         );
@@ -34501,7 +34607,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.setCoordinates(
           /** @type {Array<Array<Array<import("../coordinate.js").Coordinate>>>} */
           coordinates2,
-          layout
+          layout2
         );
       }
     }
@@ -34769,7 +34875,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      */
     getPolygons() {
-      const layout = this.layout;
+      const layout2 = this.layout;
       const flatCoordinates = this.flatCoordinates;
       const endss = this.endss_;
       const polygons = [];
@@ -34784,7 +34890,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         }
         const polygon = new Polygon(
           flatCoordinates.slice(offset2, end),
-          layout,
+          layout2,
           ends
         );
         polygons.push(polygon);
@@ -34824,8 +34930,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @api
      * @override
      */
-    setCoordinates(coordinates2, layout) {
-      this.setLayout(layout, coordinates2, 3);
+    setCoordinates(coordinates2, layout2) {
+      this.setLayout(layout2, coordinates2, 3);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -35728,30 +35834,30 @@ Expected function or array of functions, received type ${typeof value2}.`
       /** @type {'Point'|'LineString'|'Polygon'|'MultiPoint'|'MultiLineString'|'MultiPolygon'} */
       object.type
     );
-    const layout = object.layout || "XY";
+    const layout2 = object.layout || "XY";
     let geometry;
     switch (type) {
       case "Point":
-        geometry = new Point$1(object.flatCoordinates, layout);
+        geometry = new Point$1(object.flatCoordinates, layout2);
         break;
       case "LineString":
-        geometry = new LineString(object.flatCoordinates, layout);
+        geometry = new LineString(object.flatCoordinates, layout2);
         break;
       case "Polygon":
         geometry = new Polygon(
           object.flatCoordinates,
-          layout,
+          layout2,
           /** @type {Array<number>} */
           object.ends
         );
         break;
       case "MultiPoint":
-        geometry = new MultiPoint(object.flatCoordinates, layout);
+        geometry = new MultiPoint(object.flatCoordinates, layout2);
         break;
       case "MultiLineString":
         geometry = new MultiLineString(
           object.flatCoordinates,
-          layout,
+          layout2,
           /** @type {Array<number>} */
           object.ends
         );
@@ -35759,7 +35865,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       case "MultiPolygon":
         geometry = new MultiPolygon(
           object.flatCoordinates,
-          layout,
+          layout2,
           /** @type {Array<Array<number>>} */
           object.ends
         );
@@ -36595,11 +36701,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         var tabParams = [];
         for (var key2 in params2) {
           if (params2.hasOwnProperty(key2)) {
-            var value2 = params2[key2];
-            if (!value2) {
-              value2 = "";
+            var value = params2[key2];
+            if (!value) {
+              value = "";
             }
-            tabParams.push(key2 + "=" + value2);
+            tabParams.push(key2 + "=" + value);
           }
         }
         myParams = tabParams.join("&");
@@ -36840,9 +36946,9 @@ Expected function or array of functions, received type ${typeof value2}.`
         function cannotReturnOwn() {
           return new TypeError("A promises callback cannot return that same promise.");
         }
-        function tryThen(then$$1, value2, fulfillmentHandler, rejectionHandler) {
+        function tryThen(then$$1, value, fulfillmentHandler, rejectionHandler) {
           try {
-            then$$1.call(value2, fulfillmentHandler, rejectionHandler);
+            then$$1.call(value, fulfillmentHandler, rejectionHandler);
           } catch (e2) {
             return e2;
           }
@@ -36850,15 +36956,15 @@ Expected function or array of functions, received type ${typeof value2}.`
         function handleForeignThenable(promise, thenable, then$$1) {
           asap(function(promise2) {
             var sealed = false;
-            var error = tryThen(then$$1, thenable, function(value2) {
+            var error2 = tryThen(then$$1, thenable, function(value) {
               if (sealed) {
                 return;
               }
               sealed = true;
-              if (thenable !== value2) {
-                resolve2(promise2, value2);
+              if (thenable !== value) {
+                resolve2(promise2, value);
               } else {
-                fulfill(promise2, value2);
+                fulfill(promise2, value);
               }
             }, function(reason) {
               if (sealed) {
@@ -36867,9 +36973,9 @@ Expected function or array of functions, received type ${typeof value2}.`
               sealed = true;
               reject(promise2, reason);
             }, "Settle: " + (promise2._label || " unknown promise"));
-            if (!sealed && error) {
+            if (!sealed && error2) {
               sealed = true;
-              reject(promise2, error);
+              reject(promise2, error2);
             }
           }, promise);
         }
@@ -36879,8 +36985,8 @@ Expected function or array of functions, received type ${typeof value2}.`
           } else if (thenable._state === REJECTED) {
             reject(promise, thenable._result);
           } else {
-            subscribe(thenable, void 0, function(value2) {
-              return resolve2(promise, value2);
+            subscribe(thenable, void 0, function(value) {
+              return resolve2(promise, value);
             }, function(reason) {
               return reject(promise, reason);
             });
@@ -36899,20 +37005,20 @@ Expected function or array of functions, received type ${typeof value2}.`
             }
           }
         }
-        function resolve2(promise, value2) {
-          if (promise === value2) {
+        function resolve2(promise, value) {
+          if (promise === value) {
             reject(promise, selfFulfillment());
-          } else if (objectOrFunction(value2)) {
+          } else if (objectOrFunction(value)) {
             var then$$1 = void 0;
             try {
-              then$$1 = value2.then;
-            } catch (error) {
-              reject(promise, error);
+              then$$1 = value.then;
+            } catch (error2) {
+              reject(promise, error2);
               return;
             }
-            handleMaybeThenable(promise, value2, then$$1);
+            handleMaybeThenable(promise, value, then$$1);
           } else {
-            fulfill(promise, value2);
+            fulfill(promise, value);
           }
         }
         function publishRejection(promise) {
@@ -36921,11 +37027,11 @@ Expected function or array of functions, received type ${typeof value2}.`
           }
           publish(promise);
         }
-        function fulfill(promise, value2) {
+        function fulfill(promise, value) {
           if (promise._state !== PENDING) {
             return;
           }
-          promise._result = value2;
+          promise._result = value;
           promise._state = FULFILLED;
           if (promise._subscribers.length !== 0) {
             asap(publish, promise);
@@ -36969,36 +37075,36 @@ Expected function or array of functions, received type ${typeof value2}.`
           promise._subscribers.length = 0;
         }
         function invokeCallback(settled, promise, callback, detail) {
-          var hasCallback = isFunction2(callback), value2 = void 0, error = void 0, succeeded = true;
+          var hasCallback = isFunction2(callback), value = void 0, error2 = void 0, succeeded = true;
           if (hasCallback) {
             try {
-              value2 = callback(detail);
+              value = callback(detail);
             } catch (e2) {
               succeeded = false;
-              error = e2;
+              error2 = e2;
             }
-            if (promise === value2) {
+            if (promise === value) {
               reject(promise, cannotReturnOwn());
               return;
             }
           } else {
-            value2 = detail;
+            value = detail;
           }
           if (promise._state !== PENDING) ;
           else if (hasCallback && succeeded) {
-            resolve2(promise, value2);
+            resolve2(promise, value);
           } else if (succeeded === false) {
-            reject(promise, error);
+            reject(promise, error2);
           } else if (settled === FULFILLED) {
-            fulfill(promise, value2);
+            fulfill(promise, value);
           } else if (settled === REJECTED) {
-            reject(promise, value2);
+            reject(promise, value);
           }
         }
         function initializePromise(promise, resolver) {
           try {
-            resolver(function resolvePromise(value2) {
-              resolve2(promise, value2);
+            resolver(function resolvePromise(value) {
+              resolve2(promise, value);
             }, function rejectPromise(reason) {
               reject(promise, reason);
             });
@@ -37053,13 +37159,13 @@ Expected function or array of functions, received type ${typeof value2}.`
             var resolve$$1 = c.resolve;
             if (resolve$$1 === resolve$12) {
               var _then = void 0;
-              var error = void 0;
+              var error2 = void 0;
               var didError = false;
               try {
                 _then = entry.then;
               } catch (e2) {
                 didError = true;
-                error = e2;
+                error2 = e2;
               }
               if (_then === then && entry._state !== PENDING) {
                 this._settledAt(entry._state, i2, entry._result);
@@ -37069,7 +37175,7 @@ Expected function or array of functions, received type ${typeof value2}.`
               } else if (c === Promise$1) {
                 var promise = new c(noop2);
                 if (didError) {
-                  reject(promise, error);
+                  reject(promise, error2);
                 } else {
                   handleMaybeThenable(promise, entry, _then);
                 }
@@ -37083,14 +37189,14 @@ Expected function or array of functions, received type ${typeof value2}.`
               this._willSettleAt(resolve$$1(entry), i2);
             }
           };
-          Enumerator2.prototype._settledAt = function _settledAt(state, i2, value2) {
+          Enumerator2.prototype._settledAt = function _settledAt(state, i2, value) {
             var promise = this.promise;
             if (promise._state === PENDING) {
               this._remaining--;
               if (state === REJECTED) {
-                reject(promise, value2);
+                reject(promise, value);
               } else {
-                this._result[i2] = value2;
+                this._result[i2] = value;
               }
             }
             if (this._remaining === 0) {
@@ -37099,8 +37205,8 @@ Expected function or array of functions, received type ${typeof value2}.`
           };
           Enumerator2.prototype._willSettleAt = function _willSettleAt(promise, i2) {
             var enumerator = this;
-            subscribe(promise, void 0, function(value2) {
-              return enumerator._settledAt(FULFILLED, i2, value2);
+            subscribe(promise, void 0, function(value) {
+              return enumerator._settledAt(FULFILLED, i2, value);
             }, function(reason) {
               return enumerator._settledAt(REJECTED, i2, reason);
             });
@@ -37154,9 +37260,9 @@ Expected function or array of functions, received type ${typeof value2}.`
             var promise = this;
             var constructor = promise.constructor;
             if (isFunction2(callback)) {
-              return promise.then(function(value2) {
+              return promise.then(function(value) {
                 return constructor.resolve(callback()).then(function() {
-                  return value2;
+                  return value;
                 });
               }, function(reason) {
                 return constructor.resolve(callback()).then(function() {
@@ -37274,24 +37380,24 @@ Expected function or array of functions, received type ${typeof value2}.`
           this.__call(options).then(function(response) {
             logger2.trace(response);
             settings.onResponse.call(this, response);
-          }).catch(function(error) {
-            settings.onFailure.call(this, error);
+          }).catch(function(error2) {
+            settings.onFailure.call(this, error2);
           });
           break;
         case "json":
           this.__callJSON(options).then(function(response) {
             logger2.trace(response);
             settings.onResponse.call(this, response);
-          }).catch(function(error) {
-            settings.onFailure.call(this, error);
+          }).catch(function(error2) {
+            settings.onFailure.call(this, error2);
           });
           break;
         case "xml":
           this.__callXML(options).then(function(response) {
             logger2.trace(response);
             settings.onResponse.call(this, response);
-          }).catch(function(error) {
-            settings.onFailure.call(this, error);
+          }).catch(function(error2) {
+            settings.onFailure.call(this, error2);
           });
           break;
         default:
@@ -37449,8 +37555,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @return {Object} promise
      */
     __callJSON: function(options) {
-      return this.__call(options).then(JSON.parse).catch(function(error) {
-        console.log("_callJSON failed on : ", options.url, error);
+      return this.__call(options).then(JSON.parse).catch(function(error2) {
+        console.log("_callJSON failed on : ", options.url, error2);
       });
     },
     /**
@@ -37478,8 +37584,8 @@ Expected function or array of functions, received type ${typeof value2}.`
           }
         }
         return xmlDoc;
-      }).catch(function(error) {
-        console.log("__callXML failed on : ", options.url, error);
+      }).catch(function(error2) {
+        console.log("__callXML failed on : ", options.url, error2);
       });
     }
   };
@@ -37733,13 +37839,13 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
   };
-  function ErrorService(error) {
+  function ErrorService(error2) {
     if (!(this instanceof ErrorService)) {
       throw new TypeError("ErrorService constructor cannot be called as a function.");
     }
-    var e2 = error;
-    if (typeof error === "string" || error instanceof String) {
-      this.message = error;
+    var e2 = error2;
+    if (typeof error2 === "string" || error2 instanceof String) {
+      this.message = error2;
       this.status = -1;
       this.type = ErrorService.TYPE_UNKERR;
     } else {
@@ -37760,10 +37866,10 @@ Expected function or array of functions, received type ${typeof value2}.`
       configurable: true
     }
   });
-  const version$3 = "3.4.7";
-  const date = "22/09/2026";
-  const Pkg$1 = {
-    version: version$3,
+  const version$2 = "4.0.0";
+  const date = "03/12/2026";
+  const Pkg = {
+    version: version$2,
     date
   };
   function CommonService(options) {
@@ -37796,11 +37902,11 @@ Expected function or array of functions, received type ${typeof value2}.`
       * @param {Object} error - error
       * @private
       */
-      onFailure: function(error) {
-        if (error.status === 200 || !error.status) {
-          console.log("onFailure : ", error.message);
+      onFailure: function(error2) {
+        if (error2.status === 200 || !error2.status) {
+          console.log("onFailure : ", error2.message);
         } else {
-          console.log("onFailure - Erreur (", error.status, ") : ", error.message);
+          console.log("onFailure - Erreur (", error2.status, ") : ", error2.message);
         }
       }
     };
@@ -37882,11 +37988,11 @@ Expected function or array of functions, received type ${typeof value2}.`
           return onError.call(this, new ErrorService("Analyse de la reponse en échec !?"));
         }
       }
-      function onError(error) {
+      function onError(error2) {
         this.logger.trace("CommonService::onError()");
-        var e2 = error;
+        var e2 = error2;
         if (!(e2 instanceof ErrorService)) {
-          e2 = new ErrorService(error.message);
+          e2 = new ErrorService(error2.message);
         }
         this.options.onFailure.call(this, e2);
       }
@@ -37896,24 +38002,24 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {Function} error - callback
      * @param {Function} success - callback
      */
-    buildRequest: function(error, success) {
+    buildRequest: function(error2, success2) {
       this.logger.error("overwritten method !");
-      if (error) {
-        error.call(this, "This method must be overwritten !");
+      if (error2) {
+        error2.call(this, "This method must be overwritten !");
       }
-      success.call(this, "This method must be overwritten !");
+      success2.call(this, "This method must be overwritten !");
     },
     /**
      * Appel du service
      * @param {Function} error - callback
      * @param {Function} success - callback
      */
-    callService: function(error, success) {
+    callService: function(error2, success2) {
       var strUrlProxified = null;
       var strData = this.request;
       var bUrlProxified = !!(this.options.proxyURL && this.options.protocol === "XHR");
       var requestMetaOptions = {
-        "gp-access-lib": Pkg$1.version
+        "gp-access-lib": Pkg.version
       };
       if (this.options.apiKey) {
         requestMetaOptions.apiKey = this.options.apiKey;
@@ -37961,7 +38067,7 @@ Expected function or array of functions, received type ${typeof value2}.`
             if (response) {
               if (response.http) {
                 if (response.http.status !== 200) {
-                  error.call(self2, new ErrorService({
+                  error2.call(self2, new ErrorService({
                     status: response.http.status,
                     message: response.http.error,
                     type: ErrorService.TYPE_SRVERR
@@ -37977,7 +38083,7 @@ Expected function or array of functions, received type ${typeof value2}.`
                 content2 = response;
               }
             } else {
-              error.call(self2, new ErrorService("Le contenu de la reponse est vide !?"));
+              error2.call(self2, new ErrorService("Le contenu de la reponse est vide !?"));
               return;
             }
           }
@@ -37988,18 +38094,18 @@ Expected function or array of functions, received type ${typeof value2}.`
             }
           }
           self2.response = content2;
-          success.call(self2, content2);
+          success2.call(self2, content2);
         },
         // callback des erreurs
         onFailure: function(e2) {
           self2.logger.trace("callService::onFailure()");
           e2.type = ErrorService.TYPE_SRVERR;
-          error.call(self2, new ErrorService(e2));
+          error2.call(self2, new ErrorService(e2));
         },
         // callback de timeOut
         onTimeOut: function() {
           self2.logger.trace("callService::onTimeOut()");
-          error.call(self2, new ErrorService("TimeOut!"));
+          error2.call(self2, new ErrorService("TimeOut!"));
         }
       };
       Protocol.send(options);
@@ -38009,12 +38115,12 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {Function} error - callback
      * @param {Function} success - callback
      */
-    analyzeResponse: function(error, success) {
+    analyzeResponse: function(error2, success2) {
       this.logger.error("overwritten method !");
-      if (error) {
-        error.call(this, "This method must be overwritten !");
+      if (error2) {
+        error2.call(this, "This method must be overwritten !");
       }
-      success.call(this, "This method must be overwritten !");
+      success2.call(this, "This method must be overwritten !");
     }
   };
   var DefaultUrlService = {
@@ -38445,22 +38551,22 @@ Expected function or array of functions, received type ${typeof value2}.`
     // getter/setter
   });
   Config$1.prototype.constructor = Config$1;
-  Config$1.prototype.buildRequest = function(error, success) {
+  Config$1.prototype.buildRequest = function(error2, success2) {
     this.listConfigUrls = this.options.listConfigUrls;
     if (!this.listConfigUrls) {
-      error.call(this, new Error("url by default not found !"));
+      error2.call(this, new Error("url by default not found !"));
       return;
     }
-    success.call(this, this.listConfigUrls);
+    success2.call(this, this.listConfigUrls);
   };
-  Config$1.prototype.callService = function(error, success) {
+  Config$1.prototype.callService = function(error2, success2) {
     if (this.options.sync) {
-      __callServiceSync.call(this, error, success);
+      __callServiceSync.call(this, error2, success2);
     } else {
-      __callService.call(this, error, success);
+      __callService.call(this, error2, success2);
     }
   };
-  var __callService = function(error, success) {
+  var __callService = function(error2, success2) {
     this.listConfigResults = [];
     let Fetch = null;
     if (typeof window === "undefined") {
@@ -38474,15 +38580,15 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (response.ok) {
           return response.json().then((json) => {
             return json;
-          }).catch((error2) => {
-            throw new Error("Exception Json : " + error2);
+          }).catch((error3) => {
+            throw new Error("Exception Json : " + error3);
           });
         } else {
           throw new Error("Exception HTTP : " + response.status + " (status code) !");
         }
-      }).catch((error2) => {
+      }).catch((error3) => {
         return new Promise((resolve2, reject) => {
-          reject(error2);
+          reject(error3);
         });
       });
     };
@@ -38499,12 +38605,12 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.listConfigResults.push(result);
       });
     }).then(() => {
-      success.call(this, this.listConfigResults);
+      success2.call(this, this.listConfigResults);
     }).catch((e2) => {
-      error.call(this, e2);
+      error2.call(this, e2);
     });
   };
-  var __callServiceSync = function(error, success) {
+  var __callServiceSync = function(error2, success2) {
     this.listConfigResults = [];
     for (var i2 = 0; i2 < this.listConfigUrls.length; i2++) {
       const url = this.listConfigUrls[i2];
@@ -38517,12 +38623,12 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
     if (this.listConfigResults.length !== 0) {
-      success.call(this, this.listConfigResults);
+      success2.call(this, this.listConfigResults);
     } else {
-      error.call(this, new Error("..."));
+      error2.call(this, new Error("..."));
     }
   };
-  Config$1.prototype.analyzeResponse = function(error, success) {
+  Config$1.prototype.analyzeResponse = function(error2, success2) {
     var mergeConfig = function(objects) {
       var allLayersConfig = {};
       var allKeysConfig = {};
@@ -38555,7 +38661,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     };
     var ConfigJSON = mergeConfig(this.listConfigResults);
     if (!ConfigJSON) {
-      error.call(this, new Error("configuration structure not conforme !"));
+      error2.call(this, new Error("configuration structure not conforme !"));
       return;
     }
     var IConfig = new ConfigInterface();
@@ -38572,7 +38678,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     } else {
       scope.Gp.Config = IConfig;
     }
-    success.call(this, scope.Gp.Config);
+    success2.call(this, scope.Gp.Config);
   };
   function AltiRequest(options) {
     if (!(this instanceof AltiRequest)) {
@@ -38787,8 +38893,8 @@ Expected function or array of functions, received type ${typeof value2}.`
         return this._sampling;
       },
       /** setter */
-      set: function(value2) {
-        this._sampling = value2;
+      set: function(value) {
+        this._sampling = value;
       }
     }
   });
@@ -39839,8 +39945,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       var exceptionReport = AltiResponseReader.READERS.exceptionreport(root);
       return exceptionReport;
     } else if (root.nodeName === "error") {
-      var error = AltiResponseReader.READERS.error(root);
-      return error;
+      var error2 = AltiResponseReader.READERS.error(root);
+      return error2;
     } else {
       throw new Error("Erreur lors de la lecture de la réponse : elle n'est pas au format attendu.");
     }
@@ -40055,15 +40161,15 @@ Expected function or array of functions, received type ${typeof value2}.`
     // getter/setter
   });
   Alti.prototype.constructor = Alti;
-  Alti.prototype.buildRequest = function(error, success) {
+  Alti.prototype.buildRequest = function(error2, success2) {
     var options = {
       httpMethod: this.options.httpMethod,
       // callback
       onSuccess: function(result) {
         this.request = result;
-        success.call(this, this.request);
+        success2.call(this, this.request);
       },
-      onError: error,
+      onError: error2,
       scope: this,
       // spécifique au service :
       resource: this.options.resource,
@@ -40076,20 +40182,20 @@ Expected function or array of functions, received type ${typeof value2}.`
     };
     AltiRequestFactory.build(options);
   };
-  Alti.prototype.analyzeResponse = function(error, success) {
+  Alti.prototype.analyzeResponse = function(error2, success2) {
     if (this.response) {
       var options = {
         response: this.response,
         outputFormat: this.options.outputFormat,
         // utile pour parser la string en mode XHR : JSON ou XML !
         rawResponse: this.options.rawResponse,
-        onError: error,
-        onSuccess: success,
+        onError: error2,
+        onSuccess: success2,
         scope: this
       };
       AltiResponseFactory.build(options);
     } else {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
     }
   };
   function GeocodeParamREST(options) {
@@ -40205,9 +40311,15 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     const filters = this.getFilters();
     for (var key2 in filters) {
+      var value = filters[key2];
+      if (key2 === "category") {
+        value = (Array.isArray(value) ? value : [value]).map(function(category) {
+          return '"' + category + '"';
+        }).join(",");
+      }
       map2.push({
         k: key2,
-        v: filters[key2]
+        v: value
       });
     }
     return map2;
@@ -40390,9 +40502,9 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     geocodeResponse.locations.push(location);
   }
-  function _parseError(error) {
+  function _parseError(error2) {
     return {
-      exceptionReport: error
+      exceptionReport: error2
     };
   }
   var GeocodeReponseFactory = {
@@ -40554,7 +40666,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return options;
   };
-  Geocode$1.prototype.buildRequest = function(error, success) {
+  Geocode$1.prototype.buildRequest = function(error2, success2) {
     var options = {
       httpMethod: this.options.httpMethod,
       // options specifiques du service
@@ -40567,20 +40679,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       filters: this.options.filters
     };
     this.request = GeocodeRequestFactory.build(options);
-    !this.request ? error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success.call(this, this.request);
+    !this.request ? error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success2.call(this, this.request);
   };
-  Geocode$1.prototype.analyzeResponse = function(error, success) {
+  Geocode$1.prototype.analyzeResponse = function(error2, success2) {
     if (this.response) {
       var options = {
         response: this.response,
         rawResponse: this.options.rawResponse,
-        onError: error,
-        onSuccess: success,
+        onError: error2,
+        onSuccess: success2,
         scope: this
       };
       GeocodeReponseFactory.build(options);
     } else {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
     }
   };
   function ReverseGeocode(options_) {
@@ -40686,7 +40798,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return options;
   };
-  ReverseGeocode.prototype.buildRequest = function(error, success) {
+  ReverseGeocode.prototype.buildRequest = function(error2, success2) {
     var options = {
       httpMethod: this.options.httpMethod,
       // options specifiques du service
@@ -40699,20 +40811,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       filters: this.options.filters
     };
     this.request = GeocodeRequestFactory.build(options);
-    !this.request ? error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success.call(this, this.request);
+    !this.request ? error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success2.call(this, this.request);
   };
-  ReverseGeocode.prototype.analyzeResponse = function(error, success) {
+  ReverseGeocode.prototype.analyzeResponse = function(error2, success2) {
     if (this.response) {
       var options = {
         response: this.response,
         rawResponse: this.options.rawResponse,
-        onError: error,
-        onSuccess: success,
+        onError: error2,
+        onSuccess: success2,
         scope: this
       };
       GeocodeReponseFactory.build(options);
     } else {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
     }
   };
   ReverseGeocode.prototype.bbox2Json = function(bbox) {
@@ -40932,7 +41044,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return options;
   };
-  AutoComplete.prototype.buildRequest = function(error, success) {
+  AutoComplete.prototype.buildRequest = function(error2, success2) {
     var territory = "";
     if (this.options.territory) {
       territory = this.options.territory;
@@ -40947,20 +41059,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       terr: territory,
       maximumResponses: this.options.maximumResponses
     });
-    !this.request ? error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success.call(this, this.request);
+    !this.request ? error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD"))) : success2.call(this, this.request);
   };
-  AutoComplete.prototype.analyzeResponse = function(error, success) {
+  AutoComplete.prototype.analyzeResponse = function(error2, success2) {
     if (this.response) {
       var options = {
         response: this.response,
         rawResponse: this.options.rawResponse,
-        onSuccess: success,
-        onError: error,
+        onSuccess: success2,
+        onError: error2,
         scope: this
       };
       AutoCompleteResponseFactory.build(options);
     } else {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
     }
   };
   function RouteParamREST(options) {
@@ -41584,7 +41696,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     // getter/setter
   });
   Route.prototype.constructor = Route;
-  Route.prototype.buildRequest = function(error, success) {
+  Route.prototype.buildRequest = function(error2, success2) {
     var options = {
       // spécifique au service
       resource: this.options.resource,
@@ -41603,12 +41715,12 @@ Expected function or array of functions, received type ${typeof value2}.`
     };
     this.request = RouteRequestFactory.build(options);
     if (!this.request) {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_REQUEST_BUILD")));
     } else {
-      success.call(this, this.request);
+      success2.call(this, this.request);
     }
   };
-  Route.prototype.analyzeResponse = function(error, success) {
+  Route.prototype.analyzeResponse = function(error2, success2) {
     if (this.response) {
       var options = {
         distanceUnit: this.options.distanceUnit,
@@ -41617,14 +41729,14 @@ Expected function or array of functions, received type ${typeof value2}.`
         outputFormat: this.options.outputFormat,
         // utile pour parser la string en mode XHR : JSON ou XML !
         rawResponse: this.options.rawResponse,
-        onError: error,
-        onSuccess: success,
+        onError: error2,
+        onSuccess: success2,
         scope: this,
         geometryInInstructions: this.options.geometryInInstructions
       };
       RouteResponseFactory.build(options);
     } else {
-      error.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
+      error2.call(this, new ErrorService(MessagesResources.getMessage("SERVICE_RESPONSE_EMPTY")));
     }
   };
   function ProcessIsoCurveParam(options) {
@@ -42074,7 +42186,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     // getter/setter
   });
   ProcessIsoCurve.prototype.constructor = ProcessIsoCurve;
-  ProcessIsoCurve.prototype.buildRequest = function(error, success) {
+  ProcessIsoCurve.prototype.buildRequest = function(error2, success2) {
     try {
       var oIsoCurve = new ProcessIsoCurveRequest(this.options);
       if (!oIsoCurve.processRequestString()) {
@@ -42082,10 +42194,10 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       this.request = oIsoCurve.requestString;
     } catch (e2) {
-      error.call(this, new ErrorService(e2.message));
+      error2.call(this, new ErrorService(e2.message));
       return;
     }
-    success.call(this, this.request);
+    success2.call(this, this.request);
   };
   ProcessIsoCurve.prototype.analyzeResponse = function(onError, onSuccess) {
     if (this.response) {
@@ -42338,8 +42450,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       processIsoCurveService.call();
     }
   };
-  const servicesVersion = Pkg$1.version;
-  const servicesDate = Pkg$1.date;
+  const servicesVersion = Pkg.version;
+  const servicesDate = Pkg.date;
   var Gp = {};
   Gp.servicesVersion = servicesVersion;
   Gp.servicesDate = servicesDate;
@@ -42429,6 +42541,175 @@ Expected function or array of functions, received type ${typeof value2}.`
       return GeocodeUtils.getSuggestedLocationFreeform(suggestedLocation);
     }
   };
+  const SEPARATORS = {
+    ".": /\s*[,;/]\s*|\s+/g,
+    ",": /\s*[;/]\s*|\s+/g
+  };
+  const FORMATS = ["DMS", "DDM", "DD"];
+  const MIN_INPUT_LENGTH = 3;
+  const MAX_INPUT_LENGTH = 100;
+  function normalize(text2) {
+    return text2.replace(/[\u00A0\u2007\u2009\u200A\u202F]/g, " ").replace(/[\u00BA\u02DA]/g, "°").replace(/[\u2032\u2019\u2018\u00B4`]/g, "'").replace(/[\u2033\u201D\u201C]/g, '"').replace(/''/g, '"').replace(/\u2212/g, "-").replace(/\s+/g, " ").trim().toUpperCase();
+  }
+  function buildPatterns(decimal) {
+    const d = decimal === "." ? "\\." : ",";
+    const prefix = "^(?:([NSEWO])\\s*)?([+-])?\\s*";
+    const suffix = "(?:\\s*([NSEWO]))?$";
+    const deg2 = "(\\d{1,3})";
+    const fraction = `(?:${d}\\d+)?`;
+    return {
+      DMS: new RegExp(`${prefix}${deg2}\\s*°\\s*(\\d{1,2})\\s*'\\s*(\\d{1,2}${fraction})\\s*"?${suffix}`),
+      DDM: new RegExp(`${prefix}${deg2}\\s*°\\s*(\\d{1,2}${fraction})\\s*'?${suffix}`),
+      DD: new RegExp(`${prefix}(\\d{1,3}${fraction})\\s*(°)?${suffix}`)
+    };
+  }
+  const PATTERNS = {
+    ".": buildPatterns("."),
+    ",": buildPatterns(",")
+  };
+  function toNumber$1(value, decimal) {
+    return Number(decimal === "," ? value.replace(",", ".") : value);
+  }
+  function parseValue$1(text2, decimal) {
+    const patterns = PATTERNS[decimal];
+    for (const format of FORMATS) {
+      const match2 = patterns[format].exec(text2);
+      if (!match2) {
+        continue;
+      }
+      const prefixCardinal = match2[1];
+      const sign2 = match2[2];
+      const suffixCardinal = match2[match2.length - 1];
+      if (prefixCardinal && suffixCardinal) {
+        return null;
+      }
+      const cardinal = prefixCardinal || suffixCardinal || null;
+      if (cardinal && sign2 === "-") {
+        return null;
+      }
+      let value;
+      let hasDecimals = false;
+      let hasDegreeSymbol = false;
+      if (format === "DD") {
+        value = toNumber$1(match2[3], decimal);
+        hasDecimals = match2[3].includes(decimal);
+        hasDegreeSymbol = !!match2[4];
+      } else {
+        const degrees = Number(match2[3]);
+        const minutes = toNumber$1(match2[4], decimal);
+        const seconds = format === "DMS" ? toNumber$1(match2[5], decimal) : 0;
+        if (minutes >= 60 || seconds >= 60) {
+          return null;
+        }
+        value = degrees + minutes / 60 + seconds / 3600;
+      }
+      if (!Number.isFinite(value)) {
+        return null;
+      }
+      if (sign2 === "-") {
+        value = -value;
+      }
+      return {
+        value,
+        cardinal,
+        format,
+        hasDecimals,
+        hasDegreeSymbol
+      };
+    }
+    return null;
+  }
+  function isConsistentPair(first, second, explicitSeparator) {
+    if (first.format !== second.format) {
+      return false;
+    }
+    if (!!first.cardinal !== !!second.cardinal) {
+      return false;
+    }
+    if (first.format === "DD") {
+      if (first.hasDegreeSymbol !== second.hasDegreeSymbol) {
+        return false;
+      }
+      if (!first.cardinal && !first.hasDegreeSymbol && !explicitSeparator && !(first.hasDecimals && second.hasDecimals)) {
+        return false;
+      }
+    }
+    return true;
+  }
+  function inBounds(lat, lon) {
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  }
+  function interpretPair(first, second) {
+    const results = [];
+    if (first.cardinal) {
+      const isLat = (c) => c === "N" || c === "S";
+      if (isLat(first.cardinal) === isLat(second.cardinal)) {
+        return results;
+      }
+      const latValue = isLat(first.cardinal) ? first : second;
+      const lonValue = isLat(first.cardinal) ? second : first;
+      const lat = latValue.cardinal === "S" ? -latValue.value : latValue.value;
+      const lon = lonValue.cardinal === "W" || lonValue.cardinal === "O" ? -lonValue.value : lonValue.value;
+      if (inBounds(lat, lon)) {
+        results.push({ lat, lon, order: "cardinal" });
+      }
+      return results;
+    }
+    if (inBounds(first.value, second.value)) {
+      results.push({ lat: first.value, lon: second.value, order: "latlon" });
+    }
+    if (first.value !== second.value && inBounds(second.value, first.value)) {
+      results.push({ lat: second.value, lon: first.value, order: "lonlat" });
+    }
+    return results;
+  }
+  function parseCoordinates(text2) {
+    if (typeof text2 !== "string") {
+      return [];
+    }
+    const normalized = normalize(text2);
+    if (normalized.length < MIN_INPUT_LENGTH || normalized.length > MAX_INPUT_LENGTH) {
+      return [];
+    }
+    const pairs = [];
+    for (const decimal of [".", ","]) {
+      if (decimal === "," && normalized.includes(".")) {
+        continue;
+      }
+      const separator2 = SEPARATORS[decimal];
+      separator2.lastIndex = 0;
+      let match2;
+      while ((match2 = separator2.exec(normalized)) !== null) {
+        const left = normalized.slice(0, match2.index);
+        const right = normalized.slice(match2.index + match2[0].length);
+        if (!left || !right) {
+          continue;
+        }
+        const first2 = parseValue$1(left, decimal);
+        const second2 = first2 ? parseValue$1(right, decimal) : null;
+        if (first2 && second2 && isConsistentPair(first2, second2, match2[0].trim() !== "")) {
+          pairs.push([first2, second2]);
+        }
+      }
+    }
+    const distinct = new Set(pairs.map(([a3, b]) => `${a3.value}|${a3.cardinal}|${b.value}|${b.cardinal}`));
+    if (distinct.size !== 1) {
+      return [];
+    }
+    const [first, second] = pairs[0];
+    return interpretPair(first, second).map((result) => ({
+      ...result,
+      format: first.format
+    }));
+  }
+  function formatDegrees(value, precision) {
+    return `${Number(value.toFixed(precision))}°`;
+  }
+  function formatCoordinateLabel(coordinate, options) {
+    const precision = 6;
+    const label = `Latitude ${formatDegrees(coordinate.lat, precision)}, Longitude ${formatDegrees(coordinate.lon, precision)}`;
+    return coordinate.order === "lonlat" ? `${label}` : label;
+  }
   let m_suggestions = [];
   let controller = new AbortController();
   let m_index = "geoplateforme";
@@ -42538,7 +42819,7 @@ Expected function or array of functions, received type ${typeof value2}.`
   };
   const unique = () => {
     return m_suggestions.filter(
-      (value2, index2, self2) => index2 === self2.findIndex((t) => t.service === value2.service && t.name === value2.name && t.title === value2.title && t.description === value2.description)
+      (value, index2, self2) => index2 === self2.findIndex((t) => t.service === value.service && t.name === value.name && t.title === value.title && t.description === value.description)
     );
   };
   const clear = () => {
@@ -42572,38 +42853,38 @@ Expected function or array of functions, received type ${typeof value2}.`
       return o.title;
     });
   };
-  const setIndex = (value2) => {
-    m_index = value2;
+  const setIndex = (value) => {
+    m_index = value;
   };
-  const setFields = (value2) => {
-    m_fields = value2;
+  const setFields = (value) => {
+    m_fields = value;
   };
-  const setSuggestions = (value2) => {
-    m_suggestions = value2;
+  const setSuggestions = (value) => {
+    m_suggestions = value;
   };
-  const setSize = (value2) => {
-    m_size = parseInt(value2);
+  const setSize = (value) => {
+    m_size = parseInt(value);
   };
-  const setUrl = (value2) => {
-    m_url = String(value2 ?? "");
+  const setUrl = (value) => {
+    m_url = String(value ?? "");
   };
-  const setMaximumResponses = (value2) => {
-    m_maximumResponses = parseInt(value2);
+  const setMaximumResponses = (value) => {
+    m_maximumResponses = parseInt(value);
   };
-  const setFiltersByService = (value2) => {
-    m_filterByService = value2 === "" ? [] : value2.split(",");
+  const setFiltersByService = (value) => {
+    m_filterByService = value === "" ? [] : value.split(",");
   };
-  const setFiltersByProjection = (value2) => {
-    m_filterByProjection = value2 === "" ? [] : value2.split(",");
+  const setFiltersByProjection = (value) => {
+    m_filterByProjection = value === "" ? [] : value.split(",");
   };
-  const setFiltersByLayerPriority = (value2) => {
-    m_filterByLayerPriority = value2 === "" ? [] : value2.split(",");
+  const setFiltersByLayerPriority = (value) => {
+    m_filterByLayerPriority = value === "" ? [] : value.split(",");
   };
-  const setFilterWMTSPriority = (value2) => {
-    m_filterWMTSPriority = value2;
+  const setFilterWMTSPriority = (value) => {
+    m_filterWMTSPriority = value;
   };
-  const setFilterTMS = (value2) => {
-    m_filterTMS = value2;
+  const setFilterTMS = (value) => {
+    m_filterTMS = value;
   };
   const Search = {
     target,
@@ -42670,6 +42951,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         }
       };
       Helper$1.mergeParams(this.options, options);
+      this._coordinateDetection = this._normalizeCoordinateDetection(options ? options.coordinateDetection : null);
+      this._requestVersions = {
+        autocomplete: 0,
+        search: 0
+      };
       if (this.options.searchOptions) {
         if (this.options.searchOptions.serviceOptions) {
           if (this.options.searchOptions.serviceOptions.serverUrl) {
@@ -42718,15 +43004,145 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @override
      * @param {String} value Texte à envoyer
      */
-    autocomplete(value2) {
-      if (!value2) {
+    autocomplete(value) {
+      if (!value) {
         return;
       }
-      this._currentGeocodingLocation = value2;
+      const coordinates2 = this._detectCoordinates(value);
+      if (coordinates2.length) {
+        this.cancel();
+        this._currentGeocodingLocation = value;
+        this._autocompleteLocations = coordinates2;
+        this.dispatchEvent({
+          type: this.AUTOCOMPLETE_EVENT,
+          result: this._autocompleteLocations
+        });
+        return;
+      }
+      this._currentGeocodingLocation = value;
+      this._requestVersions.autocomplete += 1;
       this._requestAutoComplete({
-        text: value2,
-        onSuccess: this._onSuccessAutoComplete.bind(this),
-        onFailure: this._onFailureAutoComplete.bind(this)
+        text: value,
+        onSuccess: this._ignoreIfStale("autocomplete", this._onSuccessAutoComplete),
+        onFailure: this._ignoreIfStale("autocomplete", (error2) => this._onFailureAutoComplete(error2, value))
+      });
+    }
+    /**
+     * Enveloppe un callback de requête pour qu'il soit ignoré si une requête plus récente
+     * du même type a été lancée entre-temps, ou si `cancel()` a été appelé.
+     * @private
+     * @param {"autocomplete"|"search"} kind Type de requête
+     * @param {Function} callback Callback à protéger (appelé avec `this` = le service)
+     * @returns {Function} Callback qui ne s'exécute que si la réponse est toujours d'actualité
+     */
+    _ignoreIfStale(kind, callback) {
+      const version2 = this._requestVersions[kind];
+      return (...args) => {
+        if (version2 === this._requestVersions[kind]) {
+          callback.apply(this, args);
+        }
+      };
+    }
+    /**
+     * Annule le géocodage de repli programmé (option triggerGeocode) s'il n'a pas encore démarré.
+     * @private
+     */
+    _clearScheduledGeocode() {
+      if (this._triggerHandler) {
+        clearTimeout(this._triggerHandler);
+        this._triggerHandler = null;
+        logger$4.warn("Cancel the scheduled geocode request !");
+      }
+    }
+    /**
+     * Normalise l'option de détection des coordonnées.
+     * @private
+     * @param {Boolean|CoordinateDetectionOptions} option Option fournie
+     * @returns {Object} Option normalisée ({active: Boolean, zoom: Number|Function})
+     */
+    _normalizeCoordinateDetection(option) {
+      const DEFAULT_ZOOM = 15;
+      if (option === true) {
+        return { active: true, zoom: DEFAULT_ZOOM };
+      }
+      if (option && typeof option === "object" && option.active !== false) {
+        const zoom = typeof option.zoom === "number" || typeof option.zoom === "function" ? option.zoom : DEFAULT_ZOOM;
+        return { active: true, zoom };
+      }
+      return { active: false, zoom: DEFAULT_ZOOM };
+    }
+    /**
+     * Invalide les réponses des requêtes GPF en cours (autocomplétion, géocodage de repli et recherche)
+     * en changeant leur version. Les requêtes réseau ne sont pas nécessairement annulées.
+     * Annule également le géocodage différé s'il n'a pas encore démarré.
+     * @override
+     */
+    cancel() {
+      this._requestVersions.autocomplete += 1;
+      this._requestVersions.search += 1;
+      this._clearScheduledGeocode();
+    }
+    /**
+     * Détecte localement un couple de coordonnées dans la saisie.
+     * @private
+     * @param {String} text Saisie utilisateur
+     * @returns {Array<AutocompleteResult>} Suggestions locales (vide si non reconnu ou détection inactive)
+     */
+    _detectCoordinates(text2) {
+      if (!this._coordinateDetection.active || typeof text2 !== "string") {
+        return [];
+      }
+      return parseCoordinates(text2).map((coordinate) => {
+        return {
+          type: "Coordinates",
+          fullText: formatCoordinateLabel(coordinate),
+          position: {
+            x: coordinate.lon,
+            y: coordinate.lat
+          }
+        };
+      });
+    }
+    /**
+     * Retourne la première interprétation de la saisie en tant que coordonnées.
+     * @override
+     * @param {String} text Saisie utilisateur
+     * @returns {AutocompleteResult|null} Suggestion locale, ou null
+     */
+    getDirectResult(text2) {
+      const coordinates2 = this._detectCoordinates(text2);
+      return coordinates2.length ? coordinates2[0] : null;
+    }
+    /**
+     * Les coordonnées ne sont pas enregistrées dans l'historique.
+     * @override
+     * @param {AutocompleteResult} item Élément sélectionné
+     * @returns {Boolean} false pour des coordonnées
+     */
+    isHistorizable(item) {
+      return !(item && item.type === "Coordinates");
+    }
+    /**
+     * Recherche locale d'un couple de coordonnées : aucun appel aux services GPF.
+     * @private
+     * @param {AutocompleteResult} location Suggestion de type "Coordinates"
+     */
+    _searchCoordinates(location) {
+      this.cancel();
+      const lon = location.position.x;
+      const lat = location.position.y;
+      const label = formatCoordinateLabel({ lon, lat });
+      this._currentGeocodingLocation = label;
+      this._locations = [];
+      const feature = new Feature({ geometry: new Point$1([lon, lat]) });
+      feature.set("infoPopup", label);
+      this.dispatchEvent({
+        type: this.SEARCH_EVENT,
+        result: feature,
+        extent: null,
+        projection: "EPSG:4326",
+        zoom: this._coordinateDetection.zoom,
+        nbResults: 1
       });
     }
     /**
@@ -42793,11 +43209,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         if (_maximumEntries) {
           this._autocompleteLocations = this._autocompleteLocations.slice(0, _maximumEntries);
         }
-        if (this._triggerHandler) {
-          clearTimeout(this._triggerHandler);
-          this._triggerHandler = null;
-          logger$4.warn("Cancel a geocode request !");
-        }
+        this._clearScheduledGeocode();
         this.dispatchEvent({
           type: this.AUTOCOMPLETE_EVENT,
           result: this._autocompleteLocations
@@ -42807,11 +43219,12 @@ Expected function or array of functions, received type ${typeof value2}.`
     /**
      * Fonction appelée en cas d'erreur sur le service d'autocomplétion
      * @param {ErrorService} error Erreur renvoyée par le service
+     * @param {String} [value] Texte saisi ayant donné lieu à l'autocomplétion
      */
-    _onFailureAutoComplete(error) {
+    _onFailureAutoComplete(error2, value) {
       let _triggerGeocode = this.options.autocompleteOptions.triggerGeocode;
       let _triggerDelay = this.options.autocompleteOptions.triggerDelay;
-      let onSuccess = function(results) {
+      const onSuccess = this._ignoreIfStale("autocomplete", function(results) {
         logger$4.log("request from Geocoding", results);
         if (results) {
           this._clearResults();
@@ -42830,29 +43243,25 @@ Expected function or array of functions, received type ${typeof value2}.`
           type: this.AUTOCOMPLETE_EVENT,
           result: this._autocompleteLocations
         });
-      };
+      });
       this._clearResults();
-      logger$4.log(error.message);
-      if (error.message === "No suggestion matching the search" && _triggerGeocode) {
-        if (this._triggerHandler) {
-          clearTimeout(this._triggerHandler);
-          logger$4.warn("Cancel the last geocode request !");
-        }
-        this._triggerHandler = setTimeout(
-          function() {
-            logger$4.warn("Launch a geocode request !");
-            this._requestGeocoding({
-              location: value,
-              // callback onSuccess
-              onSuccess: onSuccess.bind(this),
-              // callback onFailure
-              onFailure: function(error2) {
-                logger$4.log(error2.message);
-              }
-            });
-          },
-          _triggerDelay
-        );
+      logger$4.log(error2.message);
+      if (error2.message === "No suggestion matching the search" && _triggerGeocode && value) {
+        this._clearScheduledGeocode();
+        const launchGeocode = this._ignoreIfStale("autocomplete", function() {
+          logger$4.warn("Launch a geocode request !");
+          this._requestGeocoding({
+            location: value,
+            onSuccess,
+            onFailure: function(error3) {
+              logger$4.log(error3.message);
+            }
+          });
+        });
+        this._triggerHandler = setTimeout(() => {
+          this._triggerHandler = null;
+          launchGeocode();
+        }, _triggerDelay);
       }
     }
     /**
@@ -42891,7 +43300,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         q: GeocodeUtils.getSuggestedLocationQuery(suggestedLocation),
         index: suggestedLocation.type,
         // callback onSuccess
-        onSuccess: function(response) {
+        onSuccess: this._ignoreIfStale("autocomplete", function(response) {
           logger$4.log("request from Geocoding (coordinates null)", response);
           if (response.locations && response.locations.length !== 0 && response.locations[0].position) {
             if (context._suggestedLocations && context._suggestedLocations[i2]) {
@@ -42903,13 +43312,13 @@ Expected function or array of functions, received type ${typeof value2}.`
               context._fillAutoCompletedLocationListContainer(context._locationsToBeDisplayed);
             }
           }
-        },
+        }),
         // callback onFailure
-        onFailure: function() {
+        onFailure: this._ignoreIfStale("autocomplete", function() {
           if (context._suggestedLocations && context._suggestedLocations[i2]) {
             context._createAutoCompletedLocationElement(context._suggestedLocations[i2], i2);
           }
-        }
+        })
       });
     }
     _clearResults() {
@@ -42929,6 +43338,18 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (location === void 0) {
         return;
       }
+      if (location && typeof location === "object" && location.type === "Coordinates" && location.position) {
+        this._searchCoordinates(location);
+        return;
+      }
+      if (typeof location === "string") {
+        const direct = this.getDirectResult(location);
+        if (direct) {
+          this._searchCoordinates(direct);
+          return;
+        }
+      }
+      this._requestVersions.search += 1;
       let label;
       let query = null;
       let index2 = this.get("index");
@@ -42975,8 +43396,8 @@ Expected function or array of functions, received type ${typeof value2}.`
         returnTrueGeometry: truegeometry,
         location: query,
         filters,
-        onSuccess: this._onSuccessSearch.bind(this),
-        onFailure: this._onFailureSearch.bind(this, location)
+        onSuccess: this._ignoreIfStale("search", this._onSuccessSearch),
+        onFailure: this._ignoreIfStale("search", (error2) => this._onFailureSearch(location, error2))
       });
       if (label.includes("**")) {
         this._currentGeocodingLocation = label.replace("**", "");
@@ -43034,6 +43455,9 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {Number} index Index of the result
      * @returns {Object} Object containing feature and extent (if any)
      */
+    // TODO : ne plus convertir en dur vers EPSG:3857 ; renvoyer du EPSG:4326 et ajouter
+    // `projection : "EPSG:4326"` à l'événement, comme _searchCoordinates (reprojection par
+    // SearchEngineBase._reprojectSearchEvent). Appelant à adapter : LocationAdvancedSearch.
     getResultFeatures(index2) {
       let location = this.getResult(index2);
       if (!location) {
@@ -43097,13 +43521,13 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {AutocompleteResult} location Localisation de l'autocomplétion.
      * @param {ErrorService} error Erreur renvoyée par le service.
      */
-    _onFailureSearch(location, error) {
-      logger$4.warn(error);
+    _onFailureSearch(location, error2) {
+      logger$4.warn(error2);
       if (!location || !location.position) {
         this.dispatchEvent({
           type: this.ERROR_EVENT,
           location,
-          error
+          error: error2
         });
         return;
       }
@@ -43177,32 +43601,30 @@ Expected function or array of functions, received type ${typeof value2}.`
   if (window.ol && window.ol.control) {
     window.ol.control.SearchEngineGeocodeIGN = SearchEngineGeocodeIGN;
   }
-  /*! @license DOMPurify 3.5.0 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.0/LICENSE */
+  /*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */
   function _arrayLikeToArray(r, a3) {
     (null == a3 || a3 > r.length) && (a3 = r.length);
     for (var e2 = 0, n = Array(a3); e2 < a3; e2++) n[e2] = r[e2];
     return n;
   }
-  function _arrayWithHoles(r) {
-    if (Array.isArray(r)) return r;
-  }
-  function _iterableToArrayLimit(r, l) {
-    var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
-    if (null != t) {
-      var e2, n, i2, u2, a3 = [], f2 = true, o = false;
+  function _iterableToArrayLimit(r, t) {
+    var e2 = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
+    if (Array.isArray(r) && (null == e2 || e2 === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e2 === []["@@iterator"])) return r;
+    if (null != e2) {
+      var l, n, i2, a3, u2 = [], o = true, f2 = false;
       try {
-        if (i2 = (t = t.call(r)).next, 0 === l) ;
-        else for (; !(f2 = (e2 = i2.call(t)).done) && (a3.push(e2.value), a3.length !== l); f2 = true) ;
+        if (i2 = (e2 = e2.call(r)).next, 0 === t) ;
+        else for (; !(o = (l = i2.call(e2)).done) && (u2.push(l.value), u2.length !== t); o = true) ;
       } catch (r2) {
-        o = true, n = r2;
+        f2 = true, n = r2;
       } finally {
         try {
-          if (!f2 && null != t.return && (u2 = t.return(), Object(u2) !== u2)) return;
+          if (!o && null != e2.return && (a3 = e2.return(), Object(a3) !== a3)) return;
         } finally {
-          if (o) throw n;
+          if (f2) throw n;
         }
       }
-      return a3;
+      return u2;
     }
   }
   function _nonIterableRest() {
@@ -43210,7 +43632,7 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
   function _slicedToArray(r, e2) {
-    return _arrayWithHoles(r) || _iterableToArrayLimit(r, e2) || _unsupportedIterableToArray(r, e2) || _nonIterableRest();
+    return _iterableToArrayLimit(r, e2) || _unsupportedIterableToArray(r, e2) || _nonIterableRest();
   }
   function _unsupportedIterableToArray(r, a3) {
     if (r) {
@@ -43272,9 +43694,9 @@ Expected function or array of functions, received type ${typeof value2}.`
   const objectHasOwnProperty = unapply(Object.prototype.hasOwnProperty);
   const objectToString = unapply(Object.prototype.toString);
   const regExpTestRaw = RegExp.prototype.test;
-  const regExpTest = function regExpTest2(regExp, value2) {
+  const regExpTest = function regExpTest2(regExp, value) {
     if (regExp instanceof RegExp) regExp.lastIndex = 0;
-    return apply(regExpTestRaw, regExp, [value2]);
+    return apply(regExpTestRaw, regExp, [value]);
   };
   const typeErrorCreate = unconstruct(TypeError);
   function unapply(func) {
@@ -43316,11 +43738,11 @@ Expected function or array of functions, received type ${typeof value2}.`
     for (const _ref2 of entries(object)) {
       var _ref3 = _slicedToArray(_ref2, 2);
       const property = _ref3[0];
-      const value2 = _ref3[1];
+      const value = _ref3[1];
       if (objectHasOwnProperty(object, property)) {
-        if (arrayIsArray(value2)) newObject[property] = cleanArray(value2);
-        else if (value2 && typeof value2 === "object" && value2.constructor === Object) newObject[property] = clone$1(value2);
-        else newObject[property] = value2;
+        if (arrayIsArray(value)) newObject[property] = cleanArray(value);
+        else if (value && typeof value === "object" && value.constructor === Object) newObject[property] = clone$1(value);
+        else newObject[property] = value;
       }
     }
     return newObject;
@@ -43332,33 +43754,33 @@ Expected function or array of functions, received type ${typeof value2}.`
     while (l--) newSet[keys[l]] = set2[keys[l]];
     return newSet;
   }
-  function stringifyValue(value2) {
-    switch (typeof value2) {
+  function stringifyValue(value) {
+    switch (typeof value) {
       case "string":
-        return value2;
+        return value;
       case "number":
-        return numberToString(value2);
+        return numberToString(value);
       case "boolean":
-        return booleanToString(value2);
+        return booleanToString(value);
       case "bigint":
-        return bigintToString ? bigintToString(value2) : "0";
+        return bigintToString ? bigintToString(value) : "0";
       case "symbol":
-        return symbolToString ? symbolToString(value2) : "Symbol()";
+        return symbolToString ? symbolToString(value) : "Symbol()";
       case "undefined":
-        return objectToString(value2);
+        return objectToString(value);
       case "function":
       case "object": {
-        if (value2 === null) return objectToString(value2);
-        const valueAsRecord = value2;
+        if (value === null) return objectToString(value);
+        const valueAsRecord = value;
         const valueToString = lookupGetter(valueAsRecord, "toString");
         if (typeof valueToString === "function") {
           const stringified = valueToString(valueAsRecord);
           return typeof stringified === "string" ? stringified : objectToString(stringified);
         }
-        return objectToString(value2);
+        return objectToString(value);
       }
       default:
-        return objectToString(value2);
+        return objectToString(value);
     }
   }
   function lookupGetter(object, prop) {
@@ -43383,10 +43805,10 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return null;
   }
-  function isRegex(value2) {
-    if (!value2) return false;
+  function isRegex(value) {
+    if (!value) return false;
     try {
-      regExpTest(value2, "");
+      regExpTest(value, "");
       return true;
     } catch (_unused) {
       return false;
@@ -44135,13 +44557,13 @@ Expected function or array of functions, received type ${typeof value2}.`
     return objectHasOwnProperty(cfg, key2) && arrayIsArray(cfg[key2]) ? addToSet(options.base ? cloneSet(options.base) : {}, cfg[key2], options.transform) : fallback;
   };
   const _resolveObjectOption = function _resolveObjectOption2(cfg, key2, fallback) {
-    const value2 = objectHasOwnProperty(cfg, key2) ? cfg[key2] : void 0;
-    return value2 && typeof value2 === "object" ? clone$1(value2) : fallback;
+    const value = objectHasOwnProperty(cfg, key2) ? cfg[key2] : void 0;
+    return value && typeof value === "object" ? clone$1(value) : fallback;
   };
   function createDOMPurify() {
     let window2 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : getGlobal();
     const DOMPurify = (root) => createDOMPurify(root);
-    DOMPurify.version = "3.5.0";
+    DOMPurify.version = "3.5.1";
     DOMPurify.removed = [];
     if (!window2 || !window2.document || window2.document.nodeType !== NODE_TYPE.document || !window2.Element) {
       DOMPurify.isSupported = false;
@@ -44150,9 +44572,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     let document2 = window2.document;
     const originalDocument = document2;
     const currentScript = originalDocument.currentScript;
-    const HTMLTemplateElement = window2.HTMLTemplateElement, Node2 = window2.Node, Element2 = window2.Element, NodeFilter = window2.NodeFilter, DOMParser2 = window2.DOMParser, trustedTypes = window2.trustedTypes;
+    const HTMLTemplateElement = window2.HTMLTemplateElement, Node2 = window2.Node, Element2 = window2.Element, NodeFilter = window2.NodeFilter, DOMParser2 = window2.DOMParser, MutationObserver2 = window2.MutationObserver, trustedTypes = window2.trustedTypes;
     const ElementPrototype = Element2.prototype;
-    const cloneNode = lookupGetter(ElementPrototype, "cloneNode");
     const remove2 = lookupGetter(ElementPrototype, "remove");
     const removeChild = lookupGetter(ElementPrototype, "removeChild");
     const removeAttributeNode = lookupGetter(ElementPrototype, "removeAttributeNode");
@@ -44480,9 +44901,9 @@ Expected function or array of functions, received type ${typeof value2}.`
         trustedTypesPolicy = cfg.TRUSTED_TYPES_POLICY;
         try {
           emptyHTML = _createTrustedHTML("");
-        } catch (error) {
+        } catch (error2) {
           trustedTypesPolicy = previousTrustedTypesPolicy;
-          throw error;
+          throw error2;
         }
       } else if (cfg.TRUSTED_TYPES_POLICY === null) {
         trustedTypesPolicy = void 0;
@@ -44622,6 +45043,24 @@ Expected function or array of functions, received type ${typeof value2}.`
       }, true);
       return nodes;
     };
+    const _observeMirrorTargets = function _observeMirrorTargets2(before) {
+      let observer = null;
+      if (!MutationObserver2) return observer;
+      arrayForEach(before, (node) => {
+        if (_readNodeType(node) === NODE_TYPE.element && transformCaseFunc(_readNodeName(node)) === "selectedcontent") {
+          observer = observer || new MutationObserver2(() => void 0);
+          observer.observe(node, { childList: true });
+        }
+      });
+      return observer;
+    };
+    const _neutralizeMirrorCopies = function _neutralizeMirrorCopies2(observer) {
+      arrayForEach(observer.takeRecords(), (record) => {
+        arrayForEach(record.addedNodes, _neutralizeSubtree);
+        arrayForEach(record.removedNodes, _neutralizeSubtree);
+      });
+      observer.disconnect();
+    };
     const _neutralizeEscapedElements = function _neutralizeEscapedElements2(root, before) {
       const reachable = setCreate();
       arrayForEach(_collectLiveNodes(root), (node) => {
@@ -44755,11 +45194,11 @@ Expected function or array of functions, received type ${typeof value2}.`
       const doc2 = getOwnerDocument ? getOwnerDocument(root) : root.ownerDocument;
       return createNodeIterator.call(doc2 || root, root, (characterDataOnly ? 0 : NodeFilter.SHOW_ELEMENT) | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
     };
-    const _stripTemplateExpressions = function _stripTemplateExpressions2(value2) {
-      value2 = stringReplace(value2, MUSTACHE_EXPR$1, " ");
-      value2 = stringReplace(value2, ERB_EXPR$1, " ");
-      value2 = stringReplace(value2, TMPLIT_EXPR$1, " ");
-      return value2;
+    const _stripTemplateExpressions = function _stripTemplateExpressions2(value) {
+      value = stringReplace(value, MUSTACHE_EXPR$1, " ");
+      value = stringReplace(value, ERB_EXPR$1, " ");
+      value = stringReplace(value, TMPLIT_EXPR$1, " ");
+      return value;
     };
     const _scrubTemplateExpressions2 = function _scrubTemplateExpressions(node) {
       var _node$querySelectorAl;
@@ -44836,20 +45275,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (transformCaseFunc(realTagName) !== "form") return false;
       return typeof element.nodeName !== "string" || typeof element.textContent !== "string" || typeof element.removeChild !== "function" || element.attributes !== getAttributes(element) || typeof element.removeAttribute !== "function" || typeof element.removeAttributeNode !== "function" || typeof element.getAttributeNode !== "function" || typeof element.setAttribute !== "function" || typeof element.namespaceURI !== "string" || typeof element.insertBefore !== "function" || typeof element.hasChildNodes !== "function" || element.nodeType !== getNodeType(element) || element.childNodes !== getChildNodes(element);
     };
-    const _nodeTypeOf = function _nodeTypeOf2(value2) {
-      if (!getNodeType || typeof value2 !== "object" || value2 === null) return null;
+    const _nodeTypeOf = function _nodeTypeOf2(value) {
+      if (!getNodeType || typeof value !== "object" || value === null) return null;
       try {
-        const nodeType = getNodeType(value2);
+        const nodeType = getNodeType(value);
         return typeof nodeType === "number" ? nodeType : null;
       } catch (_) {
         return null;
       }
     };
-    const _isDocumentFragment = function _isDocumentFragment2(value2) {
-      return _nodeTypeOf(value2) === NODE_TYPE.documentFragment;
+    const _isDocumentFragment = function _isDocumentFragment2(value) {
+      return _nodeTypeOf(value) === NODE_TYPE.documentFragment;
     };
-    const _isNode = function _isNode2(value2) {
-      return _nodeTypeOf(value2) !== null;
+    const _isNode = function _isNode2(value) {
+      return _nodeTypeOf(value) !== null;
     };
     function _executeHooks(hooks2, currentNode, data) {
       if (hooks2.length === 0) return;
@@ -44866,8 +45305,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (_isNode(currentNode.firstElementChild)) return true;
       return literal && typeof currentNode.textContent === "string" && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent);
     };
-    const _isUnsafeNode = function _isUnsafeNode2(currentNode, tagName, nodeType) {
-      if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
+    const _isUnsafeNode = function _isUnsafeNode2(currentNode, tagName, nodeType, root) {
+      if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && !(tagName === "body" && getParentNode(currentNode) === root) && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
       if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && _isMalformedElement(currentNode, tagName)) return true;
       if (nodeType === NODE_TYPE.processingInstruction) return true;
       if (SAFE_FOR_XML && nodeType === NODE_TYPE.comment && regExpTest(COMMENT_UNSAFE, currentNode.data)) return true;
@@ -44886,12 +45325,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       if (KEEP_CONTENT && !FORBID_CONTENTS[tagName] && !FORBID_CONTENTS[stringToLowerCase(tagName)]) {
         const parentNode = getParentNode(currentNode);
         const childNodes = getChildNodes(currentNode);
-        if (childNodes && parentNode) {
+        if (childNodes && parentNode && currentNode !== root) {
           const childCount = childNodes.length;
-          for (let i2 = childCount - 1; i2 >= 0; --i2) {
-            const hoisted = currentNode === root ? cloneNode(childNodes[i2], true) : childNodes[i2];
-            parentNode.insertBefore(hoisted, getNextSibling(currentNode));
-          }
+          for (let i2 = childCount - 1; i2 >= 0; --i2) parentNode.insertBefore(childNodes[i2], getNextSibling(currentNode));
         }
       }
       _forceRemove(currentNode);
@@ -44923,7 +45359,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         allowedTags: ALLOWED_TAGS
       });
       if (_handleHookDetachedNode(currentNode, root)) return true;
-      if (_isUnsafeNode(currentNode, tagName, nodeType)) {
+      if (_isUnsafeNode(currentNode, tagName, nodeType, root)) {
         _forceRemove(currentNode);
         return true;
       }
@@ -44947,20 +45383,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       _executeHooks(hooks.afterSanitizeElements, currentNode, null);
       return _handleHookDetachedNode(currentNode, root);
     };
-    const _isValidAttribute = function _isValidAttribute2(lcTag, lcName, value2) {
+    const _isValidAttribute = function _isValidAttribute2(lcTag, lcName, value) {
       if (FORBID_ATTR[lcName]) return false;
       if (_isPatchLinkageAttribute(lcName, lcTag)) return false;
-      if (SANITIZE_DOM && (lcName === "id" || lcName === "name") && (value2 in document2 || value2 in formElement)) return false;
+      if (SANITIZE_DOM && (lcName === "id" || lcName === "name") && (value in document2 || value in formElement)) return false;
       const nameIsPermitted = ALLOWED_ATTR[lcName] || EXTRA_ELEMENT_HANDLING.attributeCheck instanceof Function && EXTRA_ELEMENT_HANDLING.attributeCheck(lcName, lcTag);
       if (ALLOW_DATA_ATTR && regExpTest(DATA_ATTR$1, lcName)) return true;
       if (ALLOW_ARIA_ATTR && regExpTest(ARIA_ATTR$1, lcName)) return true;
-      if (!nameIsPermitted) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value2);
+      if (!nameIsPermitted) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value);
       if (URI_SAFE_ATTRIBUTES[lcName]) return true;
-      const compactValue = stringReplace(value2, ATTR_WHITESPACE$1, "");
+      const compactValue = stringReplace(value, ATTR_WHITESPACE$1, "");
       if (regExpTest(IS_ALLOWED_URI$1, compactValue)) return true;
-      if ((lcName === "src" || lcName === "xlink:href" || lcName === "href") && lcTag !== "script" && stringIndexOf(value2, "data:") === 0 && DATA_URI_TAGS[lcTag]) return true;
+      if ((lcName === "src" || lcName === "xlink:href" || lcName === "href") && lcTag !== "script" && stringIndexOf(value, "data:") === 0 && DATA_URI_TAGS[lcTag]) return true;
       if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, compactValue)) return true;
-      return !value2;
+      return !value;
     };
     const RESERVED_CUSTOM_ELEMENT_NAMES = addToSet({}, [
       "annotation-xml",
@@ -44975,19 +45411,19 @@ Expected function or array of functions, received type ${typeof value2}.`
     const _isBasicCustomElement = function _isBasicCustomElement2(tagName) {
       return !RESERVED_CUSTOM_ELEMENT_NAMES[stringToLowerCase(tagName)] && regExpTest(CUSTOM_ELEMENT$1, tagName);
     };
-    const _applyTrustedTypesToAttribute = function _applyTrustedTypesToAttribute2(lcTag, lcName, namespaceURI, value2) {
+    const _applyTrustedTypesToAttribute = function _applyTrustedTypesToAttribute2(lcTag, lcName, namespaceURI, value) {
       if (trustedTypesPolicy && typeof trustedTypes === "object" && typeof trustedTypes.getAttributeType === "function" && !namespaceURI) switch (trustedTypes.getAttributeType(lcTag, lcName)) {
         case "TrustedHTML":
-          return _createTrustedHTML(value2);
+          return _createTrustedHTML(value);
         case "TrustedScriptURL":
-          return _createTrustedScriptURL(value2);
+          return _createTrustedScriptURL(value);
       }
-      return value2;
+      return value;
     };
-    const _setAttributeValue = function _setAttributeValue2(currentNode, name2, namespaceURI, value2) {
+    const _setAttributeValue = function _setAttributeValue2(currentNode, name2, namespaceURI, value) {
       try {
-        if (namespaceURI) currentNode.setAttributeNS(namespaceURI, name2, value2);
-        else currentNode.setAttribute(name2, value2);
+        if (namespaceURI) currentNode.setAttributeNS(namespaceURI, name2, value);
+        else currentNode.setAttribute(name2, value);
         if (_isClobbered(currentNode)) {
           _forceRemove(currentNode);
           return false;
@@ -44998,9 +45434,9 @@ Expected function or array of functions, received type ${typeof value2}.`
         return false;
       }
     };
-    const _isUnsafeAttributeValue = function _isUnsafeAttributeValue2(name2, value2) {
-      if (SAFE_FOR_XML && regExpTest(ATTR_VALUE_BREAKOUT, value2)) return true;
-      return stringToLowerCase(name2) === "attributename" && stringIndexOf(value2, "href") !== -1;
+    const _isUnsafeAttributeValue = function _isUnsafeAttributeValue2(name2, value) {
+      if (SAFE_FOR_XML && regExpTest(ATTR_VALUE_BREAKOUT, value)) return true;
+      return stringToLowerCase(name2) === "attributename" && stringIndexOf(value, "href") !== -1;
     };
     const _sanitizeAttributes = function _sanitizeAttributes2(currentNode, root) {
       _executeHooks(hooks.beforeSanitizeAttributes, currentNode, null);
@@ -45023,20 +45459,20 @@ Expected function or array of functions, received type ${typeof value2}.`
         const name2 = attr.name, namespaceURI = attr.namespaceURI, attrValue2 = attr.value;
         const lcName = transformCaseFunc(name2);
         const initValue = attrValue2;
-        let value2 = name2 === "value" ? initValue : stringTrim(initValue);
+        let value = name2 === "value" ? initValue : stringTrim(initValue);
         let recreatedNamedProp = false;
         hookEvent.attrName = lcName;
-        hookEvent.attrValue = value2;
+        hookEvent.attrValue = value;
         hookEvent.keepAttr = true;
         hookEvent.forceKeepAttr = void 0;
         _executeHooks(hooks.uponSanitizeAttribute, currentNode, hookEvent);
-        value2 = hookEvent.attrValue;
-        if (SANITIZE_NAMED_PROPS && (lcName === "id" || lcName === "name") && stringIndexOf(value2, SANITIZE_NAMED_PROPS_PREFIX) !== 0) {
+        value = hookEvent.attrValue;
+        if (SANITIZE_NAMED_PROPS && (lcName === "id" || lcName === "name") && stringIndexOf(value, SANITIZE_NAMED_PROPS_PREFIX) !== 0) {
           _removeAttribute(name2, currentNode, attr);
-          value2 = SANITIZE_NAMED_PROPS_PREFIX + value2;
+          value = SANITIZE_NAMED_PROPS_PREFIX + value;
           recreatedNamedProp = true;
         }
-        if (_isUnsafeAttributeValue(name2, value2)) {
+        if (_isUnsafeAttributeValue(name2, value)) {
           _removeAttribute(name2, currentNode, attr);
           continue;
         }
@@ -45045,18 +45481,18 @@ Expected function or array of functions, received type ${typeof value2}.`
           _removeAttribute(name2, currentNode, attr);
           continue;
         }
-        if (!ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value2)) {
+        if (!ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value)) {
           _removeAttribute(name2, currentNode, attr);
           continue;
         }
-        if (SAFE_FOR_TEMPLATES) value2 = _stripTemplateExpressions(value2);
-        if (!_isValidAttribute(lcTag, lcName, value2)) {
+        if (SAFE_FOR_TEMPLATES) value = _stripTemplateExpressions(value);
+        if (!_isValidAttribute(lcTag, lcName, value)) {
           _removeAttribute(name2, currentNode, attr);
           continue;
         }
-        value2 = _applyTrustedTypesToAttribute(lcTag, lcName, namespaceURI, value2);
-        if (value2 !== initValue) {
-          if (_setAttributeValue(currentNode, name2, namespaceURI, value2) && recreatedNamedProp) arrayPop(DOMPurify.removed);
+        value = _applyTrustedTypesToAttribute(lcTag, lcName, namespaceURI, value);
+        if (value !== initValue) {
+          if (_setAttributeValue(currentNode, name2, namespaceURI, value) && recreatedNamedProp) arrayPop(DOMPurify.removed);
         }
       }
       _executeHooks(hooks.afterSanitizeAttributes, currentNode, null);
@@ -45167,10 +45603,16 @@ Expected function or array of functions, received type ${typeof value2}.`
         IN_PLACE_RETURNS = mapCreate();
       } else if (_isNode(dirty)) {
         body = _initDocument("<!---->");
-        importedNode = body.ownerDocument.importNode(dirty, true);
-        if (importedNode.nodeType === NODE_TYPE.element && importedNode.nodeName === "BODY") body = importedNode;
-        else if (importedNode.nodeName === "HTML") body = importedNode;
-        else body.appendChild(importedNode);
+        const scratchDocument = body.ownerDocument;
+        importedNode = scratchDocument.importNode(dirty, true);
+        const isHtmlElement = importedNode.nodeType === NODE_TYPE.element && _readNamespaceURI(importedNode) === HTML_NAMESPACE;
+        if (isHtmlElement && scratchDocument.body && importedNode.nodeName === "BODY") {
+          scratchDocument.documentElement.replaceChild(importedNode, scratchDocument.body);
+          body = importedNode;
+        } else if (isHtmlElement && importedNode.nodeName === "HTML") {
+          scratchDocument.replaceChild(importedNode, scratchDocument.documentElement);
+          body = importedNode;
+        } else body.appendChild(importedNode);
         _sanitizeAttachedShadowRoots(body);
       } else {
         if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return _signOutput(dirty);
@@ -45179,15 +45621,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       if (body && FORCE_BODY) _forceRemove(body.firstChild);
       const walkRoot = inPlace ? dirty : body;
+      let mirrorObserver = null;
       try {
-        if (inPlace) _sanitizeAttachedShadowRoots(dirty);
+        if (inPlace) {
+          mirrorObserver = _observeMirrorTargets(inPlaceNodes);
+          _sanitizeAttachedShadowRoots(dirty);
+        }
         const nodeIterator = _createNodeIterator(walkRoot);
         while (currentNode = nodeIterator.nextNode()) _sanitizeNode(currentNode, walkRoot);
         if (inPlace) _sanitizeUnvisitedNodes(dirty, inPlaceNodes);
-      } catch (error) {
+      } catch (error2) {
         if (inPlace) _failClosed(dirty, inPlaceNodes);
-        throw error;
+        throw error2;
       } finally {
+        if (mirrorObserver) _neutralizeMirrorCopies(mirrorObserver);
         IN_PLACE_VISITED = outerVisited;
         IN_PLACE_RETURNS = outerReturns;
       }
@@ -45244,12 +45691,12 @@ Expected function or array of functions, received type ${typeof value2}.`
       trustedTypesPolicy = defaultTrustedTypesPolicy;
       emptyHTML = "";
     };
-    DOMPurify.isValidAttribute = function(tag, attr, value2) {
+    DOMPurify.isValidAttribute = function(tag, attr, value) {
       if (!CONFIG) _parseConfig({});
       const lcTag = transformCaseFunc(tag);
       const lcName = transformCaseFunc(attr);
-      if (typeof value2 === "string" && (_isUnsafeAttributeValue(attr, value2) || !ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value2))) return false;
-      return _isValidAttribute(lcTag, lcName, value2);
+      if (typeof value === "string" && (_isUnsafeAttributeValue(attr, value) || !ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value))) return false;
+      return _isValidAttribute(lcTag, lcName, value);
     };
     DOMPurify.addHook = function(entryPoint, hookFunction) {
       if (typeof hookFunction !== "function") return;
@@ -47683,8 +48130,8 @@ Expected function or array of functions, received type ${typeof value2}.`
           this.pendingMethod_ = property;
           return this.pushMethodArgs_;
         },
-        set: (target2, property, value2) => {
-          this.push_(property, value2);
+        set: (target2, property, value) => {
+          this.push_(property, value);
           return true;
         }
       });
@@ -52280,7 +52727,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     };
   }
   let withCredentials = false;
-  function loadFeaturesXhr(url, format, extent, resolution, projection, success, failure) {
+  function loadFeaturesXhr(url, format, extent, resolution, projection, success2, failure) {
     const xhr2 = new XMLHttpRequest();
     xhr2.open(
       "GET",
@@ -52305,7 +52752,7 @@ Expected function or array of functions, received type ${typeof value2}.`
             xhr2.response;
           }
           if (source) {
-            success(
+            success2(
               /** @type {Array<FeatureType>} */
               format.readFeatures(source, {
                 extent,
@@ -52327,7 +52774,7 @@ Expected function or array of functions, received type ${typeof value2}.`
     xhr2.send();
   }
   function xhr(url, format) {
-    return function(extent, resolution, projection, success, failure) {
+    return function(extent, resolution, projection, success2, failure) {
       loadFeaturesXhr(
         url,
         format,
@@ -52341,8 +52788,8 @@ Expected function or array of functions, received type ${typeof value2}.`
          */
         (features, dataProjection) => {
           this.addFeatures(features);
-          if (success !== void 0) {
-            success(features);
+          if (success2 !== void 0) {
+            success2(features);
           }
         },
         () => {
@@ -52370,16 +52817,16 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("../extent.js").Extent} extent Extent.
      * @param {T} value Value.
      */
-    insert(extent, value2) {
+    insert(extent, value) {
       const item = {
         minX: extent[0],
         minY: extent[1],
         maxX: extent[2],
         maxY: extent[3],
-        value: value2
+        value
       };
       this.rbush_.insert(item);
-      this.items_[getUid(value2)] = item;
+      this.items_[getUid(value)] = item;
     }
     /**
      * Bulk-insert values into the RBush.
@@ -52390,16 +52837,16 @@ Expected function or array of functions, received type ${typeof value2}.`
       const items = new Array(values.length);
       for (let i2 = 0, l = values.length; i2 < l; i2++) {
         const extent = extents[i2];
-        const value2 = values[i2];
+        const value = values[i2];
         const item = {
           minX: extent[0],
           minY: extent[1],
           maxX: extent[2],
           maxY: extent[3],
-          value: value2
+          value
         };
         items[i2] = item;
-        this.items_[getUid(value2)] = item;
+        this.items_[getUid(value)] = item;
       }
       this.rbush_.load(items);
     }
@@ -52408,8 +52855,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {T} value Value.
      * @return {boolean} Removed.
      */
-    remove(value2) {
-      const uid2 = getUid(value2);
+    remove(value) {
+      const uid2 = getUid(value);
       const item = this.items_[uid2];
       delete this.items_[uid2];
       return this.rbush_.remove(item) !== null;
@@ -52419,12 +52866,12 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {import("../extent.js").Extent} extent Extent.
      * @param {T} value Value.
      */
-    update(extent, value2) {
-      const item = this.items_[getUid(value2)];
+    update(extent, value) {
+      const item = this.items_[getUid(value)];
       const bbox = [item.minX, item.minY, item.maxX, item.maxY];
       if (!equals$1(bbox, extent)) {
-        this.remove(value2);
-        this.insert(extent, value2);
+        this.remove(value);
+        this.insert(extent, value);
       }
     }
     /**
@@ -53437,7 +53884,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           this.dispatchEvent(
             new VectorSourceEvent(VectorEventType.FEATURESLOADSTART)
           );
-          const success = (features) => {
+          const success2 = (features) => {
             this.loading = Number(this.loading) - 1;
             this.dispatchEvent(
               new VectorSourceEvent(
@@ -53460,7 +53907,7 @@ Expected function or array of functions, received type ${typeof value2}.`
             extentToLoad,
             resolution,
             projection,
-            (features) => disableCallbacks || success(
+            (features) => disableCallbacks || success2(
               /** @type {Array<FeatureType>} */
               features
             ),
@@ -53474,7 +53921,7 @@ Expected function or array of functions, received type ${typeof value2}.`
                 features
               );
               this.addFeatures(typedFeatures);
-              success(typedFeatures);
+              success2(typedFeatures);
             }).catch(failure);
           } else if (this.loader_.length < 4) {
             this.loading = false;
@@ -53838,8 +54285,8 @@ Expected function or array of functions, received type ${typeof value2}.`
         self2.data_ = data;
         self2.state = TileState.LOADED;
         self2.changed();
-      }).catch(function(error) {
-        self2.error_ = error;
+      }).catch(function(error2) {
+        self2.error_ = error2;
         self2.state = TileState.ERROR;
         self2.changed();
       });
@@ -54127,8 +54574,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       return context.canvas;
     }
     context.scale(pixelRatio, pixelRatio);
-    function pixelRound(value2) {
-      return Math.round(value2 * pixelRatio) / pixelRatio;
+    function pixelRound(value) {
+      return Math.round(value * pixelRatio) / pixelRatio;
     }
     context.globalCompositeOperation = "lighter";
     const sourceDataExtent = createEmpty();
@@ -55190,15 +55637,15 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {string} key Key.
      * @param {T} value Value.
      */
-    replace(key2, value2) {
+    replace(key2, value) {
       this.get(key2);
-      this.entries_[key2].value_ = value2;
+      this.entries_[key2].value_ = value;
     }
     /**
      * @param {string} key Key.
      * @param {T} value Value.
      */
-    set(key2, value2) {
+    set(key2, value) {
       assert(
         !(key2 in this.entries_),
         "Tried to set a value for a key that is used already"
@@ -55207,7 +55654,7 @@ Expected function or array of functions, received type ${typeof value2}.`
         key_: key2,
         newer: null,
         older: this.newest_,
-        value_: value2
+        value_: value
       };
       if (!this.newest_) {
         this.oldest_ = entry;
@@ -57964,6 +58411,43 @@ Expected function or array of functions, received type ${typeof value2}.`
     _onSearch(e2) {
       e2.preventDefault();
     }
+    /**
+     * Supprime les messages d'erreur du formulaire.
+     * @protected
+     */
+    _clearMessages() {
+      this.element.querySelectorAll(".fr-message--error").forEach((msg) => msg.remove());
+    }
+    /**
+     * Affiche un message pour un champ donné, dans le premier conteneur
+     * parent possédant un groupe de messages (.GPMessagesGroup).
+     * @param {String} name Nom (attribut name) du champ
+     * @param {String} [message] Message à afficher (si vide, efface le message)
+     * @param {String} [what="error"] Type de message (error, warning, info)
+     * @protected
+     */
+    _showMessage(name2, message, what) {
+      const input = this.element.querySelector("[name='" + name2 + "']");
+      let parent = input ? input.parentElement : null;
+      let div = null;
+      while (parent && parent !== this.element.parentElement) {
+        div = parent.querySelector(":scope > .GPMessagesGroup");
+        if (div) {
+          break;
+        }
+        parent = parent.parentElement;
+      }
+      if (!div) {
+        return;
+      }
+      div.innerHTML = "";
+      if (message) {
+        const msg = document.createElement("p");
+        msg.className = "fr-message fr-message--" + (what || "error");
+        msg.textContent = message;
+        div.appendChild(msg);
+      }
+    }
   }
   if (window.ol && window.ol.control) {
     window.ol.control.AbstractAdvancedSearch = AbstractAdvancedSearch;
@@ -58285,14 +58769,9 @@ Expected function or array of functions, received type ${typeof value2}.`
         this.selectInteraction.getFeatures().push(selectedFeature);
         this._setPopupInfo(selectedFeature);
       }
-      if (this.getMap() && e2.center !== false) {
-        let view = this.getMap().getView();
-        if (extent) {
-          view.fit(extent);
-          if (view.getZoom() > 15) {
-            view.setZoom(15);
-          }
-        }
+      if (this.getMap() && e2.center !== false && extent) {
+        const maxZoom = (typeof e2.zoom === "function" ? e2.zoom(e2) : e2.zoom) ?? 15;
+        this.getMap().getView().fit(extent, { maxZoom });
       }
     }
     /**
@@ -58444,8 +58923,8 @@ Expected function or array of functions, received type ${typeof value2}.`
         btn.classList.add(popupButton.icon);
       }
       if (popupButton.attributes) {
-        Object.entries(popupButton.attributes).forEach(([key2, value2]) => {
-          btn.setAttribute(key2, value2);
+        Object.entries(popupButton.attributes).forEach(([key2, value]) => {
+          btn.setAttribute(key2, value);
         });
       }
       btn.onclick = () => {
@@ -58678,8 +59157,8 @@ Expected function or array of functions, received type ${typeof value2}.`
         }
         const result = await response.json();
         return result;
-      } catch (error) {
-        console.error(error.message);
+      } catch (error2) {
+        console.error(error2.message);
       }
     }
   }
@@ -59133,28 +59612,6 @@ Expected function or array of functions, received type ${typeof value2}.`
         citycode: ""
       };
     }
-    /** Clear error messages in the form
-     * @private
-     */
-    _clearMessages() {
-      this.element.querySelectorAll(".fr-message--error").forEach((msg) => msg.remove());
-    }
-    /** Show error message for a given input
-     * @param {String} name Input name
-     * @param {String} [message] Message to show (if none remove message)
-     * @private
-     */
-    _showMessage(name2, message) {
-      const div = this.element.querySelector("input[name='" + name2 + "']").nextSibling;
-      if (message) {
-        const msg = document.createElement("p");
-        msg.className = "fr-message fr-message--error";
-        msg.textContent = message;
-        div.appendChild(msg);
-      } else {
-        div.innerHTML = "";
-      }
-    }
     /**
      * @protected
      * @override
@@ -59163,7 +59620,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     _onSearch(e2, commune) {
       super._onSearch(e2);
-      const value2 = commune || this.searchInput.value;
+      const value = commune || this.searchInput.value;
       this._clearMessages();
       if (this.filter.postcode) {
         if (!this.element.querySelector("input[name='postalCode']").checkValidity()) {
@@ -59177,7 +59634,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           return;
         }
       }
-      if (!value2 && this.filter.citycode) {
+      if (!value && this.filter.citycode) {
         fetch(`https://geo.api.gouv.fr/communes?code=${this.filter.citycode}&format=json&fields=nom`).then((response) => {
           return response.json();
         }).then((json) => {
@@ -59193,7 +59650,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           this.handleSearch({ nbResults: 0 });
         });
         return;
-      } else if (!value2 && this.filter.postcode) {
+      } else if (!value && this.filter.postcode) {
         fetch(`https://apicarto.ign.fr/api/codes-postaux/communes/${this.filter.postcode}`).then((response) => {
           return response.json();
         }).then((json) => {
@@ -59210,12 +59667,12 @@ Expected function or array of functions, received type ${typeof value2}.`
           this.handleSearch({ nbResults: 0 });
         });
         return;
-      } else if (value2.length < 3) {
+      } else if (value.length < 3) {
         this._showMessage("search", "Veuillez saisir au moins 3 caractères pour lancer la recherche.");
         return;
       }
       this.searchService.search({
-        location: value2,
+        location: value,
         filters: this.filter
       });
     }
@@ -59537,15 +59994,15 @@ Expected function or array of functions, received type ${typeof value2}.`
     // A prime meridian without a unit takes the angle unit of its CRS (ISO 19162, 8.2.2).
     // Like PROJ, write the longitude as a number in degrees, or as a value with a unit.
     static convertPrimeMeridianLongitude(primem, crsAngleUnitNode) {
-      const value2 = parseFloat(primem[2]);
+      const value = parseFloat(primem[2]);
       const unitNode = primem.find(
         (child) => Array.isArray(child) && (child[0] === "ANGLEUNIT" || child[0] === "UNIT")
       ) || crsAngleUnitNode;
       const unit = this.convertUnit(unitNode, "AngularUnit");
       if (!unit.conversion_factor || Math.abs(unit.conversion_factor / d2r(1) - 1) < 1e-9) {
-        return value2;
+        return value;
       }
-      return { value: value2, unit };
+      return { value, unit };
     }
     static convert(node, result = {}) {
       switch (node[0]) {
@@ -59957,13 +60414,13 @@ Expected function or array of functions, received type ${typeof value2}.`
     var parser = new Parser$1(txt);
     return parser.output();
   }
-  function mapit(obj, key2, value2) {
+  function mapit(obj, key2, value) {
     if (Array.isArray(key2)) {
-      value2.unshift(key2);
+      value.unshift(key2);
       key2 = null;
     }
     var thing = key2 ? {} : obj;
-    var out = value2.reduce(function(newObj, item) {
+    var out = value.reduce(function(newObj, item) {
       sExpr(item, newObj);
       return newObj;
     }, thing);
@@ -60118,16 +60575,16 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     return /^Coordinate Frame rotation\b/i.test(method.name);
   }
-  function calculateEllipsoid(value2, result) {
-    if (value2.ellipsoid.radius) {
-      result.a = value2.ellipsoid.radius;
+  function calculateEllipsoid(value, result) {
+    if (value.ellipsoid.radius) {
+      result.a = value.ellipsoid.radius;
       result.rf = 0;
     } else {
-      result.a = toValue(value2.ellipsoid.semi_major_axis);
-      if (value2.ellipsoid.inverse_flattening !== void 0) {
-        result.rf = value2.ellipsoid.inverse_flattening;
-      } else if (value2.ellipsoid.semi_major_axis !== void 0 && value2.ellipsoid.semi_minor_axis !== void 0) {
-        result.rf = result.a / (result.a - toValue(value2.ellipsoid.semi_minor_axis));
+      result.a = toValue(value.ellipsoid.semi_major_axis);
+      if (value.ellipsoid.inverse_flattening !== void 0) {
+        result.rf = value.ellipsoid.inverse_flattening;
+      } else if (value.ellipsoid.semi_major_axis !== void 0 && value.ellipsoid.semi_minor_axis !== void 0) {
+        result.rf = result.a / (result.a - toValue(value.ellipsoid.semi_minor_axis));
       }
     }
   }
@@ -60165,8 +60622,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       return result;
     }
     Object.keys(projjson).forEach((key2) => {
-      const value2 = projjson[key2];
-      if (value2 === null) {
+      const value = projjson[key2];
+      if (value === null) {
         return;
       }
       switch (key2) {
@@ -60174,41 +60631,41 @@ Expected function or array of functions, received type ${typeof value2}.`
           if (result.srsCode) {
             break;
           }
-          result.name = value2;
-          result.srsCode = value2;
+          result.name = value;
+          result.srsCode = value;
           break;
         case "type":
-          if (value2 === "GeographicCRS") {
+          if (value === "GeographicCRS") {
             result.projName = "longlat";
-          } else if (value2 === "GeodeticCRS") {
+          } else if (value === "GeodeticCRS") {
             if (projjson.coordinate_system && projjson.coordinate_system.subtype === "Cartesian") {
               result.projName = "geocent";
             } else {
               result.projName = "longlat";
             }
-          } else if (value2 === "ProjectedCRS" && projjson.conversion && projjson.conversion.method) {
+          } else if (value === "ProjectedCRS" && projjson.conversion && projjson.conversion.method) {
             result.projName = projjson.conversion.method.name;
           }
           break;
         case "datum":
         case "datum_ensemble":
-          if (value2.ellipsoid) {
-            result.ellps = value2.ellipsoid.name;
-            calculateEllipsoid(value2, result);
+          if (value.ellipsoid) {
+            result.ellps = value.ellipsoid.name;
+            calculateEllipsoid(value, result);
           }
-          if (value2.prime_meridian) {
-            result.from_greenwich = toRadians(value2.prime_meridian.longitude);
+          if (value.prime_meridian) {
+            result.from_greenwich = toRadians(value.prime_meridian.longitude);
           }
           break;
         case "ellipsoid":
-          result.ellps = value2.name;
-          calculateEllipsoid(value2, result);
+          result.ellps = value.name;
+          calculateEllipsoid(value, result);
           break;
         case "prime_meridian":
-          result.long0 = toRadians(value2.longitude || 0);
+          result.long0 = toRadians(value.longitude || 0);
           break;
         case "coordinate_system":
-          if (value2.axis) {
+          if (value.axis) {
             const directionMap = {
               "east": "e",
               "north": "n",
@@ -60220,35 +60677,35 @@ Expected function or array of functions, received type ${typeof value2}.`
               "geocentricy": "n",
               "geocentricz": "u"
             };
-            const mapped = value2.axis.map((axis) => directionMap[axis.direction.toLowerCase()]);
+            const mapped = value.axis.map((axis) => directionMap[axis.direction.toLowerCase()]);
             if (mapped.every(Boolean)) {
               result.axis = mapped.join("");
               if (result.axis.length === 2) {
                 result.axis += "u";
               }
             }
-            if (value2.unit) {
-              const { units: units2, to_meter } = processUnit(value2.unit);
+            if (value.unit) {
+              const { units: units2, to_meter } = processUnit(value.unit);
               result.units = units2;
               result.to_meter = to_meter;
-            } else if (value2.axis[0] && value2.axis[0].unit) {
-              const { units: units2, to_meter } = processUnit(value2.axis[0].unit);
+            } else if (value.axis[0] && value.axis[0].unit) {
+              const { units: units2, to_meter } = processUnit(value.axis[0].unit);
               result.units = units2;
               result.to_meter = to_meter;
             }
           }
           break;
         case "id":
-          if (value2.authority && value2.code) {
-            result.title = value2.authority + ":" + value2.code;
+          if (value.authority && value.code) {
+            result.title = value.authority + ":" + value.code;
           }
           break;
         case "conversion":
-          if (value2.method && value2.method.name) {
-            result.projName = value2.method.name;
+          if (value.method && value.method.name) {
+            result.projName = value.method.name;
           }
-          if (value2.parameters) {
-            value2.parameters.forEach((param) => {
+          if (value.parameters) {
+            value.parameters.forEach((param) => {
               const paramName = param.name.toLowerCase().replace(/\s+/g, "_");
               const paramValue = param.value;
               if (param.unit && param.unit.conversion_factor) {
@@ -60262,19 +60719,19 @@ Expected function or array of functions, received type ${typeof value2}.`
           }
           break;
         case "unit":
-          if (value2.name) {
-            result.units = value2.name.toLowerCase();
+          if (value.name) {
+            result.units = value.name.toLowerCase();
             if (result.units === "metre") {
               result.units = "meter";
             }
           }
-          if (value2.conversion_factor) {
-            result.to_meter = value2.conversion_factor;
+          if (value.conversion_factor) {
+            result.to_meter = value.conversion_factor;
           }
           break;
         case "base_crs":
-          transformPROJJSON(value2, result);
-          result.datumCode = value2.id ? value2.id.authority + "_" + value2.id.code : value2.name;
+          transformPROJJSON(value, result);
+          result.datumCode = value.id ? value.id.authority + "_" + value.id.code : value.name;
           break;
       }
     });
@@ -60733,14 +61190,14 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   function extend$1(destination, source) {
     destination = destination || {};
-    var value2, property;
+    var value, property;
     if (!source) {
       return destination;
     }
     for (property in source) {
-      value2 = source[property];
-      if (value2 !== void 0) {
-        destination[property] = value2;
+      value = source[property];
+      if (value !== void 0) {
+        destination[property] = value;
       }
     }
     return destination;
@@ -61304,21 +61761,21 @@ Expected function or array of functions, received type ${typeof value2}.`
     var grids = nadgrids.split(",");
     return grids.map(parseNadgridString);
   }
-  function parseNadgridString(value2) {
-    if (value2.length === 0) {
+  function parseNadgridString(value) {
+    if (value.length === 0) {
       return null;
     }
-    var optional = value2[0] === "@";
+    var optional = value[0] === "@";
     if (optional) {
-      value2 = value2.slice(1);
+      value = value.slice(1);
     }
-    if (value2 === "null") {
+    if (value === "null") {
       return { name: "null", mandatory: !optional, grid: null, isNull: true };
     }
     return {
-      name: value2,
+      name: value,
       mandatory: !optional,
-      grid: loadedNadgrids[value2] || null,
+      grid: loadedNadgrids[value] || null,
       isNull: false
     };
   }
@@ -61411,9 +61868,9 @@ Expected function or array of functions, received type ${typeof value2}.`
     if (!(this instanceof Projection)) {
       return new Projection(srsCode);
     }
-    callback = callback || function(error) {
-      if (error) {
-        throw error;
+    callback = callback || function(error2) {
+      if (error2) {
+        throw error2;
       }
     };
     var json = parse$2(srsCode);
@@ -66931,6 +67388,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     constructor(options) {
       super(options);
+      this.element.setAttribute("novalidate", "");
       this.element.dataset.unitType = this.get("unitType");
       this.element.dataset.unit = this.unit.value;
     }
@@ -66963,15 +67421,20 @@ Expected function or array of functions, received type ${typeof value2}.`
       let projectionSystemsByDefault = [{
         label: "Géographique",
         crs: "EPSG:4326",
-        type: "Geographical"
+        type: "Geographical",
+        extent: [-180, -90, 180, 90]
       }, {
         label: "Web Mercator",
         crs: "EPSG:3857",
-        type: "Metric"
+        type: "Metric",
+        // projected bounds EPSG (https://epsg.io/3857)
+        extent: [-2003750834e-2, -200489661e-1, 2003750834e-2, 200489661e-1]
       }, {
         label: "Lambert 93",
         crs: "EPSG:2154",
-        type: "Metric"
+        type: "Metric",
+        // projected bounds EPSG (https://epsg.io/2154)
+        extent: [-378305.81, 600528121e-2, 132064957e-2, 723561272e-2]
       }];
       if (options && options.coordinateSearch && options.coordinateSearch.systems) {
         let systems = options.coordinateSearch.systems;
@@ -67069,6 +67532,9 @@ Expected function or array of functions, received type ${typeof value2}.`
         logger$1.error("crs '{}' not available into proj4 definitions !", system.crs);
         return;
       }
+      if (!system.extent) {
+        system.extent = get$2(system.crs).getExtent() || void 0;
+      }
       for (var j = 0; j < this._coordinateSearchSystems.length; j++) {
         var obj = this._coordinateSearchSystems[j];
         if (system.crs === obj.crs) {
@@ -67107,9 +67573,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       const lon = this.lon.querySelector("input").value;
       const lat = this.lat.querySelector("input").value;
       if (this.get("unit") === "DMS") {
-        return lon.length === 6 && lat.length === 6 ? [lon, lat] : void 0;
+        return lon.length === this._dmsLength("lon") && lat.length === this._dmsLength("lat") ? [lon, lat] : void 0;
       }
-      const coords = [parseFloat(lon), parseFloat(lat)];
+      const coords = [parseFloat(lon.replace(",", ".")), parseFloat(lat.replace(",", "."))];
       if (Number.isNaN(coords[0]) || Number.isNaN(coords[1])) {
         return void 0;
       }
@@ -67238,9 +67704,13 @@ Expected function or array of functions, received type ${typeof value2}.`
       label.setAttribute("for", input.id);
       const mask = document.createElement("div");
       mask.className = "display-mask";
-      mask.textContent = `__°__'__"`;
+      mask.textContent = this._format("", type);
       div.appendChild(mask);
       inputContainer.appendChild(this._createSelectCardinals(type));
+      const messages = document.createElement("div");
+      messages.className = "GPMessagesGroup fr-messages-group";
+      messages.setAttribute("aria-live", "polite");
+      wrapper.appendChild(messages);
       return wrapper;
     }
     /**
@@ -67252,8 +67722,8 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     _createSelectCardinals(baseName) {
       const options = {
-        lon: ["O", "E"],
-        lat: ["N", "S"]
+        lon: { label: "Direction de la longitude", values: { O: "O - Ouest", E: "E - Est" } },
+        lat: { label: "Hémisphère de la latitude", values: { N: "N - Nord", S: "S - Sud" } }
       };
       if (!options[baseName]) {
         return;
@@ -67261,9 +67731,11 @@ Expected function or array of functions, received type ${typeof value2}.`
         const cardinals = document.createElement("select");
         cardinals.className = "fr-select";
         cardinals.id = cardinals.name = Helper$1.getUid("CoordinateAdvancedSearch-cardinal-");
-        options[baseName].forEach((value2) => {
+        cardinals.setAttribute("aria-label", options[baseName].label);
+        Object.entries(options[baseName].values).forEach(([value, label]) => {
           const option = document.createElement("option");
-          option.value = option.textContent = value2;
+          option.value = option.textContent = value;
+          option.setAttribute("aria-label", label);
           cardinals.appendChild(option);
         });
         return cardinals;
@@ -67289,6 +67761,7 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     _updateSystem(e2) {
       const crs = this._coordinateSearchSystems[e2.target.value].crs;
+      this._clearMessages();
       if (crs !== this._currentCoordinateSystem.crs) {
         let coords = this.getCoordinates();
         let newCoords;
@@ -67324,10 +67797,11 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {Event} e Événement change provenant du select unité
      */
     _updateUnits(e2) {
-      const value2 = e2.target.value;
-      if (this.get("unit") !== value2) {
-        e2.target.closest("form").dataset.unit = value2;
-        this.set("unit", value2);
+      const value = e2.target.value;
+      this._clearMessages();
+      if (this.get("unit") !== value) {
+        e2.target.closest("form").dataset.unit = value;
+        this.set("unit", value);
       }
     }
     /**
@@ -67360,51 +67834,88 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       if (unit === "DMS") {
         this.lonLatInputs.querySelectorAll("input").forEach((input) => {
-          let decCoord;
-          if (input.id.includes("-lon-")) {
-            decCoord = this._decimalToCompactDMS(input.value, "lon");
-          }
-          if (input.id.includes("-lat-")) {
-            decCoord = this._decimalToCompactDMS(input.value, "lat");
-          }
-          input.value = decCoord.value;
+          const type = input.name;
+          const decCoord = this._decimalToCompactDMS(input.value, type);
+          input.value = input.value === "" ? this._emptyDMSValue(type) : decCoord.value;
           const mask = input.parentElement.querySelector(".display-mask");
           if (mask) {
-            mask.textContent = this._format(decCoord.value);
+            mask.textContent = this._format(input.value, type);
           }
           const cardinalSelect = input.closest(".GPCoordinateInputs").querySelector("select");
           if (cardinalSelect) {
             cardinalSelect.value = decCoord.cardinal;
           }
-          input.minLength = "6";
-          input.maxLength = "6";
+          input.minLength = String(this._dmsLength(type));
+          input.maxLength = String(this._dmsLength(type));
           input.addEventListener("beforeinput", this._boundOnLonLatBeforeInput);
           input.addEventListener("input", this._boundOnLonLatInput);
         });
       } else {
         this.lonLatInputs.querySelectorAll("input").forEach((input) => {
           if (unit === "DEC") {
-            let dmsCoord;
             const cardinal = input.closest(".GPCoordinateInputs").querySelector("select").value;
-            if (input.id.includes("-lon-")) {
-              dmsCoord = this._decimalCompactDMSToDecimal(input.value, "lon", cardinal);
-            }
-            if (input.id.includes("-lat-")) {
-              dmsCoord = this._decimalCompactDMSToDecimal(input.value, "lat", cardinal);
-            }
-            input.value = dmsCoord;
+            input.value = input.value === this._emptyDMSValue(input.name) ? "" : this._decimalCompactDMSToDecimal(input.value, input.name, cardinal);
           } else {
-            input.value = input.value === "" || isNaN(input.value) ? "" : parseFloat(input.value) * factor;
+            const value = input.value.replace(",", ".");
+            input.value = value === "" || isNaN(value) ? "" : parseFloat(value) * factor;
           }
           input.removeAttribute("minLength");
           input.removeAttribute("maxLength");
           input.removeEventListener("beforeinput", this._boundOnLonLatBeforeInput);
           input.removeEventListener("input", this._boundOnLonLatInput);
         });
-        this.getContent().querySelectorAll(".display-mask").forEach((mask) => {
-          mask.textContent = `__°__'__"`;
-        });
+        this._resetMasks();
       }
+    }
+    /**
+     * Réinitialise les masques DMS des inputs.
+     *
+     * @private
+     */
+    _resetMasks() {
+      this.lonLatInputs.querySelectorAll("input").forEach((input) => {
+        const mask = input.parentElement.querySelector(".display-mask");
+        if (mask) {
+          mask.textContent = this._format(input.value, input.name);
+        }
+      });
+    }
+    /**
+     * Nombre de chiffres attendus pour une coordonnée DMS compacte.
+     *
+     * @private
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {Number} 7 (DDDMMSS) pour la longitude, 6 (DDMMSS) pour la latitude
+     */
+    _dmsLength(type) {
+      return type === "lon" ? 7 : 6;
+    }
+    /**
+     * Valeur initiale d'un input DMS vide.
+     *
+     * @private
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {String} "0" pour la longitude, "" sinon
+     */
+    _emptyDMSValue(type) {
+      return type === "lon" ? "0" : "";
+    }
+    /**
+     * Découpe une coordonnée DMS compacte en degrés, minutes, secondes.
+     *
+     * @private
+     * @param {String} dms Chaîne DMS compacte (DDDMMSS ou DDMMSS)
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {Array<Number>} [degrés, minutes, secondes]
+     */
+    _splitCompactDMS(dms, type) {
+      const clean = String(dms).padStart(this._dmsLength(type), "0");
+      const n = clean.length;
+      return [
+        parseInt(clean.slice(0, n - 4), 10),
+        parseInt(clean.slice(n - 4, n - 2), 10),
+        parseInt(clean.slice(n - 2), 10)
+      ];
     }
     /**
      * Validation avant saisie pour les formats DMS : n'autorise que les chiffres (évite les lettres).
@@ -67419,15 +67930,17 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
     }
     /**
-     * Formate une chaîne de 6 caractères en DMS (DD°MM'SS").
+     * Formate une chaîne compacte en DMS (DDD°MM'SS" ou DD°MM'SS").
      *
      * @private
-     * @param {String} value Valeur brute (6 caractères numériques)
-     * @returns {String} Chaîne formatée (ex. "12°34'56\"")
+     * @param {String} value Valeur brute (caractères numériques)
+     * @param {"lon"|"lat"} type Type de coordonnées
+     * @returns {String} Chaîne formatée (ex. "012°34'56\"")
      */
-    _format(value2) {
-      const v = value2.padEnd(6, "_");
-      return `${v.slice(0, 2)}°${v.slice(2, 4)}'${v.slice(4, 6)}"`;
+    _format(value, type) {
+      const n = this._dmsLength(type);
+      const v = value.padEnd(n, "_");
+      return `${v.slice(0, n - 4)}°${v.slice(n - 4, n - 2)}'${v.slice(n - 2, n)}"`;
     }
     /**
      * Met à jour l'affichage du masque pendant la saisie DMS.
@@ -67436,10 +67949,9 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @param {InputEvent} e Événement input
      */
     _onlonLatInput(e2) {
-      console.log("on lon lat inputs");
-      const value2 = e2.target.value;
+      const value = e2.target.value;
       const mask = e2.target.parentElement.querySelector(".display-mask");
-      mask.textContent = this._format(value2);
+      mask.textContent = this._format(value, e2.target.name);
     }
     /**
      * Normalise des coordonnées selon l’unité actuellement sélectionnée.
@@ -67454,21 +67966,11 @@ Expected function or array of functions, received type ${typeof value2}.`
      * @returns {Array<Number>} Tableau normalisé contenant [lon, lat]
      */
     _normalizeCoordinatesUnit(coords) {
-      let lon = coords[0];
-      let lat = coords[1];
+      let lon = String(coords[0]).replace(",", ".");
+      let lat = String(coords[1]).replace(",", ".");
       if (this.get("unit") === "DMS") {
-        lon = MathUtils.dmsToDecimal(
-          parseInt(lon.substring(0, 2)),
-          parseInt(lon.substring(2, 4)),
-          parseInt(lon.substring(4, 6)),
-          this.lon.querySelector("select").value
-        );
-        lat = MathUtils.dmsToDecimal(
-          parseInt(lat.substring(0, 2)),
-          parseInt(lat.substring(2, 4)),
-          parseInt(lat.substring(4, 6)),
-          this.lat.querySelector("select").value
-        );
+        lon = this._decimalCompactDMSToDecimal(lon, "lon", this.lon.querySelector("select").value);
+        lat = this._decimalCompactDMSToDecimal(lat, "lat", this.lat.querySelector("select").value);
       } else if (this.get("unit") === "KM") {
         lon = parseFloat(lon) * 1e3;
         lat = parseFloat(lat) * 1e3;
@@ -67479,26 +67981,23 @@ Expected function or array of functions, received type ${typeof value2}.`
       return [lon, lat];
     }
     /**
-     * Convertit une coordonnée DMS compacte (DDMMSS + cardinal)
+     * Convertit une coordonnée DMS compacte (DDDMMSS ou DDMMSS + cardinal)
      * en degrés décimaux.
      *
      * Exemple :
-     * "022108", "E" -> 2.3522
-     * "022108", "O" -> -2.3522
+     * "0022108", "E" -> 2.3522
+     * "0022108", "O" -> -2.3522
      * "485124", "N" -> 48.8566
      * "485124", "S" -> -48.8566
      *
      * @private
-     * @param {String} dms Chaîne DMS compacte (6 chiffres DDMMSS)
+     * @param {String} dms Chaîne DMS compacte (7 chiffres DDDMMSS en longitude, 6 chiffres DDMMSS en latitude)
      * @param {"lon"|"lat"} type Type de coordonnée
      * @param {String} cardinal Point cardinal ("N","S","E","O")
      * @returns {Number} Coordonnée en degrés décimaux
      */
     _decimalCompactDMSToDecimal(dms, type, cardinal) {
-      const clean = String(dms).padStart(6, "0");
-      const degres = parseInt(clean.slice(0, 2), 10);
-      const minutes = parseInt(clean.slice(2, 4), 10);
-      const secondes = parseInt(clean.slice(4, 6), 10);
+      const [degres, minutes, secondes] = this._splitCompactDMS(dms, type);
       let decimal = degres + minutes / 60 + secondes / 3600;
       if (type === "lat" && cardinal === "S" || type === "lon" && cardinal === "O") {
         decimal = -decimal;
@@ -67507,20 +68006,21 @@ Expected function or array of functions, received type ${typeof value2}.`
     }
     /**
      * Convertit une coordonnée décimale en format DMS compact :
-     * DDMMSS + point cardinal.
+     * DDDMMSS (longitude) ou DDMMSS (latitude) + point cardinal.
      *
      * Exemple :
-     *  2.3522  (lon) -> { value: "022108", cardinal: "E" }
-     * -2.3522  (lon) -> { value: "022108", cardinal: "O" }
+     *  2.3522  (lon) -> { value: "0022108", cardinal: "E" }
+     * -2.3522  (lon) -> { value: "0022108", cardinal: "O" }
      * 48.8566  (lat) -> { value: "485124", cardinal: "N" }
      * -48.8566 (lat) -> { value: "485124", cardinal: "S" }
      *
      * @private
-     * @param {Number} decimal Coordonnée décimale
+     * @param {String|Number} decimal Coordonnée décimale
      * @param {"lon"|"lat"} type Type de coordonnée
      * @returns {{value: String, cardinal: String}}
      */
     _decimalToCompactDMS(decimal, type) {
+      decimal = String(decimal).replace(",", ".");
       const abs = Math.abs(decimal);
       const degres = Math.floor(abs);
       const minutesFloat = (abs - degres) * 60;
@@ -67534,7 +68034,7 @@ Expected function or array of functions, received type ${typeof value2}.`
       }
       return {
         value: [
-          String(degres).padStart(2, "0"),
+          String(degres).padStart(this._dmsLength(type) - 4, "0"),
           String(minutes).padStart(2, "0"),
           String(secondes).padStart(2, "0")
         ].join(""),
@@ -67548,6 +68048,10 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     _onSearch(e2) {
       super._onSearch(e2);
+      this._clearMessages();
+      if (!this._validateCoordinates()) {
+        return;
+      }
       let coords = this.getCoordinates();
       let normalizedCoords = this._normalizeCoordinatesUnit(coords);
       const mapProj = this.getMap().getView().getProjection().getCode();
@@ -67564,6 +68068,112 @@ Expected function or array of functions, received type ${typeof value2}.`
       });
     }
     /**
+     * Vérifie le format et les bornes des coordonnées saisies,
+     * et affiche les messages d'erreur sous les champs concernés.
+     *
+     * @private
+     * @returns {Boolean} true si les coordonnées sont valides
+     */
+    _validateCoordinates() {
+      const geographical = this.get("unitType") === "Geographical";
+      const labels = {
+        lon: geographical ? "La longitude" : "La valeur X",
+        lat: geographical ? "La latitude" : "La valeur Y"
+      };
+      const types = ["lon", "lat"];
+      let valid = true;
+      types.forEach((type) => {
+        const value = this[type].querySelector("input").value.trim();
+        if (!value) {
+          this._showMessage(type, `${labels[type]} est obligatoire.`);
+          valid = false;
+        } else if (!this._isValidCoordinateFormat(value, type)) {
+          this._showMessage(type, `${labels[type]} saisie ne correspond pas au format attendu (${this._getFormatHint(type)}).`);
+          valid = false;
+        }
+      });
+      if (!valid) {
+        return false;
+      }
+      const system = this._currentCoordinateSystem;
+      if (!system.extent) {
+        return true;
+      }
+      const coords = this._normalizeCoordinatesUnit(this.getCoordinates());
+      types.forEach((type, i2) => {
+        const min = system.extent[i2];
+        const max = system.extent[i2 + 2];
+        if (coords[i2] < min || coords[i2] > max) {
+          this._showMessage(type, `${labels[type]} saisie est en dehors du champ de définition du système ${system.label} : [${this._formatBound(min, type)} ; ${this._formatBound(max, type)}].`);
+          valid = false;
+        }
+      });
+      return valid;
+    }
+    /**
+     * Vérifie le format d'une coordonnée selon l'unité courante.
+     *
+     * @private
+     * @param {String} value Valeur saisie
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {Boolean} true si le format est correct
+     */
+    _isValidCoordinateFormat(value, type) {
+      if (this.get("unit") === "DMS") {
+        if (!new RegExp(`^\\d{${this._dmsLength(type)}}$`).test(value)) {
+          return false;
+        }
+        const [, minutes, secondes] = this._splitCompactDMS(value, type);
+        return minutes < 60 && secondes < 60;
+      }
+      return /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value);
+    }
+    /**
+     * Description du format attendu pour l'unité courante.
+     *
+     * @private
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {String} Description du format
+     */
+    _getFormatHint(type) {
+      switch (this.get("unit")) {
+        case "DMS":
+          return type === "lon" ? "7 chiffres DDDMMSS, minutes et secondes inférieures à 60" : "6 chiffres DDMMSS, minutes et secondes inférieures à 60";
+        case "DEC":
+          return "nombre décimal en degrés";
+        case "KM":
+          return "nombre en kilomètres";
+        case "M":
+          return "nombre en mètres";
+        default:
+          return "nombre";
+      }
+    }
+    /**
+     * Formate une borne (exprimée dans l'unité native du CRS) dans l'unité courante.
+     *
+     * @private
+     * @param {Number} value Borne en degrés ou en mètres
+     * @param {"lon"|"lat"} type Type de coordonnée
+     * @returns {String} Borne formatée
+     */
+    _formatBound(value, type) {
+      const fmt = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+      switch (this.get("unit")) {
+        case "DMS": {
+          const dms = this._decimalToCompactDMS(value, type);
+          const [d, m, s] = this._splitCompactDMS(dms.value, type);
+          return `${d}°${String(m).padStart(2, "0")}'${String(s).padStart(2, "0")}" ${dms.cardinal}`;
+        }
+        case "DEC":
+          return `${fmt(value)}°`;
+        case "KM":
+          return `${fmt(value / 1e3)} km`;
+        default:
+          return `${fmt(value)} m`;
+      }
+    }
+    /**
      * Construit le contenu HTML à afficher dans la popup à partir des coordonnées fournies.
      *
      * @private
@@ -67577,12 +68187,12 @@ Expected function or array of functions, received type ${typeof value2}.`
         x = "Longitude";
         y = "Latitude";
         if (this.get("unit") === "DMS") {
-          const lon2 = this.lon.querySelector("input").value;
+          const [lonD, lonM, lonS] = this._splitCompactDMS(this.lon.querySelector("input").value, "lon");
           const lonCardinal = this.lon.querySelector("select").value;
-          valueX = `${parseInt(lon2.substring(0, 2))}°${parseInt(lon2.substring(2, 4))}'${parseInt(lon2.substring(4, 6))}" ${lonCardinal}`;
-          const lat2 = this.lat.querySelector("input").value;
+          valueX = `${lonD}°${lonM}'${lonS}" ${lonCardinal}`;
+          const [latD, latM, latS] = this._splitCompactDMS(this.lat.querySelector("input").value, "lat");
           const latCardinal = this.lat.querySelector("select").value;
-          valueY = `${parseInt(lat2.substring(0, 2))}°${parseInt(lat2.substring(2, 4))}'${parseInt(lat2.substring(4, 6))}" ${latCardinal}`;
+          valueY = `${latD}°${latM}'${latS}" ${latCardinal}`;
         } else {
           valueX = `${lon.toFixed(2)} °`;
           valueY = `${lat.toFixed(2)} °`;
@@ -67603,9 +68213,13 @@ Expected function or array of functions, received type ${typeof value2}.`
      */
     _onErase(e2) {
       super._onErase(e2);
-      this.getContent().querySelectorAll(".display-mask").forEach((mask) => {
-        mask.textContent = `__°__'__"`;
-      });
+      if (this.get("unit") === "DMS") {
+        this.lonLatInputs.querySelectorAll("input").forEach((input) => {
+          input.value = this._emptyDMSValue(input.name);
+        });
+      }
+      this._resetMasks();
+      this._clearMessages();
     }
   }
   if (window.ol && window.ol.control) {
@@ -67660,30 +68274,6 @@ Expected function or array of functions, received type ${typeof value2}.`
       (_a2 = e2.result) == null ? void 0 : _a2.setProperties(attr);
       (_b = e2.extent) == null ? void 0 : _b.setProperties(attr);
       this.dispatchEvent(e2);
-    }
-    /** Clear error messages in the form
-     * @private
-     */
-    _clearMessages() {
-      this.element.querySelectorAll(".fr-message--error").forEach((msg) => msg.remove());
-    }
-    /** Show error message for a given input
-     * @param {String} name Input name
-     * @param {String} [message] Message to show (if none remove message)
-     * @param {String} [what="error"] Message type (error, warning, info)
-     * @private
-     */
-    _showMessage(name2, message, what) {
-      const div = this.element.querySelector("[name='" + name2 + "']").parentElement.querySelector(".GPMessagesGroup");
-      if (message) {
-        const msg = document.createElement("p");
-        msg.className = "fr-message fr-message--" + (what || "error");
-        msg.textContent = message;
-        div.innerHTML = "";
-        div.appendChild(msg);
-      } else {
-        div.innerHTML = "";
-      }
     }
     /** Change the section
      * @param {Obj} options serviceOptions for WFS call
@@ -68015,9 +68605,9 @@ Expected function or array of functions, received type ${typeof value2}.`
             break;
           }
           case "Enter": {
-            const value2 = ((_a2 = this.numberList.children[index2]) == null ? void 0 : _a2.value) || "";
-            if (value2) {
-              this.numberInput.value = value2;
+            const value = ((_a2 = this.numberList.children[index2]) == null ? void 0 : _a2.value) || "";
+            if (value) {
+              this.numberInput.value = value;
               this._onSearch();
               this.filterListNumber();
               index2 = -1;
@@ -68172,7 +68762,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           }
           return json[0].concat(json[1]).concat(json[2] || []).concat(json[3] || []);
         });
-      }).catch((error) => {
+      }).catch((error2) => {
         this._showMessage("commCode", "Une erreur est survenue lors de la récupération des données de la commune.");
         return [];
       });
@@ -68212,7 +68802,7 @@ Expected function or array of functions, received type ${typeof value2}.`
           "Content-Type": "application/json"
         },
         signal: this.controller.signal
-      }).catch((error) => {
+      }).catch((error2) => {
         return null;
       });
       this.controller = null;
@@ -68412,19 +69002,19 @@ Expected function or array of functions, received type ${typeof value2}.`
   function createEmptyPermalinkParams() {
     return /* @__PURE__ */ Object.create(null);
   }
-  function assignPermalinkParam(target2, key2, value2) {
+  function assignPermalinkParam(target2, key2, value) {
     if (!isSafeMapPermalinkKey(key2)) return;
-    target2[key2] = value2;
+    target2[key2] = value;
   }
-  function formatMapPermalinkCoord(value2) {
-    return value2.toFixed(MAP_PERMALINK_COORD_DECIMALS);
+  function formatMapPermalinkCoord(value) {
+    return value.toFixed(MAP_PERMALINK_COORD_DECIMALS);
   }
-  function formatMapPermalinkParamValue(key2, value2) {
+  function formatMapPermalinkParamValue(key2, value) {
     if (MAP_PERMALINK_COORD_KEYS.has(key2)) {
-      const n = typeof value2 === "number" ? value2 : Number(value2);
+      const n = typeof value === "number" ? value : Number(value);
       if (Number.isFinite(n)) return formatMapPermalinkCoord(n);
     }
-    return String(value2);
+    return String(value);
   }
   function normalizeCoordParamsInPlace(params2) {
     for (const key2 of MAP_PERMALINK_COORD_KEYS) {
@@ -68458,8 +69048,8 @@ Expected function or array of functions, received type ${typeof value2}.`
       const eq = part.indexOf("=");
       if (eq <= 0) continue;
       const key2 = decodeMapPermalinkComponent(part.slice(0, eq));
-      const value2 = decodeMapPermalinkComponent(part.slice(eq + 1));
-      assignPermalinkParam(out, key2, value2);
+      const value = decodeMapPermalinkComponent(part.slice(eq + 1));
+      assignPermalinkParam(out, key2, value);
     }
     return out;
   }
@@ -68511,12 +69101,12 @@ Expected function or array of functions, received type ${typeof value2}.`
   function getMapPermalinkParams() {
     return { ...cachedParams };
   }
-  function updateMapPermalinkParam(key2, value2) {
+  function updateMapPermalinkParam(key2, value) {
     if (!isSafeMapPermalinkKey(key2)) return;
-    if (value2 === null || value2 === void 0 || value2 === "") {
+    if (value === null || value === void 0 || value === "") {
       delete cachedParams[key2];
     } else {
-      cachedParams[key2] = formatMapPermalinkParamValue(key2, value2);
+      cachedParams[key2] = formatMapPermalinkParamValue(key2, value);
     }
     scheduleMapPermalinkHashWrite();
   }
@@ -68526,9 +69116,9 @@ Expected function or array of functions, received type ${typeof value2}.`
       const v = cachedParams[key2];
       if (v != null && v !== "") next[key2] = v;
     }
-    for (const [key2, value2] of Object.entries(layerParams)) {
-      if (!isSafeMapPermalinkKey(key2) || value2 == null || value2 === "") continue;
-      next[key2] = formatMapPermalinkParamValue(key2, value2);
+    for (const [key2, value] of Object.entries(layerParams)) {
+      if (!isSafeMapPermalinkKey(key2) || value == null || value === "") continue;
+      next[key2] = formatMapPermalinkParamValue(key2, value);
     }
     cachedParams = next;
     scheduleMapPermalinkHashWrite();
@@ -68578,10 +69168,10 @@ Expected function or array of functions, received type ${typeof value2}.`
   }
   function layerPermalinkEntriesFromParams(params2) {
     const out = [];
-    for (const [key2, value2] of Object.entries(params2)) {
+    for (const [key2, value] of Object.entries(params2)) {
       if (MAP_PERMALINK_RESERVED_KEYS.has(key2)) continue;
-      if (!value2) continue;
-      out.push({ permalinkId: key2, value: value2 });
+      if (!value) continue;
+      out.push({ permalinkId: key2, value });
     }
     return out;
   }
@@ -68652,8 +69242,8 @@ Expected function or array of functions, received type ${typeof value2}.`
     if (syncUrl && typeof window !== "undefined") {
       watch(
         mode2,
-        (value2) => {
-          writeMapModeToLocation(value2);
+        (value) => {
+          writeMapModeToLocation(value);
         },
         { flush: "post", immediate: true }
       );
@@ -68780,8 +69370,8 @@ ${steps}
     var _a2;
     (_a2 = mapLocationMarkerRef.value) == null ? void 0 : _a2.call(mapLocationMarkerRef, lon, lat, options);
   }
-  function escapeHtml(value2) {
-    return value2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  function escapeHtml(value) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   const FICHE_LOADING_SPINNER_HTML = `<p class="ec-fiche-info__loading"><span class="ec-fiche-info__spinner fr-icon-refresh-line" aria-hidden="true"></span> Chargement…</p>`;
   const gpuClientConfigStatus = /* @__PURE__ */ shallowRef("idle");
@@ -68861,8 +69451,8 @@ ${steps}
     }
     let uniqueName = (layer.name ?? layer.title ?? "couche").trim();
     if (layer.filterAttribute && ((_b = layer.filterValue) == null ? void 0 : _b.length)) {
-      for (const value2 of layer.filterValue) {
-        uniqueName += value2;
+      for (const value of layer.filterValue) {
+        uniqueName += value;
       }
     }
     if (layer.filterAttribute && layer.filterValueLike) {
@@ -69002,8 +69592,8 @@ ${steps}
   function getGpuClientConfigScriptUrl() {
     return gpuClientConfigScriptUrl;
   }
-  function isAbsoluteUrl$1(value2) {
-    return /^https?:\/\//i.test(value2) || value2.startsWith("//");
+  function isAbsoluteUrl$1(value) {
+    return /^https?:\/\//i.test(value) || value.startsWith("//");
   }
   function resolveConfigUrl(raw) {
     const trimmed = raw.trim();
@@ -69089,7 +69679,6 @@ ${steps}
   function shouldPersistOnlyLegendLayerInPermalink(nodeId, checked, index2, stateDiffersFromConfig, defaultChecked, currentChecked) {
     if (currentChecked !== defaultChecked) return true;
     if (stateDiffersFromConfig) return true;
-    if (currentChecked) return true;
     const parent = index2.parentById.get(nodeId);
     if (!parent) return false;
     if (directCatalogChildren(parent).length <= 1) return false;
@@ -69164,10 +69753,10 @@ ${steps}
     }
     return false;
   }
-  function propagateCheckedToDescendants(checked, node, value2) {
+  function propagateCheckedToDescendants(checked, node, value) {
     for (const child of directCatalogChildren(node)) {
-      checked[child.id] = value2;
-      propagateCheckedToDescendants(checked, child, value2);
+      checked[child.id] = value;
+      propagateCheckedToDescendants(checked, child, value);
     }
   }
   function propagateCheckedToAncestors(checked, nodeId, index2) {
@@ -69190,25 +69779,25 @@ ${steps}
     }
     propagateCheckedToAncestors(checked, parent.id, index2);
   }
-  function applyUserCatalogToggle(checked, nodeId, value2, index2) {
+  function applyUserCatalogToggle(checked, nodeId, value, index2) {
     let effectiveId = nodeId;
-    if (!value2) {
+    if (!value) {
       effectiveId = catalogIdToUncheckWhenRemovingScotGroup(nodeId, index2);
     }
     const node = index2.nodesById.get(effectiveId);
     if (!node) return;
-    checked[effectiveId] = value2;
+    checked[effectiveId] = value;
     propagateCheckedToAncestors(checked, effectiveId, index2);
-    propagateCheckedToDescendants(checked, node, value2);
+    propagateCheckedToDescendants(checked, node, value);
   }
-  function applyCatalogToggleFromPermalink(checked, nodeId, value2, index2) {
+  function applyCatalogToggleFromPermalink(checked, nodeId, value, index2) {
     let effectiveId = nodeId;
-    if (!value2) {
+    if (!value) {
       effectiveId = catalogIdToUncheckWhenRemovingScotGroup(nodeId, index2);
     }
     const node = index2.nodesById.get(effectiveId);
     if (!node) return;
-    checked[effectiveId] = value2;
+    checked[effectiveId] = value;
     propagateCheckedToAncestors(checked, effectiveId, index2);
   }
   function computeMapVisibilityById(checked, index2, opacityById, options) {
@@ -69224,20 +69813,13 @@ ${steps}
     for (let p5 = index2.parentById.get(nodeId); p5; p5 = index2.parentById.get(p5.id)) depth += 1;
     return depth;
   }
-  function hasDescendantInChanges(node, ids) {
-    return catalogChildNodes(node).some(
-      (child) => ids.has(child.id) || hasDescendantInChanges(child, ids)
-    );
-  }
   function applyCatalogPermalinkChanges(checked, changes, index2) {
-    const ids = new Set(changes.map((c) => c.id));
     const ordered = changes.filter((c) => index2.nodesById.has(c.id)).sort((a3, b) => catalogNodeDepth(a3.id, index2) - catalogNodeDepth(b.id, index2));
-    for (const { id: id2, checked: value2 } of ordered) {
+    for (const { id: id2, checked: value } of ordered) {
       const node = index2.nodesById.get(id2);
       const hasChildren = catalogChildNodes(node).length > 0;
-      const cascade = hasChildren && (!value2 || !hasDescendantInChanges(node, ids));
-      if (cascade) applyUserCatalogToggle(checked, id2, value2, index2);
-      else applyCatalogToggleFromPermalink(checked, id2, value2, index2);
+      if (hasChildren) applyUserCatalogToggle(checked, id2, value, index2);
+      else applyCatalogToggleFromPermalink(checked, id2, value, index2);
     }
   }
   const DEFAULT_GPU_MIN_ZOOM = 0;
@@ -69733,9 +70315,22 @@ ${steps}
     const legendOpts = readGpuLegendBuildOptions(zoomAtInit);
     return buildTreeLevel(layers, "", [], legendOpts);
   }
-  function findElementByDataset(tagName, datasetKey, value2) {
+  function flattenTreeLayerNodes(nodes) {
+    const flat = [];
+    function walk(list) {
+      var _a2, _b;
+      for (const node of list) {
+        flat.push(node);
+        if ((_a2 = node.children) == null ? void 0 : _a2.length) walk(node.children);
+        if ((_b = node.hiddenCatalogChildren) == null ? void 0 : _b.length) walk(node.hiddenCatalogChildren);
+      }
+    }
+    walk(nodes);
+    return flat;
+  }
+  function findElementByDataset(tagName, datasetKey, value) {
     for (const el2 of document.getElementsByTagName(tagName)) {
-      if (el2.dataset[datasetKey] === value2) return el2;
+      if (el2.dataset[datasetKey] === value) return el2;
     }
     return null;
   }
@@ -72122,11 +72717,11 @@ ${steps}
     event.preventDefault();
     (_a2 = tabPanelsApiRef.value) == null ? void 0 : _a2.openTab(TAB_PANEL_IDS.catalogue);
   }
-  function coerceDisplayString(value2, fallback = "") {
-    if (value2 == null) return fallback;
-    if (typeof value2 === "string") return value2;
-    if (typeof value2 === "number" || typeof value2 === "boolean" || typeof value2 === "bigint") {
-      return String(value2);
+  function coerceDisplayString(value, fallback = "") {
+    if (value == null) return fallback;
+    if (typeof value === "string") return value;
+    if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
+      return String(value);
     }
     return fallback;
   }
@@ -72730,11 +73325,11 @@ ${steps}
       selection.bodyHtml = "";
     }
   }
-  function parseScotApprovedValue(value2) {
-    if (value2 === true || value2 === 1) return true;
-    if (value2 === false || value2 === 0) return false;
-    if (typeof value2 === "string") {
-      const normalized = value2.trim().toLowerCase();
+  function parseScotApprovedValue(value) {
+    if (value === true || value === 1) return true;
+    if (value === false || value === 0) return false;
+    if (typeof value === "string") {
+      const normalized = value.trim().toLowerCase();
       if (normalized === "true" || normalized === "1") return true;
       if (normalized === "false" || normalized === "0") return false;
     }
@@ -72787,8 +73382,8 @@ ${steps}
     if (!raw || typeof raw !== "object") return {};
     return raw;
   }
-  function replaceGpuConfigUrlPlaceholder(template, placeholder, value2) {
-    const encoded = encodeURIComponent(value2);
+  function replaceGpuConfigUrlPlaceholder(template, placeholder, value) {
+    const encoded = encodeURIComponent(value);
     if (!placeholder) return template;
     const trail = `/${placeholder}`;
     if (template.endsWith(trail)) {
@@ -72808,11 +73403,11 @@ ${steps}
   function gpuNavigationUrlFromConfigTemplate(templateKey, placeholderKey, id2) {
     const template = readConfigString(templateKey);
     if (!template) return void 0;
-    const value2 = id2.trim();
-    if (!value2) return void 0;
+    const value = id2.trim();
+    if (!value) return void 0;
     const ph = placeholders()[placeholderKey];
     if (!ph) return void 0;
-    const href = replaceGpuConfigUrlPlaceholder(template, ph, value2);
+    const href = replaceGpuConfigUrlPlaceholder(template, ph, value);
     return resolveGpuSiteNavigationUrl(href);
   }
   function gpuDocumentFileUrl(documentId, fileName) {
@@ -72826,8 +73421,8 @@ ${steps}
     const href = withId.split(filePh).join(encodedPath) + (anchor ? `#${anchor}` : "");
     return resolveGpuSiteNavigationUrl(href);
   }
-  function isAbsoluteUrl(value2) {
-    return /^https?:\/\//i.test(value2) || value2.startsWith("//");
+  function isAbsoluteUrl(value) {
+    return /^https?:\/\//i.test(value) || value.startsWith("//");
   }
   function gpuSiteBaseOrigin() {
     if (typeof window === "undefined") return null;
@@ -73130,8 +73725,8 @@ ${steps}
     const b = formatParcelRuleLabel(libelong);
     return new RegExp(`^${escapeRegExp(a3)}$`, "ui").test(b) && new RegExp(`^${escapeRegExp(b)}$`, "ui").test(a3);
   }
-  function escapeRegExp(value2) {
-    return value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
   const DEFAULT_PARCEL_FICHE_LEGEND_ZOOM = 17;
   function parcelLegendScaleBand(zoom) {
@@ -73167,12 +73762,12 @@ ${steps}
     const layerName = layerPrefixFromFeatureId(id2);
     return legendConfig.find((config2) => config2.name === layerName) ?? null;
   }
-  function getSubFilterValue(properties, config2, value2) {
+  function getSubFilterValue(properties, config2, value) {
     var _a2;
-    if (!config2.filter2 || !((_a2 = config2.hasfilter2) == null ? void 0 : _a2[value2])) return null;
+    if (!config2.filter2 || !((_a2 = config2.hasfilter2) == null ? void 0 : _a2[value])) return null;
     const filter2value = properties[config2.filter2];
     if (typeof filter2value !== "string") return null;
-    const allowed = config2.hasfilter2[value2];
+    const allowed = config2.hasfilter2[value];
     if (!allowed.includes(filter2value)) return null;
     return filter2value.replace(/[^0-9A-Za-z\-_]+/g, "-");
   }
@@ -73203,12 +73798,12 @@ ${steps}
     }
     const filterKey = config2.filter;
     if (!filterKey) return getUnavailableImage(layer, config2);
-    const value2 = coerceDisplayString(properties[filterKey]).trim();
-    if (!value2) {
+    const value = coerceDisplayString(properties[filterKey]).trim();
+    if (!value) {
       return getUnavailableImage(layer, config2);
     }
     const allowed = (config2.allowedValues ?? []).map((item) => String(item).toUpperCase());
-    const upper = value2.toUpperCase();
+    const upper = value.toUpperCase();
     if (!allowed.includes(upper)) {
       return getUnavailableImage(layer, config2);
     }
@@ -73351,10 +73946,10 @@ ${steps}
   }
   const NON_EXECUTOIRE_MESSAGE = "Certains documents ne sont pas exécutoires ; consultez l’historique du document pour connaître le document en vigueur.";
   const FICHE_NON_EXECUTOIRE_CALLOUT_HTML = `<aside class="ec-fiche-info__callout" role="note">${escapeHtml(NON_EXECUTOIRE_MESSAGE)}</aside>`;
-  function normalizePartitionsMap$3(value2) {
-    if (!value2) return {};
-    if (Array.isArray(value2)) return {};
-    return value2;
+  function normalizePartitionsMap$3(value) {
+    if (!value) return {};
+    if (Array.isArray(value)) return {};
+    return value;
   }
   function pickProductionDocument$2(documents) {
     if (!(documents == null ? void 0 : documents.length)) return null;
@@ -73520,10 +74115,10 @@ ${steps}
     return FICHE_NON_EXECUTOIRE_CALLOUT_HTML + bodyHtml;
   }
   function parseGpuDate(raw) {
-    const value2 = raw == null ? void 0 : raw.trim();
-    if (!value2) return null;
-    const fr2 = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s|$)/.exec(value2);
-    const ts2 = fr2 ? Date.UTC(+fr2[3], +fr2[2] - 1, +fr2[1]) : Date.parse(value2);
+    const value = raw == null ? void 0 : raw.trim();
+    if (!value) return null;
+    const fr2 = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s|$)/.exec(value);
+    const ts2 = fr2 ? Date.UTC(+fr2[3], +fr2[2] - 1, +fr2[1]) : Date.parse(value);
     return Number.isFinite(ts2) ? ts2 : null;
   }
   const LONG_DATE = new Intl.DateTimeFormat("fr-FR", {
@@ -73617,15 +74212,15 @@ ${steps}
     return ["du"];
   }
   const MEC_DOCUMENT_NOTICE = "Une ou plusieurs zones de ce document ont été modifiées par une procédure de mise en compatibilité.";
-  function normalizePartitionsMap$2(value2) {
-    if (!value2 || Array.isArray(value2)) return {};
-    return value2;
+  function normalizePartitionsMap$2(value) {
+    if (!value || Array.isArray(value)) return {};
+    return value;
   }
   function documentPartitionKeyFromMecPartition(mecPartition) {
     return mecPartition.replace(/^MEC(_\d+)?_/i, "");
   }
-  function normalizeDocKey(value2) {
-    return value2.trim().toUpperCase().replace(/^(DU|SCOT)_/i, "");
+  function normalizeDocKey(value) {
+    return value.trim().toUpperCase().replace(/^(DU|SCOT)_/i, "");
   }
   function isGpuSiteDocumentRecord(doc2) {
     const id2 = coerceDisplayString(doc2.id).trim();
@@ -73866,9 +74461,9 @@ ${steps}
     const iconInner = ruleIconInnerHtml(feature, zoom);
     return `<article class="ec-fiche-info__rule-row"><div class="ec-fiche-info__rule-icon" aria-hidden="true">${iconInner}</div><div class="ec-fiche-info__rule-body"><p class="ec-fiche-info__rule-title">${escapeHtml(title2)}</p>${subBlock}</div>${docLink}</article>`;
   }
-  function normalizePartitionsMap$1(value2) {
-    if (!value2 || Array.isArray(value2)) return {};
-    return value2;
+  function normalizePartitionsMap$1(value) {
+    if (!value || Array.isArray(value)) return {};
+    return value;
   }
   function gpuSiteDocumentRecordFromApiDoc(doc2) {
     const id2 = coerceDisplayString(doc2.id);
@@ -74526,10 +75121,10 @@ ${steps}
     const o = data;
     return "parcel" in o || "grid" in o || "dus" in o || "sups" in o || "scots" in o || "psmvs" in o || "partitions" in o || "parcelFeature" in o;
   }
-  function normalizePartitionsMap(value2) {
-    if (!value2) return {};
-    if (Array.isArray(value2)) return {};
-    return value2;
+  function normalizePartitionsMap(value) {
+    if (!value) return {};
+    if (Array.isArray(value)) return {};
+    return value;
   }
   const MUNICIPALITY_LOWER_PARTS = /* @__PURE__ */ new Set([
     "de",
@@ -74660,10 +75255,10 @@ ${steps}
     }
     return list;
   }
-  function normalizeLowScaleDocuments(value2) {
-    if (!value2) return [];
-    if (Array.isArray(value2)) return value2;
-    if (typeof value2 === "object") return Object.values(value2);
+  function normalizeLowScaleDocuments(value) {
+    if (!value) return [];
+    if (Array.isArray(value)) return value;
+    if (typeof value === "object") return Object.values(value);
     return [];
   }
   function buildLowScaleDocumentsHtml(documents, proceduresByDocument) {
@@ -74770,9 +75365,6 @@ ${steps}
     if (procedureTiles.length || mecProceduresHtml) {
       let bodyHtml = procedureTiles.length ? buildProceduresTabHtml(procedureTiles, documentTitlesByOriginalName(data)) : "";
       if (mecProceduresHtml) bodyHtml += mecProceduresHtml;
-      if (territory) {
-        bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures</h3>${bodyHtml}`;
-      }
       tabs.push({
         id: TAB_PROCEDURES,
         label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, "Procédures") : "Procédures",
@@ -74852,13 +75444,14 @@ ${steps}
     };
   }
   function ficheSelectionFromGpuApi(data, mode2, lon, lat) {
+    var _a2;
     if (mode2 === MAP_MODE_COORDINATES) return coordinatesSelectionFromGpuApi(data, lon, lat);
     const hasParcel = ficheHasParcelAtPoint(data);
     const hasTerritory = ficheHasTerritoryAtPoint(data);
     const parcel = data.parcel ?? null;
     const territoryTitle = hasTerritory ? municipalityTitle(data) : NO_MUNICIPALITY_AT_POINT_TITLE;
     const parcelLabel = hasParcel ? parcelShortLabel(parcel) || "Parcelle" : NO_PARCEL_AT_POINT_MESSAGE;
-    const parcelSwitchLabel = hasParcel ? parcelShortLabel(parcel) || "Parcelle" : NO_PARCEL_AT_POINT_SWITCH_LABEL;
+    const parcelSwitchLabel = hasParcel ? [parcel, ...data.otherParcels ?? []].map((p5) => parcelShortLabel(p5)).filter(Boolean).join(" / ") || "Parcelle" : NO_PARCEL_AT_POINT_SWITCH_LABEL;
     const documentTabs = mode2 === MAP_MODE_TERRITORY ? buildDocumentTabs(data, mode2) : void 0;
     const bodyHtml = mode2 === MAP_MODE_TERRITORY && !(documentTabs == null ? void 0 : documentTabs.length) ? fallbackBodyHtml(data) : void 0;
     const absorbedHtml = absorbedMunicipalityHint(data);
@@ -74892,6 +75485,24 @@ ${steps}
           base.parcelInfosHtml = void 0;
         }
       }
+    }
+    if (mode2 === MAP_MODE_PARCEL && hasParcel && ((_a2 = data.otherParcels) == null ? void 0 : _a2.length)) {
+      base.extraParcels = data.otherParcels.map(
+        ({ parcelFiche, geometry, ...parcel2 }) => ficheSelectionFromGpuApi(
+          {
+            ...data,
+            parcel: parcel2,
+            parcelId: parcel2.id,
+            parcelFiche,
+            parcelGeometry: geometry,
+            features: void 0,
+            otherParcels: void 0
+          },
+          MAP_MODE_PARCEL,
+          lon,
+          lat
+        )
+      );
     }
     if (mode2 === MAP_MODE_TERRITORY && (documentTabs == null ? void 0 : documentTabs.length) && absorbedHtml) {
       base.documentTabs = documentTabs.map(
@@ -74948,7 +75559,8 @@ ${steps}
       bodyHtml: rebuilt.bodyHtml,
       headerHtml: rebuilt.headerHtml,
       parcelInfosHtml: rebuilt.parcelInfosHtml,
-      parcelDocumentsHtml: rebuilt.parcelDocumentsHtml
+      parcelDocumentsHtml: rebuilt.parcelDocumentsHtml,
+      extraParcels: rebuilt.extraParcels
     };
   }
   const inflightPayloadByPoint = /* @__PURE__ */ new Map();
@@ -75107,10 +75719,12 @@ ${steps}
     }
   }
   function mergeParcelHintIntoTerritoryPayload(territory, parcelScope) {
+    var _a2;
     if (ficheHasParcelAtPoint(territory)) return territory;
     if (!ficheHasParcelAtPoint(parcelScope)) return territory;
     const merged = { ...territory };
     if (parcelScope.parcel) merged.parcel = parcelScope.parcel;
+    if ((_a2 = parcelScope.otherParcels) == null ? void 0 : _a2.length) merged.otherParcels = parcelScope.otherParcels;
     if (typeof parcelScope.parcelId === "string" && parcelScope.parcelId.trim()) {
       merged.parcelId = parcelScope.parcelId;
     }
@@ -75146,8 +75760,8 @@ ${steps}
     }
     return parts.join("_");
   }
-  function normalizeParcelIdCandidate(value2) {
-    const t = value2.trim();
+  function normalizeParcelIdCandidate(value) {
+    const t = value.trim();
     if (!t) return null;
     if (t.includes("_")) return t;
     const fromIdu = parcelGpuIdFromCadastralIdu(t);
@@ -75315,9 +75929,9 @@ ${steps}
   function isMunicipalArrondissementInsee(codeInsee) {
     return parentCommuneInseeForArrondissement(codeInsee) != null;
   }
-  function readGeometry(value2) {
-    if (!value2 || typeof value2 !== "object") return null;
-    const g = value2;
+  function readGeometry(value) {
+    if (!value || typeof value !== "object") return null;
+    const g = value;
     return typeof g.type === "string" ? g : null;
   }
   function gridInseeFromPayload(payload) {
@@ -75352,6 +75966,10 @@ ${steps}
     }
     if (parcelGeometry) {
       parts.push({ kind: "parcel", geometry: parcelGeometry });
+    }
+    for (const other of payload.otherParcels ?? []) {
+      const geometry = readGeometry(other.geometry);
+      if (geometry) parts.push({ kind: "parcel", geometry });
     }
     return parts;
   }
@@ -75612,9 +76230,9 @@ ${steps}
     }
     return { features: [...byId.values()] };
   }
-  function hasLowScaleDocuments(value2) {
-    if (!value2) return false;
-    return Array.isArray(value2) ? value2.length > 0 : Object.keys(value2).length > 0;
+  function hasLowScaleDocuments(value) {
+    if (!value) return false;
+    return Array.isArray(value) ? value.length > 0 : Object.keys(value).length > 0;
   }
   function mergeGpuFicheInfoPayloads(base, partial) {
     const merged = { ...base };
@@ -76433,11 +77051,11 @@ ${steps}
     form.method = "POST";
     form.action = mapUrl;
     form.style.display = "none";
-    for (const [name2, value2] of Object.entries(params2)) {
+    for (const [name2, value] of Object.entries(params2)) {
       const input = document.createElement("input");
       input.type = "hidden";
       input.name = name2;
-      input.value = value2;
+      input.value = value;
       form.appendChild(input);
     }
     document.body.appendChild(form);
@@ -76495,8 +77113,8 @@ ${steps}
   }
   let lastPlaceSearch = null;
   let lastSearchView = null;
-  function normalizeLabel(value2) {
-    return value2.trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
+  function normalizeLabel(value) {
+    return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
   }
   function autocompleteSuggestionsVisible(host) {
     const { acContainer, autocompleteList } = host.baseSearchEngine;
@@ -76549,14 +77167,14 @@ ${steps}
     host.baseSearchEngine.container.addEventListener("submit", onSubmit, true);
     return () => host.baseSearchEngine.container.removeEventListener("submit", onSubmit, true);
   }
-  const _hoisted_1$p = {
+  const _hoisted_1$q = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
   const SEARCH_RESULT_FIT_MAX_ZOOM = 19;
   const GPU_PIN_BLUE = "#000091";
-  const _sfc_main$p = /* @__PURE__ */ defineComponent({
+  const _sfc_main$q = /* @__PURE__ */ defineComponent({
     __name: "SearchEngineControl",
     props: {
       placeholder: { default: "Rechercher un lieu..." },
@@ -76905,7 +77523,7 @@ ${steps}
         { immediate: true }
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$p);
+        return openBlock(), createElementBlock("span", _hoisted_1$q);
       };
     }
   });
@@ -77001,7 +77619,12 @@ ${steps}
       baseParams["I"] = x;
       baseParams["J"] = y;
       var url = this.urls[0];
-      var featureInfoUrl = Gp.Helper.normalyzeUrl(url, baseParams);
+      var queryParams = {};
+      Object.keys(baseParams).forEach(function(key2) {
+        var value = baseParams[key2];
+        queryParams[key2] = typeof value === "number" ? String(value) : value;
+      });
+      var featureInfoUrl = Gp.Helper.normalyzeUrl(url, queryParams);
       return featureInfoUrl;
     }
   }
@@ -77190,11 +77813,8 @@ ${steps}
       return intersectsX && intersectsY;
     }
   };
-  const version$2 = "1.0.0-beta.16";
-  const Pkg = {
-    version: version$2
-  };
   LoggerByDefault$1.getLogger("sourcewmts");
+  const DEFAULT_WMTS_URL_TEMPLATE = "Service=WMTS&Request=GetTile&Version={version}&Layer={Layer}&Style={style}&Format={format}&TileMatrixSet={tilematrixset}&TileMatrix={TileMatrix}&TileCol={TileCol}&TileRow={TileRow}";
   class SourceWMTS extends WMTS {
     /**
      * 
@@ -77211,10 +77831,19 @@ ${steps}
     * @param {String} [options.quicklookUrl]   - quicklookUrl of the layer
     * @param {String} [options.thumbnail]   - thumbnail of the layer
     * @param {String} [options.producer]   - producer of the layer
+    * @param {String} [options.urlTemplate] - template of the WMTS url query string, useful to change the order or the case of the KVP.
+    *      The placeholders {version}, {style}, {format}, {tilematrixset} and {apikey} are resolved at source creation,
+    *      whereas the OGC placeholders {Layer}, {TileMatrix}, {TileCol} and {TileRow} are resolved by OpenLayers (REST request encoding).
+    *      By default : "Service=WMTS&Request=GetTile&Version={version}&Layer={Layer}&Style={style}&Format={format}&TileMatrixSet={tilematrixset}&TileMatrix={TileMatrix}&TileCol={TileCol}&TileRow={TileRow}"
     * @param {Object} [options.olParams] - other options for ol.source.WMTS function (see {@link http://openlayers.org/en/latest/apidoc/ol.source.WMTS.html ol.source.WMTS})
     * @example
     * var sourceWMTS = new ol.source.GeoportalWMTS({
     *      layer  : "ORTHOIMAGERY.ORTHOPHOTOS"
+    * });
+    * // avec un template personnalisé (ordre et casse des KVP modifiés)
+    * var sourceWMTS = new ol.source.GeoportalWMTS({
+    *      layer : "ORTHOIMAGERY.ORTHOPHOTOS",
+    *      urlTemplate : "service=WMTS&request=GetTile&version={version}&layer={Layer}&style={style}&format={format}&tilematrixset={tilematrixset}&tilematrix={TileMatrix}&tilerow={TileRow}&tilecol={TileCol}"
     * });
      */
     constructor(options) {
@@ -77246,20 +77875,30 @@ ${steps}
         wmtsParams = Config.configuration.getLayerParams(options.layer, "WMTS");
       }
       var protocol = options.ssl === false ? "http://" : "https://";
-      var urlParams = {
-        "gp-ol-ext": Pkg.olExtVersion || Pkg.version
+      var urlTemplate = options.urlTemplate || DEFAULT_WMTS_URL_TEMPLATE;
+      var templateValues = {
+        version: options.olParams && options.olParams.version !== void 0 ? options.olParams.version : wmtsParams.version,
+        style: options.olParams && options.olParams.style !== void 0 ? options.olParams.style : wmtsParams.styles,
+        format: options.olParams && options.olParams.format !== void 0 ? options.olParams.format : wmtsParams.format,
+        tilematrixset: options.olParams && options.olParams.matrixSet !== void 0 ? options.olParams.matrixSet : wmtsParams.TMSLink
       };
       if (wmtsParams.url.includes("/private/")) {
         var key2 = options.apiKey || apiKey;
         if (!key2) {
-          throw new Error("ERROR : WMS Layer apiKey cannot be found in Geoportal Configuration.");
+          throw new Error("ERROR : WMTS Layer apiKey cannot be found in Geoportal Configuration.");
         }
-        urlParams["apikey"] = key2;
+        templateValues.apikey = key2;
+        if (!/\{apikey\}/i.test(urlTemplate) && !/apikey=/i.test(urlTemplate)) {
+          urlTemplate += "&apikey={apikey}";
+        }
       }
+      var urlQuery = urlTemplate.replace(/\{(version|style|format|tilematrixset|apikey)\}/gi, function(match2, name2) {
+        var value = templateValues[name2.toLowerCase()];
+        return value !== void 0 ? value : match2;
+      });
       var wmtsSourceOptions = {
-        // tracker extension openlayers
-        // FIXME : gp-ext version en mode AMD
-        url: Gp.Helper.normalyzeUrl(wmtsParams.url.replace(/(http|https):\/\//, protocol), urlParams, false),
+        url: Gp.Helper.normalyzeUrl(wmtsParams.url.replace(/(http|https):\/\//, protocol), urlQuery, false),
+        requestEncoding: "REST",
         version: wmtsParams.version,
         style: wmtsParams.styles,
         format: wmtsParams.format,
@@ -77302,6 +77941,11 @@ ${steps}
      * @example
      * var layerWMTS = new ol.layer.GeoportalWMTS({
      *      layer  : "ORTHOIMAGERY.ORTHOPHOTOS"
+     * });
+     * // avec un template personnalisé (ordre et casse des KVP modifiés)
+     * var layerWMTS = new ol.layer.GeoportalWMTS({
+     *      layer : "ORTHOIMAGERY.ORTHOPHOTOS",
+     *      urlTemplate : "service=WMTS&request=GetTile&version={version}&layer={Layer}&style={style}&format={format}&tilematrixset={tilematrixset}&tilematrix={TileMatrix}&tilerow={TileRow}&tilecol={TileCol}"
      * });
      * layerWMTS.getLegends();
      * layerWMTS.getMetadata();
@@ -77550,6 +78194,7 @@ ${steps}
         configuration: options.configuration,
         ssl: options.ssl,
         apiKey: options.apiKey,
+        urlTemplate: options.urlTemplate,
         olParams: olSourceParams
       });
       var layerTileOptions = {
@@ -78022,12 +78667,12 @@ ${steps}
   if (window.ol && window.ol.control) {
     window.ol.control.GeoportalOverviewMap = GeoportalOverviewMap;
   }
-  const _hoisted_1$o = {
+  const _hoisted_1$p = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$o = /* @__PURE__ */ defineComponent({
+  const _sfc_main$p = /* @__PURE__ */ defineComponent({
     __name: "OverviewMapControl",
     props: {
       position: { default: CONTROL_POSITIONS.overviewMap },
@@ -78043,17 +78688,17 @@ ${steps}
         })
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$o);
+        return openBlock(), createElementBlock("span", _hoisted_1$p);
       };
     }
   });
   const mapPrintModalKey = Symbol("mapPrintModal");
-  const _hoisted_1$n = {
+  const _hoisted_1$o = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$n = /* @__PURE__ */ defineComponent({
+  const _sfc_main$o = /* @__PURE__ */ defineComponent({
     __name: "MapPrintControl",
     setup(__props) {
       const printModal = inject(mapPrintModalKey, null);
@@ -78093,7 +78738,7 @@ ${steps}
       }
       useOlControl(() => new MapPrintOlControl(openPrintModal));
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$n);
+        return openBlock(), createElementBlock("span", _hoisted_1$o);
       };
     }
   });
@@ -78204,8 +78849,8 @@ ${steps}
       isPending: /* @__PURE__ */ shallowReadonly(_pending)
     });
   }
-  function toArray(value2) {
-    return Array.isArray(value2) ? value2 : [value2];
+  function toArray(value) {
+    return Array.isArray(value) ? value : [value];
   }
   function getLifeCycleTarget(target2) {
     return getCurrentInstance();
@@ -78393,9 +79038,9 @@ ${steps}
     return { legendZoom };
   }
   const matchIconName = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-  const stringToIcon = (value2, validate2, allowSimpleName, provider = "") => {
-    const colonSeparated = value2.split(":");
-    if (value2.slice(0, 1) === "@") {
+  const stringToIcon = (value, validate2, allowSimpleName, provider = "") => {
+    const colonSeparated = value.split(":");
+    if (value.slice(0, 1) === "@") {
       if (colonSeparated.length < 2 || colonSeparated.length > 3) return null;
       provider = colonSeparated.shift().slice(1);
     }
@@ -78443,8 +79088,8 @@ ${steps}
       if (!(name2 in resolved)) {
         resolved[name2] = null;
         const parent = aliases[name2] && aliases[name2].parent;
-        const value2 = parent && resolve2(parent);
-        if (value2) resolved[name2] = [parent].concat(value2);
+        const value = parent && resolve2(parent);
+        if (value) resolved[name2] = [parent].concat(value);
       }
       return resolved[name2];
     }
@@ -78672,7 +79317,7 @@ ${steps}
     const split = splitSVGDefs(body);
     return mergeDefsAndContent(split.defs, start2 + split.content + end);
   }
-  const isUnsetKeyword = (value2) => value2 === "unset" || value2 === "undefined" || value2 === "none";
+  const isUnsetKeyword = (value) => value === "unset" || value === "undefined" || value === "none";
   function iconToSVG(icon, customisations) {
     const fullIcon = {
       ...defaultIconProps,
@@ -78749,8 +79394,8 @@ ${steps}
       height = customisationsHeight === null ? calculateSize(width, boxHeight / boxWidth) : customisationsHeight === "auto" ? boxHeight : customisationsHeight;
     }
     const attributes = {};
-    const setAttr = (prop, value2) => {
-      if (!isUnsetKeyword(value2)) attributes[prop] = value2.toString();
+    const setAttr = (prop, value) => {
+      if (!isUnsetKeyword(value)) attributes[prop] = value.toString();
     };
     setAttr("width", width);
     setAttr("height", height);
@@ -79198,16 +79843,16 @@ ${steps}
       queries = queries.filter((item) => item().status === "pending");
     }
     function query(payload, queryCallback, doneCallback) {
-      const query2 = sendQuery(config2, payload, queryCallback, (data, error) => {
+      const query2 = sendQuery(config2, payload, queryCallback, (data, error2) => {
         cleanup();
-        if (doneCallback) doneCallback(data, error);
+        if (doneCallback) doneCallback(data, error2);
       });
       queries.push(query2);
       return query2;
     }
     function find2(callback) {
-      return queries.find((value2) => {
-        return callback(value2);
+      return queries.find((value) => {
+        return callback(value);
       }) || null;
     }
     return {
@@ -79398,11 +80043,11 @@ ${steps}
   function mergeCustomisations(defaults2, item) {
     const result = { ...defaults2 };
     for (const key2 in item) {
-      const value2 = item[key2];
-      const valueType = typeof value2;
+      const value = item[key2];
+      const valueType = typeof value;
       if (key2 in defaultIconSizeCustomisations) {
-        if (value2 === null || value2 && (valueType === "string" || valueType === "number")) result[key2] = value2;
-      } else if (valueType === typeof result[key2]) result[key2] = key2 === "rotate" ? value2 % 4 : value2;
+        if (value === null || value && (valueType === "string" || valueType === "number")) result[key2] = value;
+      } else if (valueType === typeof result[key2]) result[key2] = key2 === "rotate" ? value % 4 : value;
     }
     return result;
   }
@@ -79418,16 +80063,16 @@ ${steps}
       }
     });
   }
-  function rotateFromString(value2, defaultValue = 0) {
-    const units2 = value2.replace(/^-?[0-9.]*/, "");
-    function cleanup(value3) {
-      while (value3 < 0) value3 += 4;
-      return value3 % 4;
+  function rotateFromString(value, defaultValue = 0) {
+    const units2 = value.replace(/^-?[0-9.]*/, "");
+    function cleanup(value2) {
+      while (value2 < 0) value2 += 4;
+      return value2 % 4;
     }
     if (units2 === "") {
-      const num = parseInt(value2);
+      const num = parseInt(value);
       return isNaN(num) ? 0 : cleanup(num);
-    } else if (units2 !== value2) {
+    } else if (units2 !== value) {
       let split = 0;
       switch (units2) {
         case "%":
@@ -79437,7 +80082,7 @@ ${steps}
           split = 90;
       }
       if (split) {
-        let num = parseFloat(value2.slice(0, value2.length - units2.length));
+        let num = parseFloat(value.slice(0, value.length - units2.length));
         if (isNaN(num)) return 0;
         num = num / split;
         return num % 1 === 0 ? cleanup(num) : 0;
@@ -79501,8 +80146,8 @@ ${steps}
     customisationAliases[prefix.slice(0, 1) + "-flip"] = attr;
     customisationAliases[prefix + "Flip"] = attr;
   });
-  function fixSize(value2) {
-    return value2 + (value2.match(/^[-0-9.]+$/) ? "px" : "");
+  function fixSize(value) {
+    return value + (value.match(/^[-0-9.]+$/) ? "px" : "");
   }
   const render = (icon, props) => {
     const customisations = mergeCustomisations(defaultExtendedIconCustomisations, props);
@@ -79512,8 +80157,8 @@ ${steps}
     const propsStyle = props.style;
     const customStyle = typeof propsStyle === "object" && !(propsStyle instanceof Array) ? propsStyle : {};
     for (let key2 in props) {
-      const value2 = props[key2];
-      if (value2 === void 0) {
+      const value = props[key2];
+      if (value === void 0) {
         continue;
       }
       switch (key2) {
@@ -79529,7 +80174,7 @@ ${steps}
         case "inline":
         case "hFlip":
         case "vFlip":
-          customisations[key2] = value2 === true || value2 === "true" || value2 === 1;
+          customisations[key2] = value === true || value === "true" || value === 1;
           break;
         // Flip as string: 'horizontal,vertical'
         // Handled after this loop, see below.
@@ -79537,31 +80182,31 @@ ${steps}
           break;
         // Color: override style
         case "color":
-          style.color = value2;
+          style.color = value;
           break;
         // Rotation as string
         case "rotate":
-          if (typeof value2 === "string") {
-            customisations[key2] = rotateFromString(value2);
-          } else if (typeof value2 === "number") {
-            customisations[key2] = value2;
+          if (typeof value === "string") {
+            customisations[key2] = rotateFromString(value);
+          } else if (typeof value === "number") {
+            customisations[key2] = value;
           }
           break;
         // Remove aria-hidden
         case "ariaHidden":
         case "aria-hidden":
-          if (value2 !== true && value2 !== "true") {
+          if (value !== true && value !== "true") {
             delete componentProps["aria-hidden"];
           }
           break;
         default: {
           const alias = customisationAliases[key2];
           if (alias) {
-            if (value2 === true || value2 === "true" || value2 === 1) {
+            if (value === true || value === "true" || value === 1) {
               customisations[alias] = true;
             }
           } else if (defaultExtendedIconCustomisations[key2] === void 0) {
-            componentProps[key2] = value2;
+            componentProps[key2] = value;
           }
         }
       }
@@ -79631,11 +80276,11 @@ ${steps}
         for (let key2 in providers) {
           const err = "IconifyProviders[" + key2 + "] is invalid.";
           try {
-            const value2 = providers[key2];
-            if (typeof value2 !== "object" || !value2 || value2.resources === void 0) {
+            const value = providers[key2];
+            if (typeof value !== "object" || !value || value.resources === void 0) {
               continue;
             }
-            if (!addAPIProvider(key2, value2)) {
+            if (!addAPIProvider(key2, value)) {
               console.error(err);
             }
           } catch (e2) {
@@ -86850,13 +87495,13 @@ ${steps}
   const GPU_LIMIT_OVERLAY_PROP = "ecGpuLimitOverlay";
   function createLimitVectorSource(load2) {
     const source = new VectorSource({
-      loader: (_extent, _resolution, _projection, success) => {
+      loader: (_extent, _resolution, _projection, success2) => {
         load2().then((features) => {
           source.addFeatures(features);
-          success == null ? void 0 : success(features);
+          success2 == null ? void 0 : success2(features);
         }).catch((err) => {
           console.warn("[entree-carto] limites administratives GeoJSON", err);
-          success == null ? void 0 : success([]);
+          success2 == null ? void 0 : success2([]);
         });
       }
     });
@@ -87196,7 +87841,7 @@ ${steps}
     }
   }
   function roundExtent(extent) {
-    return extent.map((value2) => value2.toFixed(2)).join(",");
+    return extent.map((value) => value.toFixed(2)).join(",");
   }
   function buildVisibleLayerFingerprint(sourceMap) {
     const ids = [];
@@ -87460,8 +88105,8 @@ ${steps}
     return containerHeight / contentHeight;
   }
   function readUiScale(mapRef) {
-    const value2 = parseFloat(getComputedStyle(mapRef).getPropertyValue("--ec-print-ui-scale"));
-    return Number.isFinite(value2) && value2 > 0 ? value2 : null;
+    const value = parseFloat(getComputedStyle(mapRef).getPropertyValue("--ec-print-ui-scale"));
+    return Number.isFinite(value) && value > 0 ? value : null;
   }
   const PRINT_SCALE_BACKGROUND = "rgba(255, 255, 255, 0.75)";
   const PRINT_SCALE_TEXT = "#333333";
@@ -87994,18 +88639,18 @@ ${steps}
     const contentStarts = starts.filter(
       (start2) => start2 > 0 && start2 < splitAt - epsilon && (mainBottom < 1 || start2 <= mainBottom + epsilon)
     );
-    const bodyStart = contentStarts.length ? contentStarts[contentStarts.length - 1] : null;
-    if (bodyStart == null) {
-      return { sliceCount: 2, sliceStarts: [0, splitAt] };
+    const lastBodyStart = contentStarts.length ? contentStarts[contentStarts.length - 1] : 0;
+    if (contentStarts.length && footBottom <= lastBodyStart + pageHeightPx + SLICE_OVERFLOW_TOLERANCE_PX) {
+      return { sliceCount: contentStarts.length + 1, sliceStarts: [0, ...contentStarts] };
     }
-    return { sliceCount: 3, sliceStarts: [0, bodyStart, splitAt] };
+    return { sliceCount: contentStarts.length + 2, sliceStarts: [0, ...contentStarts, splitAt] };
   }
   function ficheFootnotesVisibleForSlice(page, sliceStartPx, sliceEndPx, layoutScale = 1) {
     if (!page.classList.contains("ec-print-fiche")) return false;
     const footTop = ficheFootnoteBlockTop(page, layoutScale);
     if (footTop < 1) return sliceEndPx > sliceStartPx + 8;
     const epsilon = Math.max(4, (sliceEndPx - sliceStartPx) * 8e-3);
-    return footTop >= sliceStartPx - epsilon && footTop < sliceEndPx + epsilon;
+    return footTop >= sliceStartPx - epsilon && footTop < sliceEndPx - epsilon;
   }
   function trimTrailingSupplementSliceStarts(page, plan, pageHeightPx) {
     if (!page.classList.contains("ec-print-fiche")) return plan;
@@ -88324,12 +88969,12 @@ ${steps}
       lineCount
     };
   }
-  function drawPrintMapTitleOnCanvas(ctx, canvasWidth, canvasHeight, layout, dpi) {
-    if (!layout.displayTitle || canvasWidth <= 0 || canvasHeight <= 0) return;
+  function drawPrintMapTitleOnCanvas(ctx, canvasWidth, canvasHeight, layout2, dpi) {
+    if (!layout2.displayTitle || canvasWidth <= 0 || canvasHeight <= 0) return;
     const mmToPx = dpi / 25.4;
-    const fontSizePx = layout.fontSizeMm * mmToPx;
-    const lineHeightPx = layout.lineHeightMm * mmToPx;
-    const lines = wrapPrintMapTitleLines(layout.displayTitle, canvasWidth / mmToPx, layout.fontSizeMm);
+    const fontSizePx = layout2.fontSizeMm * mmToPx;
+    const lineHeightPx = layout2.lineHeightMm * mmToPx;
+    const lines = wrapPrintMapTitleLines(layout2.displayTitle, canvasWidth / mmToPx, layout2.fontSizeMm);
     ctx.fillStyle = "#161616";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
@@ -88400,9 +89045,9 @@ ${steps}
     if (current.location !== previous.location) return true;
     return !previewCustomized && current.layers !== previous.layers;
   }
-  function isArrayBufferValue(value2) {
-    if (value2 instanceof ArrayBuffer) return true;
-    return Object.prototype.toString.call(value2) === "[object ArrayBuffer]";
+  function isArrayBufferValue(value) {
+    if (value instanceof ArrayBuffer) return true;
+    return Object.prototype.toString.call(value) === "[object ArrayBuffer]";
   }
   const ENTREE_PRINT_WORKER_ASSET = "assets/printExport.worker-embed.js";
   function entreeCartoScriptSrc() {
@@ -88595,22 +89240,22 @@ ${steps}
     return __assign.apply(this, arguments);
   };
   function __awaiter(thisArg, _arguments, P, generator) {
-    function adopt(value2) {
-      return value2 instanceof P ? value2 : new P(function(resolve2) {
-        resolve2(value2);
+    function adopt(value) {
+      return value instanceof P ? value : new P(function(resolve2) {
+        resolve2(value);
       });
     }
     return new (P || (P = Promise))(function(resolve2, reject) {
-      function fulfilled(value2) {
+      function fulfilled(value) {
         try {
-          step(generator.next(value2));
+          step(generator.next(value));
         } catch (e2) {
           reject(e2);
         }
       }
-      function rejected(value2) {
+      function rejected(value) {
         try {
-          step(generator["throw"](value2));
+          step(generator["throw"](value));
         } catch (e2) {
           reject(e2);
         }
@@ -88742,17 +89387,17 @@ ${steps}
     var i2 = 0;
     var length = str.length;
     while (i2 < length) {
-      var value2 = str.charCodeAt(i2++);
-      if (value2 >= 55296 && value2 <= 56319 && i2 < length) {
+      var value = str.charCodeAt(i2++);
+      if (value >= 55296 && value <= 56319 && i2 < length) {
         var extra = str.charCodeAt(i2++);
         if ((extra & 64512) === 56320) {
-          codePoints.push(((value2 & 1023) << 10) + (extra & 1023) + 65536);
+          codePoints.push(((value & 1023) << 10) + (extra & 1023) + 65536);
         } else {
-          codePoints.push(value2);
+          codePoints.push(value);
           i2--;
         }
       } else {
-        codePoints.push(value2);
+        codePoints.push(value);
       }
     }
     return codePoints;
@@ -89281,9 +89926,9 @@ ${steps}
         while (nextIndex < length && (lineBreak2 = _lineBreakAtIndex(codePoints, classTypes, indicies, ++nextIndex, forbiddenBreakpoints)) === BREAK_NOT_ALLOWED$1) {
         }
         if (lineBreak2 !== BREAK_NOT_ALLOWED$1 || nextIndex === length) {
-          var value2 = new Break(codePoints, lineBreak2, lastEnd, nextIndex);
+          var value = new Break(codePoints, lineBreak2, lastEnd, nextIndex);
           lastEnd = nextIndex;
-          return { value: value2, done: false };
+          return { value, done: false };
         }
         return { done: true, value: null };
       }
@@ -89560,8 +90205,8 @@ ${steps}
             var c3 = this.peekCodePoint(2);
             if (isNameCodePoint(c1) || isValidEscape(c2, c3)) {
               var flags = isIdentifierStart(c1, c2, c3) ? FLAG_ID : FLAG_UNRESTRICTED;
-              var value2 = this.consumeName();
-              return { type: 5, value: value2, flags };
+              var value = this.consumeName();
+              return { type: 5, value, flags };
             }
             break;
           case DOLLAR_SIGN:
@@ -89647,8 +90292,8 @@ ${steps}
             var a22 = this.peekCodePoint(1);
             var a3 = this.peekCodePoint(2);
             if (isIdentifierStart(a12, a22, a3)) {
-              var value2 = this.consumeName();
-              return { type: 7, value: value2 };
+              var value = this.consumeName();
+              return { type: 7, value };
             }
             break;
           case LEFT_SQUARE_BRACKET:
@@ -89715,8 +90360,8 @@ ${steps}
         return { type: 6, value: fromCodePoint$1(codePoint) };
       };
       Tokenizer2.prototype.consumeCodePoint = function() {
-        var value2 = this._value.shift();
-        return typeof value2 === "undefined" ? -1 : value2;
+        var value = this._value.shift();
+        return typeof value === "undefined" ? -1 : value;
       };
       Tokenizer2.prototype.reconsumeCodePoint = function(codePoint) {
         this._value.unshift(codePoint);
@@ -89765,18 +90410,18 @@ ${steps}
         }
       };
       Tokenizer2.prototype.consumeIdentLikeToken = function() {
-        var value2 = this.consumeName();
-        if (value2.toLowerCase() === "url" && this.peekCodePoint(0) === LEFT_PARENTHESIS) {
+        var value = this.consumeName();
+        if (value.toLowerCase() === "url" && this.peekCodePoint(0) === LEFT_PARENTHESIS) {
           this.consumeCodePoint();
           return this.consumeUrlToken();
         } else if (this.peekCodePoint(0) === LEFT_PARENTHESIS) {
           this.consumeCodePoint();
-          return { type: 19, value: value2 };
+          return { type: 19, value };
         }
-        return { type: 20, value: value2 };
+        return { type: 20, value };
       };
       Tokenizer2.prototype.consumeUrlToken = function() {
-        var value2 = [];
+        var value = [];
         this.consumeWhiteSpace();
         if (this.peekCodePoint(0) === EOF) {
           return { type: 22, value: "" };
@@ -89797,12 +90442,12 @@ ${steps}
         while (true) {
           var codePoint = this.consumeCodePoint();
           if (codePoint === EOF || codePoint === RIGHT_PARENTHESIS) {
-            return { type: 22, value: fromCodePoint$1.apply(void 0, value2) };
+            return { type: 22, value: fromCodePoint$1.apply(void 0, value) };
           } else if (isWhiteSpace$1(codePoint)) {
             this.consumeWhiteSpace();
             if (this.peekCodePoint(0) === EOF || this.peekCodePoint(0) === RIGHT_PARENTHESIS) {
               this.consumeCodePoint();
-              return { type: 22, value: fromCodePoint$1.apply(void 0, value2) };
+              return { type: 22, value: fromCodePoint$1.apply(void 0, value) };
             }
             this.consumeBadUrlRemnants();
             return BAD_URL_TOKEN;
@@ -89811,13 +90456,13 @@ ${steps}
             return BAD_URL_TOKEN;
           } else if (codePoint === REVERSE_SOLIDUS) {
             if (isValidEscape(codePoint, this.peekCodePoint(0))) {
-              value2.push(this.consumeEscapedCodePoint());
+              value.push(this.consumeEscapedCodePoint());
             } else {
               this.consumeBadUrlRemnants();
               return BAD_URL_TOKEN;
             }
           } else {
-            value2.push(codePoint);
+            value.push(codePoint);
           }
         }
       };
@@ -89839,23 +90484,23 @@ ${steps}
       };
       Tokenizer2.prototype.consumeStringSlice = function(count) {
         var SLICE_STACK_SIZE = 5e4;
-        var value2 = "";
+        var value = "";
         while (count > 0) {
           var amount = Math.min(SLICE_STACK_SIZE, count);
-          value2 += fromCodePoint$1.apply(void 0, this._value.splice(0, amount));
+          value += fromCodePoint$1.apply(void 0, this._value.splice(0, amount));
           count -= amount;
         }
         this._value.shift();
-        return value2;
+        return value;
       };
       Tokenizer2.prototype.consumeStringToken = function(endingCodePoint) {
-        var value2 = "";
+        var value = "";
         var i2 = 0;
         do {
           var codePoint = this._value[i2];
           if (codePoint === EOF || codePoint === void 0 || codePoint === endingCodePoint) {
-            value2 += this.consumeStringSlice(i2);
-            return { type: 0, value: value2 };
+            value += this.consumeStringSlice(i2);
+            return { type: 0, value };
           }
           if (codePoint === LINE_FEED) {
             this._value.splice(0, i2);
@@ -89865,12 +90510,12 @@ ${steps}
             var next = this._value[i2 + 1];
             if (next !== EOF && next !== void 0) {
               if (next === LINE_FEED) {
-                value2 += this.consumeStringSlice(i2);
+                value += this.consumeStringSlice(i2);
                 i2 = -1;
                 this._value.shift();
               } else if (isValidEscape(codePoint, next)) {
-                value2 += this.consumeStringSlice(i2);
-                value2 += fromCodePoint$1(this.consumeEscapedCodePoint());
+                value += this.consumeStringSlice(i2);
+                value += fromCodePoint$1(this.consumeEscapedCodePoint());
                 i2 = -1;
               }
             }
@@ -89968,16 +90613,16 @@ ${steps}
       function Parser2(tokens) {
         this._tokens = tokens;
       }
-      Parser2.create = function(value2) {
+      Parser2.create = function(value) {
         var tokenizer = new Tokenizer();
-        tokenizer.write(value2);
+        tokenizer.write(value);
         return new Parser2(tokenizer.read());
       };
-      Parser2.parseValue = function(value2) {
-        return Parser2.create(value2).parseComponentValue();
+      Parser2.parseValue = function(value) {
+        return Parser2.create(value).parseComponentValue();
       };
-      Parser2.parseValues = function(value2) {
-        return Parser2.create(value2).parseComponentValues();
+      Parser2.parseValues = function(value) {
+        return Parser2.create(value).parseComponentValues();
       };
       Parser2.prototype.parseComponentValue = function() {
         var token = this.consumeToken();
@@ -89988,23 +90633,23 @@ ${steps}
           throw new SyntaxError("Error parsing CSS component value, unexpected EOF");
         }
         this.reconsumeToken(token);
-        var value2 = this.consumeComponentValue();
+        var value = this.consumeComponentValue();
         do {
           token = this.consumeToken();
         } while (token.type === 31);
         if (token.type === 32) {
-          return value2;
+          return value;
         }
         throw new SyntaxError("Error parsing CSS component value, multiple values found when expecting only one");
       };
       Parser2.prototype.parseComponentValues = function() {
         var values = [];
         while (true) {
-          var value2 = this.consumeComponentValue();
-          if (value2.type === 32) {
+          var value = this.consumeComponentValue();
+          if (value.type === 32) {
             return values;
           }
-          values.push(value2);
+          values.push(value);
           values.push();
         }
       };
@@ -90070,8 +90715,8 @@ ${steps}
   var isStringToken = function(token) {
     return token.type === 0;
   };
-  var isIdentWithValue = function(token, value2) {
-    return isIdentToken(token) && token.value === value2;
+  var isIdentWithValue = function(token, value) {
+    return isIdentToken(token) && token.value === value;
   };
   var nonWhiteSpace = function(token) {
     return token.type !== 31;
@@ -90160,25 +90805,25 @@ ${steps}
   var TURN = "turn";
   var angle = {
     name: "angle",
-    parse: function(_context, value2) {
-      if (value2.type === 15) {
-        switch (value2.unit) {
+    parse: function(_context, value) {
+      if (value.type === 15) {
+        switch (value.unit) {
           case DEG:
-            return Math.PI * value2.number / 180;
+            return Math.PI * value.number / 180;
           case GRAD:
-            return Math.PI / 200 * value2.number;
+            return Math.PI / 200 * value.number;
           case RAD:
-            return value2.number;
+            return value.number;
           case TURN:
-            return Math.PI * 2 * value2.number;
+            return Math.PI * 2 * value.number;
         }
       }
       throw new Error("Unsupported angle type");
     }
   };
-  var isAngle = function(value2) {
-    if (value2.type === 15) {
-      if (value2.unit === DEG || value2.unit === GRAD || value2.unit === RAD || value2.unit === TURN) {
+  var isAngle = function(value) {
+    if (value.type === 15) {
+      if (value.unit === DEG || value.unit === GRAD || value.unit === RAD || value.unit === TURN) {
         return true;
       }
     }
@@ -90229,44 +90874,44 @@ ${steps}
   };
   var color$1 = {
     name: "color",
-    parse: function(context, value2) {
-      if (value2.type === 18) {
-        var colorFunction = SUPPORTED_COLOR_FUNCTIONS[value2.name];
+    parse: function(context, value) {
+      if (value.type === 18) {
+        var colorFunction = SUPPORTED_COLOR_FUNCTIONS[value.name];
         if (typeof colorFunction === "undefined") {
-          throw new Error('Attempting to parse an unsupported color function "' + value2.name + '"');
+          throw new Error('Attempting to parse an unsupported color function "' + value.name + '"');
         }
-        return colorFunction(context, value2.values);
+        return colorFunction(context, value.values);
       }
-      if (value2.type === 5) {
-        if (value2.value.length === 3) {
-          var r = value2.value.substring(0, 1);
-          var g = value2.value.substring(1, 2);
-          var b = value2.value.substring(2, 3);
+      if (value.type === 5) {
+        if (value.value.length === 3) {
+          var r = value.value.substring(0, 1);
+          var g = value.value.substring(1, 2);
+          var b = value.value.substring(2, 3);
           return pack(parseInt(r + r, 16), parseInt(g + g, 16), parseInt(b + b, 16), 1);
         }
-        if (value2.value.length === 4) {
-          var r = value2.value.substring(0, 1);
-          var g = value2.value.substring(1, 2);
-          var b = value2.value.substring(2, 3);
-          var a3 = value2.value.substring(3, 4);
+        if (value.value.length === 4) {
+          var r = value.value.substring(0, 1);
+          var g = value.value.substring(1, 2);
+          var b = value.value.substring(2, 3);
+          var a3 = value.value.substring(3, 4);
           return pack(parseInt(r + r, 16), parseInt(g + g, 16), parseInt(b + b, 16), parseInt(a3 + a3, 16) / 255);
         }
-        if (value2.value.length === 6) {
-          var r = value2.value.substring(0, 2);
-          var g = value2.value.substring(2, 4);
-          var b = value2.value.substring(4, 6);
+        if (value.value.length === 6) {
+          var r = value.value.substring(0, 2);
+          var g = value.value.substring(2, 4);
+          var b = value.value.substring(4, 6);
           return pack(parseInt(r, 16), parseInt(g, 16), parseInt(b, 16), 1);
         }
-        if (value2.value.length === 8) {
-          var r = value2.value.substring(0, 2);
-          var g = value2.value.substring(2, 4);
-          var b = value2.value.substring(4, 6);
-          var a3 = value2.value.substring(6, 8);
+        if (value.value.length === 8) {
+          var r = value.value.substring(0, 2);
+          var g = value.value.substring(2, 4);
+          var b = value.value.substring(4, 6);
+          var a3 = value.value.substring(6, 8);
           return pack(parseInt(r, 16), parseInt(g, 16), parseInt(b, 16), parseInt(a3, 16) / 255);
         }
       }
-      if (value2.type === 20) {
-        var namedColor = COLORS[value2.value.toUpperCase()];
+      if (value.type === 20) {
+        var namedColor = COLORS[value.value.toUpperCase()];
         if (typeof namedColor !== "undefined") {
           return namedColor;
         }
@@ -90349,8 +90994,8 @@ ${steps}
     rgb,
     rgba: rgb
   };
-  var parseColor$1 = function(context, value2) {
-    return color$1.parse(context, Parser.create(value2).parseComponentValue());
+  var parseColor$1 = function(context, value) {
+    return color$1.parse(context, Parser.create(value).parseComponentValue());
   };
   var COLORS = {
     ALICEBLUE: 4042850303,
@@ -90936,28 +91581,28 @@ ${steps}
   };
   var image = {
     name: "image",
-    parse: function(context, value2) {
-      if (value2.type === 22) {
+    parse: function(context, value) {
+      if (value.type === 22) {
         var image_1 = {
-          url: value2.value,
+          url: value.value,
           type: 0
           /* URL */
         };
-        context.cache.addImage(value2.value);
+        context.cache.addImage(value.value);
         return image_1;
       }
-      if (value2.type === 18) {
-        var imageFunction = SUPPORTED_IMAGE_FUNCTIONS[value2.name];
+      if (value.type === 18) {
+        var imageFunction = SUPPORTED_IMAGE_FUNCTIONS[value.name];
         if (typeof imageFunction === "undefined") {
-          throw new Error('Attempting to parse an unsupported image function "' + value2.name + '"');
+          throw new Error('Attempting to parse an unsupported image function "' + value.name + '"');
         }
-        return imageFunction(context, value2.values);
+        return imageFunction(context, value.values);
       }
-      throw new Error("Unsupported image type " + value2.type);
+      throw new Error("Unsupported image type " + value.type);
     }
   };
-  function isSupportedImage(value2) {
-    return !(value2.type === 20 && value2.value === "none") && (value2.type !== 18 || !!SUPPORTED_IMAGE_FUNCTIONS[value2.name]);
+  function isSupportedImage(value) {
+    return !(value.type === 20 && value.value === "none") && (value.type !== 18 || !!SUPPORTED_IMAGE_FUNCTIONS[value.name]);
   }
   var SUPPORTED_IMAGE_FUNCTIONS = {
     "linear-gradient": linearGradient,
@@ -90985,10 +91630,10 @@ ${steps}
       if (first.type === 20 && first.value === "none") {
         return [];
       }
-      return tokens.filter(function(value2) {
-        return nonFunctionArgSeparator(value2) && isSupportedImage(value2);
-      }).map(function(value2) {
-        return image.parse(context, value2);
+      return tokens.filter(function(value) {
+        return nonFunctionArgSeparator(value) && isSupportedImage(value);
+      }).map(function(value) {
+        return image.parse(context, value);
       });
     }
   };
@@ -91035,8 +91680,8 @@ ${steps}
       }).map(parseBackgroundRepeat);
     }
   };
-  var parseBackgroundRepeat = function(value2) {
-    switch (value2) {
+  var parseBackgroundRepeat = function(value) {
+    switch (value) {
       case "no-repeat":
         return 1;
       case "repeat-x":
@@ -91067,8 +91712,8 @@ ${steps}
       });
     }
   };
-  var isBackgroundSizeInfoToken = function(value2) {
-    return isIdentToken(value2) || isLengthPercentage(value2);
+  var isBackgroundSizeInfoToken = function(value) {
+    return isIdentToken(value) || isLengthPercentage(value);
   };
   var borderColorForSide = function(side) {
     return {
@@ -91575,7 +92220,7 @@ ${steps}
         return [];
       }
       return parseFunctionArgs(tokens).map(function(values) {
-        var shadow = {
+        var shadow2 = {
           color: COLORS.TRANSPARENT,
           offsetX: ZERO_LENGTH,
           offsetY: ZERO_LENGTH,
@@ -91586,18 +92231,18 @@ ${steps}
           var token = values[i2];
           if (isLength(token)) {
             if (c === 0) {
-              shadow.offsetX = token;
+              shadow2.offsetX = token;
             } else if (c === 1) {
-              shadow.offsetY = token;
+              shadow2.offsetY = token;
             } else {
-              shadow.blur = token;
+              shadow2.blur = token;
             }
             c++;
           } else {
-            shadow.color = color$1.parse(context, token);
+            shadow2.color = color$1.parse(context, token);
           }
         }
-        return shadow;
+        return shadow2;
       });
     }
   };
@@ -91746,13 +92391,13 @@ ${steps}
   };
   var time = {
     name: "time",
-    parse: function(_context, value2) {
-      if (value2.type === 15) {
-        switch (value2.unit.toLowerCase()) {
+    parse: function(_context, value) {
+      if (value.type === 15) {
+        switch (value.unit.toLowerCase()) {
           case "s":
-            return 1e3 * value2.number;
+            return 1e3 * value.number;
           case "ms":
-            return value2.number;
+            return value.number;
         }
       }
       throw new Error("Unsupported time type");
@@ -91887,8 +92532,8 @@ ${steps}
       }
     }
   };
-  var contains = function(bit, value2) {
-    return (bit & value2) !== 0;
+  var contains = function(bit, value) {
+    return (bit & value) !== 0;
   };
   var content = {
     name: "content",
@@ -92011,7 +92656,7 @@ ${steps}
         return [];
       }
       return parseFunctionArgs(tokens).map(function(values) {
-        var shadow = {
+        var shadow2 = {
           color: 255,
           offsetX: ZERO_LENGTH,
           offsetY: ZERO_LENGTH,
@@ -92023,23 +92668,23 @@ ${steps}
         for (var i2 = 0; i2 < values.length; i2++) {
           var token = values[i2];
           if (isIdentWithValue(token, "inset")) {
-            shadow.inset = true;
+            shadow2.inset = true;
           } else if (isLength(token)) {
             if (c === 0) {
-              shadow.offsetX = token;
+              shadow2.offsetX = token;
             } else if (c === 1) {
-              shadow.offsetY = token;
+              shadow2.offsetY = token;
             } else if (c === 2) {
-              shadow.blur = token;
+              shadow2.blur = token;
             } else {
-              shadow.spread = token;
+              shadow2.spread = token;
             }
             c++;
           } else {
-            shadow.color = color$1.parse(context, token);
+            shadow2.color = color$1.parse(context, token);
           }
         }
-        return shadow;
+        return shadow2;
       });
     }
   };
@@ -92078,9 +92723,9 @@ ${steps}
             break;
         }
       });
-      DEFAULT_VALUE2.forEach(function(value2) {
-        if (layers.indexOf(value2) === -1) {
-          layers.push(value2);
+      DEFAULT_VALUE2.forEach(function(value) {
+        if (layers.indexOf(value) === -1) {
+          layers.push(value);
         }
       });
       return layers;
@@ -92248,8 +92893,8 @@ ${steps}
   );
   var parse$1 = function(context, descriptor, style) {
     var tokenizer = new Tokenizer();
-    var value2 = style !== null && typeof style !== "undefined" ? style.toString() : descriptor.initialValue;
-    tokenizer.write(value2);
+    var value = style !== null && typeof style !== "undefined" ? style.toString() : descriptor.initialValue;
+    tokenizer.write(value);
     var parser = new Parser(tokenizer.read());
     switch (descriptor.type) {
       case 2:
@@ -92483,17 +93128,17 @@ ${steps}
     var i2 = 0;
     var length = str.length;
     while (i2 < length) {
-      var value2 = str.charCodeAt(i2++);
-      if (value2 >= 55296 && value2 <= 56319 && i2 < length) {
+      var value = str.charCodeAt(i2++);
+      if (value >= 55296 && value <= 56319 && i2 < length) {
         var extra = str.charCodeAt(i2++);
         if ((extra & 64512) === 56320) {
-          codePoints.push(((value2 & 1023) << 10) + (extra & 1023) + 65536);
+          codePoints.push(((value & 1023) << 10) + (extra & 1023) + 65536);
         } else {
-          codePoints.push(value2);
+          codePoints.push(value);
           i2--;
         }
       } else {
-        codePoints.push(value2);
+        codePoints.push(value);
       }
     }
     return codePoints;
@@ -92601,9 +93246,9 @@ ${steps}
         while (index2 < length && (graphemeBreak = _graphemeBreakAtIndex(codePoints, classTypes, ++index2)) === BREAK_NOT_ALLOWED) {
         }
         if (graphemeBreak !== BREAK_NOT_ALLOWED || index2 === length) {
-          var value2 = fromCodePoint.apply(null, codePoints.slice(lastEnd, index2));
+          var value = fromCodePoint.apply(null, codePoints.slice(lastEnd, index2));
           lastEnd = index2;
-          return { value: value2, done: false };
+          return { value, done: false };
         }
         return { done: true, value: null };
       }
@@ -92756,44 +93401,44 @@ ${steps}
   };
   var FEATURES = {
     get SUPPORT_RANGE_BOUNDS() {
-      var value2 = testRangeBounds(document);
-      Object.defineProperty(FEATURES, "SUPPORT_RANGE_BOUNDS", { value: value2 });
-      return value2;
+      var value = testRangeBounds(document);
+      Object.defineProperty(FEATURES, "SUPPORT_RANGE_BOUNDS", { value });
+      return value;
     },
     get SUPPORT_WORD_BREAKING() {
-      var value2 = FEATURES.SUPPORT_RANGE_BOUNDS && testIOSLineBreak(document);
-      Object.defineProperty(FEATURES, "SUPPORT_WORD_BREAKING", { value: value2 });
-      return value2;
+      var value = FEATURES.SUPPORT_RANGE_BOUNDS && testIOSLineBreak(document);
+      Object.defineProperty(FEATURES, "SUPPORT_WORD_BREAKING", { value });
+      return value;
     },
     get SUPPORT_SVG_DRAWING() {
-      var value2 = testSVG(document);
-      Object.defineProperty(FEATURES, "SUPPORT_SVG_DRAWING", { value: value2 });
-      return value2;
+      var value = testSVG(document);
+      Object.defineProperty(FEATURES, "SUPPORT_SVG_DRAWING", { value });
+      return value;
     },
     get SUPPORT_FOREIGNOBJECT_DRAWING() {
-      var value2 = typeof Array.from === "function" && typeof window.fetch === "function" ? testForeignObject(document) : Promise.resolve(false);
-      Object.defineProperty(FEATURES, "SUPPORT_FOREIGNOBJECT_DRAWING", { value: value2 });
-      return value2;
+      var value = typeof Array.from === "function" && typeof window.fetch === "function" ? testForeignObject(document) : Promise.resolve(false);
+      Object.defineProperty(FEATURES, "SUPPORT_FOREIGNOBJECT_DRAWING", { value });
+      return value;
     },
     get SUPPORT_CORS_IMAGES() {
-      var value2 = testCORS();
-      Object.defineProperty(FEATURES, "SUPPORT_CORS_IMAGES", { value: value2 });
-      return value2;
+      var value = testCORS();
+      Object.defineProperty(FEATURES, "SUPPORT_CORS_IMAGES", { value });
+      return value;
     },
     get SUPPORT_RESPONSE_TYPE() {
-      var value2 = testResponseType();
-      Object.defineProperty(FEATURES, "SUPPORT_RESPONSE_TYPE", { value: value2 });
-      return value2;
+      var value = testResponseType();
+      Object.defineProperty(FEATURES, "SUPPORT_RESPONSE_TYPE", { value });
+      return value;
     },
     get SUPPORT_CORS_XHR() {
-      var value2 = "withCredentials" in new XMLHttpRequest();
-      Object.defineProperty(FEATURES, "SUPPORT_CORS_XHR", { value: value2 });
-      return value2;
+      var value = "withCredentials" in new XMLHttpRequest();
+      Object.defineProperty(FEATURES, "SUPPORT_CORS_XHR", { value });
+      return value;
     },
     get SUPPORT_NATIVE_TEXT_SEGMENTATION() {
-      var value2 = !!(typeof Intl !== "undefined" && Intl.Segmenter);
-      Object.defineProperty(FEATURES, "SUPPORT_NATIVE_TEXT_SEGMENTATION", { value: value2 });
-      return value2;
+      var value = !!(typeof Intl !== "undefined" && Intl.Segmenter);
+      Object.defineProperty(FEATURES, "SUPPORT_NATIVE_TEXT_SEGMENTATION", { value });
+      return value;
     }
   };
   var TextBounds = (
@@ -92806,8 +93451,8 @@ ${steps}
       return TextBounds2;
     })()
   );
-  var parseTextBounds = function(context, value2, styles, node) {
-    var textList = breakText(value2, styles);
+  var parseTextBounds = function(context, value, styles, node) {
+    var textList = breakText(value, styles);
     var textBounds = [];
     var offset2 = 0;
     textList.forEach(function(text2) {
@@ -92863,28 +93508,28 @@ ${steps}
     range.setEnd(node, offset2 + length);
     return range;
   };
-  var segmentGraphemes = function(value2) {
+  var segmentGraphemes = function(value) {
     if (FEATURES.SUPPORT_NATIVE_TEXT_SEGMENTATION) {
       var segmenter2 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
-      return Array.from(segmenter2.segment(value2)).map(function(segment) {
+      return Array.from(segmenter2.segment(value)).map(function(segment) {
         return segment.segment;
       });
     }
-    return splitGraphemes(value2);
+    return splitGraphemes(value);
   };
-  var segmentWords = function(value2, styles) {
+  var segmentWords = function(value, styles) {
     if (FEATURES.SUPPORT_NATIVE_TEXT_SEGMENTATION) {
       var segmenter2 = new Intl.Segmenter(void 0, {
         granularity: "word"
       });
-      return Array.from(segmenter2.segment(value2)).map(function(segment) {
+      return Array.from(segmenter2.segment(value)).map(function(segment) {
         return segment.segment;
       });
     }
-    return breakWords(value2, styles);
+    return breakWords(value, styles);
   };
-  var breakText = function(value2, styles) {
-    return styles.letterSpacing !== 0 ? segmentGraphemes(value2) : segmentWords(value2, styles);
+  var breakText = function(value, styles) {
+    return styles.letterSpacing !== 0 ? segmentGraphemes(value) : segmentWords(value, styles);
   };
   var wordSeparators = [32, 160, 4961, 65792, 65793, 4153, 4241];
   var breakWords = function(str, styles) {
@@ -92896,8 +93541,8 @@ ${steps}
     var bk;
     var _loop_1 = function() {
       if (bk.value) {
-        var value2 = bk.value.slice();
-        var codePoints = toCodePoints$1(value2);
+        var value = bk.value.slice();
+        var codePoints = toCodePoints$1(value);
         var word_1 = "";
         codePoints.forEach(function(codePoint) {
           if (wordSeparators.indexOf(codePoint) === -1) {
@@ -93046,8 +93691,8 @@ ${steps}
     return bounds;
   };
   var getInputValue = function(node) {
-    var value2 = node.type === PASSWORD ? new Array(node.value.length + 1).join("•") : node.value;
-    return value2.length === 0 ? node.placeholder || "" : value2;
+    var value = node.type === PASSWORD ? new Array(node.value.length + 1).join("•") : node.value;
+    return value.length === 0 ? node.placeholder || "" : value;
   };
   var CHECKBOX = "checkbox";
   var RADIO = "radio";
@@ -93573,41 +94218,41 @@ ${steps}
       "ა"
     ]
   };
-  var createAdditiveCounter = function(value2, min, max, symbols, fallback, suffix) {
-    if (value2 < min || value2 > max) {
-      return createCounterText(value2, fallback, suffix.length > 0);
+  var createAdditiveCounter = function(value, min, max, symbols, fallback, suffix) {
+    if (value < min || value > max) {
+      return createCounterText(value, fallback, suffix.length > 0);
     }
     return symbols.integers.reduce(function(string, integer, index2) {
-      while (value2 >= integer) {
-        value2 -= integer;
+      while (value >= integer) {
+        value -= integer;
         string += symbols.values[index2];
       }
       return string;
     }, "") + suffix;
   };
-  var createCounterStyleWithSymbolResolver = function(value2, codePointRangeLength, isNumeric, resolver) {
+  var createCounterStyleWithSymbolResolver = function(value, codePointRangeLength, isNumeric, resolver) {
     var string = "";
     do {
       if (!isNumeric) {
-        value2--;
+        value--;
       }
-      string = resolver(value2) + string;
-      value2 /= codePointRangeLength;
-    } while (value2 * codePointRangeLength >= codePointRangeLength);
+      string = resolver(value) + string;
+      value /= codePointRangeLength;
+    } while (value * codePointRangeLength >= codePointRangeLength);
     return string;
   };
-  var createCounterStyleFromRange = function(value2, codePointRangeStart, codePointRangeEnd, isNumeric, suffix) {
+  var createCounterStyleFromRange = function(value, codePointRangeStart, codePointRangeEnd, isNumeric, suffix) {
     var codePointRangeLength = codePointRangeEnd - codePointRangeStart + 1;
-    return (value2 < 0 ? "-" : "") + (createCounterStyleWithSymbolResolver(Math.abs(value2), codePointRangeLength, isNumeric, function(codePoint) {
+    return (value < 0 ? "-" : "") + (createCounterStyleWithSymbolResolver(Math.abs(value), codePointRangeLength, isNumeric, function(codePoint) {
       return fromCodePoint$1(Math.floor(codePoint % codePointRangeLength) + codePointRangeStart);
     }) + suffix);
   };
-  var createCounterStyleFromSymbols = function(value2, symbols, suffix) {
+  var createCounterStyleFromSymbols = function(value, symbols, suffix) {
     if (suffix === void 0) {
       suffix = ". ";
     }
     var codePointRangeLength = symbols.length;
-    return createCounterStyleWithSymbolResolver(Math.abs(value2), codePointRangeLength, false, function(codePoint) {
+    return createCounterStyleWithSymbolResolver(Math.abs(value), codePointRangeLength, false, function(codePoint) {
       return symbols[Math.floor(codePoint % codePointRangeLength)];
     }) + suffix;
   };
@@ -93615,11 +94260,11 @@ ${steps}
   var CJK_TEN_COEFFICIENTS = 1 << 1;
   var CJK_TEN_HIGH_COEFFICIENTS = 1 << 2;
   var CJK_HUNDRED_COEFFICIENTS = 1 << 3;
-  var createCJKCounter = function(value2, numbers, multipliers, negativeSign, suffix, flags) {
-    if (value2 < -9999 || value2 > 9999) {
-      return createCounterText(value2, 4, suffix.length > 0);
+  var createCJKCounter = function(value, numbers, multipliers, negativeSign, suffix, flags) {
+    if (value < -9999 || value > 9999) {
+      return createCounterText(value, 4, suffix.length > 0);
     }
-    var tmp = Math.abs(value2);
+    var tmp = Math.abs(value);
     var string = suffix;
     if (tmp === 0) {
       return numbers[0] + string;
@@ -93628,20 +94273,20 @@ ${steps}
       var coefficient = tmp % 10;
       if (coefficient === 0 && contains(flags, CJK_ZEROS) && string !== "") {
         string = numbers[coefficient] + string;
-      } else if (coefficient > 1 || coefficient === 1 && digit === 0 || coefficient === 1 && digit === 1 && contains(flags, CJK_TEN_COEFFICIENTS) || coefficient === 1 && digit === 1 && contains(flags, CJK_TEN_HIGH_COEFFICIENTS) && value2 > 100 || coefficient === 1 && digit > 1 && contains(flags, CJK_HUNDRED_COEFFICIENTS)) {
+      } else if (coefficient > 1 || coefficient === 1 && digit === 0 || coefficient === 1 && digit === 1 && contains(flags, CJK_TEN_COEFFICIENTS) || coefficient === 1 && digit === 1 && contains(flags, CJK_TEN_HIGH_COEFFICIENTS) && value > 100 || coefficient === 1 && digit > 1 && contains(flags, CJK_HUNDRED_COEFFICIENTS)) {
         string = numbers[coefficient] + (digit > 0 ? multipliers[digit - 1] : "") + string;
       } else if (coefficient === 1 && digit > 0) {
         string = multipliers[digit - 1] + string;
       }
       tmp = Math.floor(tmp / 10);
     }
-    return (value2 < 0 ? negativeSign : "") + string;
+    return (value < 0 ? negativeSign : "") + string;
   };
   var CHINESE_INFORMAL_MULTIPLIERS = "十百千萬";
   var CHINESE_FORMAL_MULTIPLIERS = "拾佰仟萬";
   var JAPANESE_NEGATIVE = "マイナス";
   var KOREAN_NEGATIVE = "마이너스";
-  var createCounterText = function(value2, type, appendSuffix) {
+  var createCounterText = function(value, type, appendSuffix) {
     var defaultSuffix = appendSuffix ? ". " : "";
     var cjkSuffix = appendSuffix ? "、" : "";
     var koreanSuffix = appendSuffix ? ", " : "";
@@ -93654,96 +94299,96 @@ ${steps}
       case 2:
         return "◾" + spaceSuffix;
       case 5:
-        var string = createCounterStyleFromRange(value2, 48, 57, true, defaultSuffix);
+        var string = createCounterStyleFromRange(value, 48, 57, true, defaultSuffix);
         return string.length < 4 ? "0" + string : string;
       case 4:
-        return createCounterStyleFromSymbols(value2, "〇一二三四五六七八九", cjkSuffix);
+        return createCounterStyleFromSymbols(value, "〇一二三四五六七八九", cjkSuffix);
       case 6:
-        return createAdditiveCounter(value2, 1, 3999, ROMAN_UPPER, 3, defaultSuffix).toLowerCase();
+        return createAdditiveCounter(value, 1, 3999, ROMAN_UPPER, 3, defaultSuffix).toLowerCase();
       case 7:
-        return createAdditiveCounter(value2, 1, 3999, ROMAN_UPPER, 3, defaultSuffix);
+        return createAdditiveCounter(value, 1, 3999, ROMAN_UPPER, 3, defaultSuffix);
       case 8:
-        return createCounterStyleFromRange(value2, 945, 969, false, defaultSuffix);
+        return createCounterStyleFromRange(value, 945, 969, false, defaultSuffix);
       case 9:
-        return createCounterStyleFromRange(value2, 97, 122, false, defaultSuffix);
+        return createCounterStyleFromRange(value, 97, 122, false, defaultSuffix);
       case 10:
-        return createCounterStyleFromRange(value2, 65, 90, false, defaultSuffix);
+        return createCounterStyleFromRange(value, 65, 90, false, defaultSuffix);
       case 11:
-        return createCounterStyleFromRange(value2, 1632, 1641, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 1632, 1641, true, defaultSuffix);
       case 12:
       case 49:
-        return createAdditiveCounter(value2, 1, 9999, ARMENIAN, 3, defaultSuffix);
+        return createAdditiveCounter(value, 1, 9999, ARMENIAN, 3, defaultSuffix);
       case 35:
-        return createAdditiveCounter(value2, 1, 9999, ARMENIAN, 3, defaultSuffix).toLowerCase();
+        return createAdditiveCounter(value, 1, 9999, ARMENIAN, 3, defaultSuffix).toLowerCase();
       case 13:
-        return createCounterStyleFromRange(value2, 2534, 2543, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 2534, 2543, true, defaultSuffix);
       case 14:
       case 30:
-        return createCounterStyleFromRange(value2, 6112, 6121, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 6112, 6121, true, defaultSuffix);
       case 15:
-        return createCounterStyleFromSymbols(value2, "子丑寅卯辰巳午未申酉戌亥", cjkSuffix);
+        return createCounterStyleFromSymbols(value, "子丑寅卯辰巳午未申酉戌亥", cjkSuffix);
       case 16:
-        return createCounterStyleFromSymbols(value2, "甲乙丙丁戊己庚辛壬癸", cjkSuffix);
+        return createCounterStyleFromSymbols(value, "甲乙丙丁戊己庚辛壬癸", cjkSuffix);
       case 17:
       case 48:
-        return createCJKCounter(value2, "零一二三四五六七八九", CHINESE_INFORMAL_MULTIPLIERS, "負", cjkSuffix, CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
+        return createCJKCounter(value, "零一二三四五六七八九", CHINESE_INFORMAL_MULTIPLIERS, "負", cjkSuffix, CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
       case 47:
-        return createCJKCounter(value2, "零壹貳參肆伍陸柒捌玖", CHINESE_FORMAL_MULTIPLIERS, "負", cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
+        return createCJKCounter(value, "零壹貳參肆伍陸柒捌玖", CHINESE_FORMAL_MULTIPLIERS, "負", cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
       case 42:
-        return createCJKCounter(value2, "零一二三四五六七八九", CHINESE_INFORMAL_MULTIPLIERS, "负", cjkSuffix, CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
+        return createCJKCounter(value, "零一二三四五六七八九", CHINESE_INFORMAL_MULTIPLIERS, "负", cjkSuffix, CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
       case 41:
-        return createCJKCounter(value2, "零壹贰叁肆伍陆柒捌玖", CHINESE_FORMAL_MULTIPLIERS, "负", cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
+        return createCJKCounter(value, "零壹贰叁肆伍陆柒捌玖", CHINESE_FORMAL_MULTIPLIERS, "负", cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS | CJK_HUNDRED_COEFFICIENTS);
       case 26:
-        return createCJKCounter(value2, "〇一二三四五六七八九", "十百千万", JAPANESE_NEGATIVE, cjkSuffix, 0);
+        return createCJKCounter(value, "〇一二三四五六七八九", "十百千万", JAPANESE_NEGATIVE, cjkSuffix, 0);
       case 25:
-        return createCJKCounter(value2, "零壱弐参四伍六七八九", "拾百千万", JAPANESE_NEGATIVE, cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
+        return createCJKCounter(value, "零壱弐参四伍六七八九", "拾百千万", JAPANESE_NEGATIVE, cjkSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
       case 31:
-        return createCJKCounter(value2, "영일이삼사오육칠팔구", "십백천만", KOREAN_NEGATIVE, koreanSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
+        return createCJKCounter(value, "영일이삼사오육칠팔구", "십백천만", KOREAN_NEGATIVE, koreanSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
       case 33:
-        return createCJKCounter(value2, "零一二三四五六七八九", "十百千萬", KOREAN_NEGATIVE, koreanSuffix, 0);
+        return createCJKCounter(value, "零一二三四五六七八九", "十百千萬", KOREAN_NEGATIVE, koreanSuffix, 0);
       case 32:
-        return createCJKCounter(value2, "零壹貳參四五六七八九", "拾百千", KOREAN_NEGATIVE, koreanSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
+        return createCJKCounter(value, "零壹貳參四五六七八九", "拾百千", KOREAN_NEGATIVE, koreanSuffix, CJK_ZEROS | CJK_TEN_COEFFICIENTS | CJK_TEN_HIGH_COEFFICIENTS);
       case 18:
-        return createCounterStyleFromRange(value2, 2406, 2415, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 2406, 2415, true, defaultSuffix);
       case 20:
-        return createAdditiveCounter(value2, 1, 19999, GEORGIAN, 3, defaultSuffix);
+        return createAdditiveCounter(value, 1, 19999, GEORGIAN, 3, defaultSuffix);
       case 21:
-        return createCounterStyleFromRange(value2, 2790, 2799, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 2790, 2799, true, defaultSuffix);
       case 22:
-        return createCounterStyleFromRange(value2, 2662, 2671, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 2662, 2671, true, defaultSuffix);
       case 22:
-        return createAdditiveCounter(value2, 1, 10999, HEBREW, 3, defaultSuffix);
+        return createAdditiveCounter(value, 1, 10999, HEBREW, 3, defaultSuffix);
       case 23:
-        return createCounterStyleFromSymbols(value2, "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをん");
+        return createCounterStyleFromSymbols(value, "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをん");
       case 24:
-        return createCounterStyleFromSymbols(value2, "いろはにほへとちりぬるをわかよたれそつねならむうゐのおくやまけふこえてあさきゆめみしゑひもせす");
+        return createCounterStyleFromSymbols(value, "いろはにほへとちりぬるをわかよたれそつねならむうゐのおくやまけふこえてあさきゆめみしゑひもせす");
       case 27:
-        return createCounterStyleFromRange(value2, 3302, 3311, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3302, 3311, true, defaultSuffix);
       case 28:
-        return createCounterStyleFromSymbols(value2, "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン", cjkSuffix);
+        return createCounterStyleFromSymbols(value, "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン", cjkSuffix);
       case 29:
-        return createCounterStyleFromSymbols(value2, "イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセス", cjkSuffix);
+        return createCounterStyleFromSymbols(value, "イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセス", cjkSuffix);
       case 34:
-        return createCounterStyleFromRange(value2, 3792, 3801, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3792, 3801, true, defaultSuffix);
       case 37:
-        return createCounterStyleFromRange(value2, 6160, 6169, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 6160, 6169, true, defaultSuffix);
       case 38:
-        return createCounterStyleFromRange(value2, 4160, 4169, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 4160, 4169, true, defaultSuffix);
       case 39:
-        return createCounterStyleFromRange(value2, 2918, 2927, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 2918, 2927, true, defaultSuffix);
       case 40:
-        return createCounterStyleFromRange(value2, 1776, 1785, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 1776, 1785, true, defaultSuffix);
       case 43:
-        return createCounterStyleFromRange(value2, 3046, 3055, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3046, 3055, true, defaultSuffix);
       case 44:
-        return createCounterStyleFromRange(value2, 3174, 3183, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3174, 3183, true, defaultSuffix);
       case 45:
-        return createCounterStyleFromRange(value2, 3664, 3673, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3664, 3673, true, defaultSuffix);
       case 46:
-        return createCounterStyleFromRange(value2, 3872, 3881, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 3872, 3881, true, defaultSuffix);
       case 3:
       default:
-        return createCounterStyleFromRange(value2, 48, 57, true, defaultSuffix);
+        return createCounterStyleFromRange(value, 48, 57, true, defaultSuffix);
     }
   };
   var IGNORE_ATTRIBUTE = "data-html2canvas-ignore";
@@ -94015,9 +94660,9 @@ ${steps}
         if (!style) {
           return;
         }
-        var value2 = style.content;
+        var value = style.content;
         var document2 = clone2.ownerDocument;
-        if (!document2 || !value2 || value2 === "none" || value2 === "-moz-alt-content" || style.display === "none") {
+        if (!document2 || !value || value === "none" || value === "-moz-alt-content" || style.display === "none") {
           return;
         }
         this.counters.parse(new CSSParsedCounterDeclaration(this.context, style));
@@ -94051,8 +94696,8 @@ ${steps}
                 var counterStates = _this.counters.getCounterValues(counter.value);
                 var counterType_1 = counterStyle && isIdentToken(counterStyle) ? listStyleType.parse(_this.context, counterStyle.value) : 3;
                 var separator2 = delim && delim.type === 0 ? delim.value : "";
-                var text2 = counterStates.map(function(value3) {
-                  return createCounterText(value3, counterType_1, false);
+                var text2 = counterStates.map(function(value2) {
+                  return createCounterText(value2, counterType_1, false);
                 }).join(separator2);
                 anonymousReplacedElement.appendChild(document2.createTextNode(text2));
               }
@@ -94936,8 +95581,8 @@ ${steps}
   var isAuto = function(token) {
     return isIdentToken(token) && token.value === BACKGROUND_SIZE.AUTO;
   };
-  var hasIntrinsicValue = function(value2) {
-    return typeof value2 === "number";
+  var hasIntrinsicValue = function(value) {
+    return typeof value === "number";
   };
   var calculateBackgroundSize = function(size2, _a2, bounds) {
     var intrinsicWidth = _a2[0], intrinsicHeight = _a2[1], intrinsicProportion = _a2[2];
@@ -95009,11 +95654,11 @@ ${steps}
     throw new Error("Unable to calculate background-size for element");
   };
   var getBackgroundValueForIndex = function(values, index2) {
-    var value2 = values[index2];
-    if (typeof value2 === "undefined") {
+    var value = values[index2];
+    if (typeof value === "undefined") {
       return values[0];
     }
-    return value2;
+    return value;
   };
   var calculateBackgroundRepeatPath = function(repeat, _a2, _b, backgroundPositioningArea, backgroundPaintingArea) {
     var x = _a2[0], y = _a2[1];
@@ -95862,12 +96507,12 @@ ${steps}
               case 1:
                 _a2.sent();
                 this.ctx.restore();
-                styles.boxShadow.slice(0).reverse().forEach(function(shadow) {
+                styles.boxShadow.slice(0).reverse().forEach(function(shadow2) {
                   _this.ctx.save();
                   var borderBoxArea = calculateBorderBoxPath(paint.curves);
-                  var maskOffset = shadow.inset ? 0 : MASK_OFFSET;
-                  var shadowPaintingArea = transformPath(borderBoxArea, -maskOffset + (shadow.inset ? 1 : -1) * shadow.spread.number, (shadow.inset ? 1 : -1) * shadow.spread.number, shadow.spread.number * (shadow.inset ? -2 : 2), shadow.spread.number * (shadow.inset ? -2 : 2));
-                  if (shadow.inset) {
+                  var maskOffset = shadow2.inset ? 0 : MASK_OFFSET;
+                  var shadowPaintingArea = transformPath(borderBoxArea, -maskOffset + (shadow2.inset ? 1 : -1) * shadow2.spread.number, (shadow2.inset ? 1 : -1) * shadow2.spread.number, shadow2.spread.number * (shadow2.inset ? -2 : 2), shadow2.spread.number * (shadow2.inset ? -2 : 2));
+                  if (shadow2.inset) {
                     _this.path(borderBoxArea);
                     _this.ctx.clip();
                     _this.mask(shadowPaintingArea);
@@ -95876,11 +96521,11 @@ ${steps}
                     _this.ctx.clip();
                     _this.path(shadowPaintingArea);
                   }
-                  _this.ctx.shadowOffsetX = shadow.offsetX.number + maskOffset;
-                  _this.ctx.shadowOffsetY = shadow.offsetY.number;
-                  _this.ctx.shadowColor = asString(shadow.color);
-                  _this.ctx.shadowBlur = shadow.blur.number;
-                  _this.ctx.fillStyle = shadow.inset ? asString(shadow.color) : "rgba(0,0,0,1)";
+                  _this.ctx.shadowOffsetX = shadow2.offsetX.number + maskOffset;
+                  _this.ctx.shadowOffsetY = shadow2.offsetY.number;
+                  _this.ctx.shadowColor = asString(shadow2.color);
+                  _this.ctx.shadowBlur = shadow2.blur.number;
+                  _this.ctx.fillStyle = shadow2.inset ? asString(shadow2.color) : "rgba(0,0,0,1)";
                   _this.ctx.fill();
                   _this.ctx.restore();
                 });
@@ -96373,11 +97018,11 @@ ${steps}
     const light = /* @__PURE__ */ new Map();
     for (const rule of rules) {
       if (rule.selectorText !== ":root") continue;
-      for (const [name2, value2] of customProps(rule)) {
-        if (darkNames.has(name2) || value2.includes("var(")) light.set(name2, value2);
+      for (const [name2, value] of customProps(rule)) {
+        if (darkNames.has(name2) || value.includes("var(")) light.set(name2, value);
       }
     }
-    const decls = [...light].map(([name2, value2]) => `${name2}: ${value2}`).join(";");
+    const decls = [...light].map(([name2, value]) => `${name2}: ${value}`).join(";");
     const style = document.createElement("style");
     style.dataset.ecLightTheme = "";
     style.textContent = `.${LIGHT_THEME_SCOPE_CLASS}{${decls};color-scheme:light;color:var(--text-default-grey)}`;
@@ -96521,10 +97166,10 @@ ${steps}
       const raw = selection == null ? void 0 : selection.raw;
       const ficheApi = raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
       const infos = stripFicheNoDataHtml(buildParcelInfosHtmlFromFiche(payload, mapZoom, ficheApi));
-      return infos ? sanitizeFicheHtmlForPrint(infos) : "";
+      return infos ? sanitizeTerritoryTabHtmlForPrint(infos) : "";
     }
     if ((_a2 = selection.parcelInfosHtml) == null ? void 0 : _a2.trim()) {
-      return sanitizeFicheHtmlForPrint(selection.parcelInfosHtml);
+      return sanitizeTerritoryTabHtmlForPrint(selection.parcelInfosHtml);
     }
     return "<p>Aucune information.</p>";
   }
@@ -96535,10 +97180,10 @@ ${steps}
     if (payload) {
       const raw = selection == null ? void 0 : selection.raw;
       const ficheApi = raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
-      return sanitizeFicheHtmlForPrint(buildParcelDocumentsHtmlFromFiche(payload, ficheApi));
+      return sanitizeTerritoryTabHtmlForPrint(buildParcelDocumentsHtmlFromFiche(payload, ficheApi));
     }
     const docs = selection.parcelDocumentsHtml ?? "";
-    return docs ? sanitizeFicheHtmlForPrint(docs) : "";
+    return docs ? sanitizeTerritoryTabHtmlForPrint(docs) : "";
   }
   function sanitizeTerritoryTabHtmlForPrint(html2) {
     let out = sanitizeFicheHtmlForPrint(html2);
@@ -96642,8 +97287,8 @@ ${steps}
     const h2 = attrRect.height * domToExportScale;
     ctx.drawImage(shot, x, y, w, h2);
   }
-  const _hoisted_1$m = ["innerHTML"];
-  const _sfc_main$m = /* @__PURE__ */ defineComponent({
+  const _hoisted_1$n = ["innerHTML"];
+  const _sfc_main$n = /* @__PURE__ */ defineComponent({
     __name: "SanitizedHtml",
     props: {
       html: {},
@@ -96653,21 +97298,21 @@ ${steps}
       const props = __props;
       const safeHtml = computed(() => sanitizeDisplayHtml(props.html, props.linkTargetBlank));
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("div", mergeProps(_ctx.$attrs, { innerHTML: safeHtml.value }), null, 16, _hoisted_1$m);
+        return openBlock(), createElementBlock("div", mergeProps(_ctx.$attrs, { innerHTML: safeHtml.value }), null, 16, _hoisted_1$n);
       };
     }
   });
-  const _hoisted_1$l = { class: "ec-print-supplement-page ec-print-fiche" };
-  const _hoisted_2$f = { class: "ec-print-fiche__title" };
-  const _hoisted_3$f = {
+  const _hoisted_1$m = { class: "ec-print-supplement-page ec-print-fiche" };
+  const _hoisted_2$g = { class: "ec-print-fiche__title" };
+  const _hoisted_3$g = {
     key: 0,
     class: "ec-print-fiche__sections"
   };
-  const _hoisted_4$f = {
+  const _hoisted_4$g = {
     key: 0,
     class: "ec-print-fiche__section-title"
   };
-  const _sfc_main$l = /* @__PURE__ */ defineComponent({
+  const _sfc_main$m = /* @__PURE__ */ defineComponent({
     __name: "MapPrintFicheTerritoryPage",
     props: {
       documentTabs: {},
@@ -96684,22 +97329,22 @@ ${steps}
         }))
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("article", _hoisted_1$l, [
-          createBaseVNode("h2", _hoisted_2$f, toDisplayString(__props.title), 1),
-          __props.documentTabs.length ? (openBlock(), createElementBlock("div", _hoisted_3$f, [
+        return openBlock(), createElementBlock("article", _hoisted_1$m, [
+          createBaseVNode("h2", _hoisted_2$g, toDisplayString(__props.title), 1),
+          __props.documentTabs.length ? (openBlock(), createElementBlock("div", _hoisted_3$g, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(sanitizedTabs.value, (tab) => {
               return openBlock(), createElementBlock("section", {
                 key: tab.id,
                 class: "ec-print-fiche__section"
               }, [
-                tab.label !== "Documents" ? (openBlock(), createElementBlock("h3", _hoisted_4$f, toDisplayString(tab.label), 1)) : createCommentVNode("", true),
-                createVNode(_sfc_main$m, {
+                tab.label !== "Documents" ? (openBlock(), createElementBlock("h3", _hoisted_4$g, toDisplayString(tab.label), 1)) : createCommentVNode("", true),
+                createVNode(_sfc_main$n, {
                   class: "ec-fiche-info__body",
                   html: tab.bodyHtml
                 }, null, 8, ["html"])
               ]);
             }), 128))
-          ])) : bodyPrintHtml.value ? (openBlock(), createBlock(_sfc_main$m, {
+          ])) : bodyPrintHtml.value ? (openBlock(), createBlock(_sfc_main$n, {
             key: 1,
             class: "ec-fiche-info__body",
             html: bodyPrintHtml.value
@@ -96750,74 +97395,102 @@ ${steps}
     }
     return frCalloutHtml(protectedSupText);
   }
-  function buildParcelFichePanelFootnotesHtml() {
+  function envergoCoordinate(value) {
+    return String(Number(value.toFixed(5)));
+  }
+  function envergoCalloutHtml(point) {
+    const href = `https://envergo.beta.gouv.fr/simulateur/formulaire/?lng=${envergoCoordinate(point.lon)}&lat=${envergoCoordinate(point.lat)}&zoom=15&mtm_campaign=service-gpu`;
+    return frCalloutHtml(
+      `Un projet d’aménagement ou de construction ? Consultez la <strong>réglementation environnementale</strong> applicable à cette parcelle sur le simulateur <a class="fr-link" href="${escapeHtml(href)}" target="_blank" rel="noopener external" title="Envergo - nouvelle fenêtre">Envergo</a>.`
+    );
+  }
+  function buildParcelFichePanelFootnotesHtml(point) {
     return [
       frCalloutHtml(escapeHtml(PARCEL_FICHE_INFORMATIVE_NOTICE)),
-      panelProtectedSupCalloutHtml()
+      panelProtectedSupCalloutHtml(),
+      point && Number.isFinite(point.lon) && Number.isFinite(point.lat) ? envergoCalloutHtml(point) : ""
     ].join("");
   }
-  const _hoisted_1$k = { class: "ec-print-supplement-page ec-print-fiche" };
-  const _hoisted_2$e = { class: "ec-print-fiche__title" };
-  const _hoisted_3$e = { class: "ec-print-fiche__sections" };
-  const _hoisted_4$e = {
+  const _hoisted_1$l = { class: "ec-print-supplement-page ec-print-fiche" };
+  const _hoisted_2$f = { class: "ec-print-fiche__title" };
+  const _hoisted_3$f = { class: "ec-print-fiche__sections" };
+  const _hoisted_4$f = {
     key: 0,
     class: "ec-print-fiche__section ec-print-fiche__section--cadastre"
   };
-  const _hoisted_5$e = { class: "ec-print-fiche__cadastre-headline" };
-  const _hoisted_6$c = { class: "ec-print-fiche__cadastre-dl" };
-  const _hoisted_7$9 = {
+  const _hoisted_5$f = { class: "ec-print-fiche__cadastre-headline" };
+  const _hoisted_6$d = { class: "ec-print-fiche__cadastre-dl" };
+  const _hoisted_7$a = {
     key: 1,
     class: "ec-print-fiche__section"
   };
-  const _hoisted_8$8 = {
+  const _hoisted_8$9 = {
     key: 2,
     class: "ec-print-fiche__section ec-print-fiche__section--documents"
   };
-  const _hoisted_9$8 = { class: "ec-print-fiche__section ec-print-fiche__section--footnotes" };
-  const _sfc_main$k = /* @__PURE__ */ defineComponent({
+  const _hoisted_9$9 = { class: "ec-print-fiche__sections" };
+  const _hoisted_10$9 = { class: "ec-print-fiche__section ec-print-fiche__section--footnotes" };
+  const _sfc_main$l = /* @__PURE__ */ defineComponent({
     __name: "MapPrintFicheParcelPage",
     props: {
       title: {},
       infosHtml: {},
       documentsHtml: {},
-      cadastreReferences: {}
+      cadastreReferences: {},
+      extraParcels: {}
     },
     setup(__props) {
       const parcelPrintFootnotesHtml = buildParcelFichePrintFootnotesHtml();
+      const props = __props;
+      const parcels = computed(() => [
+        {
+          title: props.title,
+          infosHtml: props.infosHtml,
+          documentsHtml: props.documentsHtml,
+          cadastreReferences: props.cadastreReferences
+        },
+        ...props.extraParcels ?? []
+      ]);
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("article", _hoisted_1$k, [
-          createBaseVNode("h2", _hoisted_2$e, toDisplayString(__props.title), 1),
-          createBaseVNode("div", _hoisted_3$e, [
-            __props.cadastreReferences ? (openBlock(), createElementBlock("section", _hoisted_4$e, [
-              _cache[0] || (_cache[0] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Références cadastrales", -1)),
-              createBaseVNode("p", _hoisted_5$e, toDisplayString(__props.cadastreReferences.headline), 1),
-              createBaseVNode("dl", _hoisted_6$c, [
-                (openBlock(true), createElementBlock(Fragment, null, renderList(__props.cadastreReferences.rows, (row) => {
-                  return openBlock(), createElementBlock(Fragment, {
-                    key: row.label
-                  }, [
-                    createBaseVNode("dt", null, toDisplayString(row.label), 1),
-                    createBaseVNode("dd", null, toDisplayString(row.value), 1)
-                  ], 64);
-                }), 128))
+        return openBlock(), createElementBlock("article", _hoisted_1$l, [
+          (openBlock(true), createElementBlock(Fragment, null, renderList(parcels.value, (parcel, index2) => {
+            return openBlock(), createElementBlock(Fragment, { key: index2 }, [
+              createBaseVNode("h2", _hoisted_2$f, toDisplayString(parcel.title), 1),
+              createBaseVNode("div", _hoisted_3$f, [
+                parcel.cadastreReferences ? (openBlock(), createElementBlock("section", _hoisted_4$f, [
+                  _cache[0] || (_cache[0] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Références cadastrales", -1)),
+                  createBaseVNode("p", _hoisted_5$f, toDisplayString(parcel.cadastreReferences.headline), 1),
+                  createBaseVNode("dl", _hoisted_6$d, [
+                    (openBlock(true), createElementBlock(Fragment, null, renderList(parcel.cadastreReferences.rows, (row) => {
+                      return openBlock(), createElementBlock(Fragment, {
+                        key: row.label
+                      }, [
+                        createBaseVNode("dt", null, toDisplayString(row.label), 1),
+                        createBaseVNode("dd", null, toDisplayString(row.value), 1)
+                      ], 64);
+                    }), 128))
+                  ])
+                ])) : createCommentVNode("", true),
+                parcel.infosHtml.trim() ? (openBlock(), createElementBlock("section", _hoisted_7$a, [
+                  _cache[1] || (_cache[1] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Règles d’urbanisme", -1)),
+                  createVNode(_sfc_main$n, {
+                    class: "ec-fiche-info__body",
+                    html: parcel.infosHtml
+                  }, null, 8, ["html"])
+                ])) : createCommentVNode("", true),
+                parcel.documentsHtml.trim() ? (openBlock(), createElementBlock("section", _hoisted_8$9, [
+                  _cache[2] || (_cache[2] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Documents couvrant la parcelle", -1)),
+                  createVNode(_sfc_main$n, {
+                    class: "ec-fiche-info__body ec-fiche-info__body--parcel-documents",
+                    html: parcel.documentsHtml
+                  }, null, 8, ["html"])
+                ])) : createCommentVNode("", true)
               ])
-            ])) : createCommentVNode("", true),
-            __props.infosHtml.trim() ? (openBlock(), createElementBlock("section", _hoisted_7$9, [
-              _cache[1] || (_cache[1] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Règles d’urbanisme", -1)),
-              createVNode(_sfc_main$m, {
-                class: "ec-fiche-info__body",
-                html: __props.infosHtml
-              }, null, 8, ["html"])
-            ])) : createCommentVNode("", true),
-            __props.documentsHtml.trim() ? (openBlock(), createElementBlock("section", _hoisted_8$8, [
-              _cache[2] || (_cache[2] = createBaseVNode("h3", { class: "ec-print-fiche__section-title" }, "Documents couvrant la parcelle", -1)),
-              createVNode(_sfc_main$m, {
-                class: "ec-fiche-info__body ec-fiche-info__body--parcel-documents",
-                html: __props.documentsHtml
-              }, null, 8, ["html"])
-            ])) : createCommentVNode("", true),
-            createBaseVNode("section", _hoisted_9$8, [
-              createVNode(_sfc_main$m, {
+            ], 64);
+          }), 128)),
+          createBaseVNode("div", _hoisted_9$9, [
+            createBaseVNode("section", _hoisted_10$9, [
+              createVNode(_sfc_main$n, {
                 class: "ec-fiche-info__body",
                 html: unref(parcelPrintFootnotesHtml)
               }, null, 8, ["html"])
@@ -96827,41 +97500,41 @@ ${steps}
       };
     }
   });
-  const _hoisted_1$j = {
+  const _hoisted_1$k = {
     class: "ec-print-supplement-page ec-print-legends",
     "aria-labelledby": "ec-print-legends-title"
   };
-  const _hoisted_2$d = {
+  const _hoisted_2$e = {
     key: 0,
     class: "ec-layer-legends__hint"
   };
-  const _hoisted_3$d = {
+  const _hoisted_3$e = {
     key: 1,
     class: "ec-layer-legends__hint"
   };
-  const _hoisted_4$d = {
+  const _hoisted_4$e = {
     key: 2,
     class: "ec-print-legends__groups"
   };
-  const _hoisted_5$d = { class: "ec-print-legends__group-title" };
-  const _hoisted_6$b = {
+  const _hoisted_5$e = { class: "ec-print-legends__group-title" };
+  const _hoisted_6$c = {
     key: 0,
     class: "ec-layer-legends__list"
   };
-  const _hoisted_7$8 = {
+  const _hoisted_7$9 = {
     class: "ec-layer-legends__symbols",
     "aria-hidden": "true"
   };
-  const _hoisted_8$7 = ["src"];
-  const _hoisted_9$7 = {
+  const _hoisted_8$8 = ["src"];
+  const _hoisted_9$8 = {
     key: 1,
     class: "ec-layer-legends__swatch"
   };
-  const _hoisted_10$7 = {
+  const _hoisted_10$8 = {
     key: 1,
     class: "ec-layer-legends__hint"
   };
-  const _sfc_main$j = /* @__PURE__ */ defineComponent({
+  const _sfc_main$k = /* @__PURE__ */ defineComponent({
     __name: "MapPrintLegendsPage",
     props: {
       layers: {},
@@ -96883,26 +97556,26 @@ ${steps}
         return resolveLegendItemImageUrls(leg, props.mapZoom).map((url) => rewriteLocalGpuSiteUrl(url));
       }
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("section", _hoisted_1$j, [
+        return openBlock(), createElementBlock("section", _hoisted_1$k, [
           _cache[0] || (_cache[0] = createBaseVNode("h2", {
             id: "ec-print-legends-title",
             class: "ec-print-legends__title"
           }, "Légendes", -1)),
-          !stackedLegendLayers.value.length ? (openBlock(), createElementBlock("p", _hoisted_2$d, " Aucune couche avec légende dans la pile. ")) : !displayLayers.value.length ? (openBlock(), createElementBlock("p", _hoisted_3$d, " Aucune légende visible au niveau de zoom de l’aperçu carte. ")) : (openBlock(), createElementBlock("div", _hoisted_4$d, [
+          !stackedLegendLayers.value.length ? (openBlock(), createElementBlock("p", _hoisted_2$e, " Aucune couche avec légende dans la pile. ")) : !displayLayers.value.length ? (openBlock(), createElementBlock("p", _hoisted_3$e, " Aucune légende visible au niveau de zoom de l’aperçu carte. ")) : (openBlock(), createElementBlock("div", _hoisted_4$e, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(displayLayers.value, (layer) => {
               var _a2;
               return openBlock(), createElementBlock("section", {
                 key: layer.id,
                 class: "ec-print-legends__group"
               }, [
-                createBaseVNode("h3", _hoisted_5$d, toDisplayString(layer.title), 1),
-                ((_a2 = layer.legend) == null ? void 0 : _a2.length) ? (openBlock(), createElementBlock("ul", _hoisted_6$b, [
+                createBaseVNode("h3", _hoisted_5$e, toDisplayString(layer.title), 1),
+                ((_a2 = layer.legend) == null ? void 0 : _a2.length) ? (openBlock(), createElementBlock("ul", _hoisted_6$c, [
                   (openBlock(true), createElementBlock(Fragment, null, renderList(layer.legend, (leg) => {
                     return openBlock(), createElementBlock("li", {
                       key: leg.id,
                       class: "ec-layer-legends__item"
                     }, [
-                      createBaseVNode("span", _hoisted_7$8, [
+                      createBaseVNode("span", _hoisted_7$9, [
                         legendImageSrcs(leg).length ? (openBlock(true), createElementBlock(Fragment, { key: 0 }, renderList(legendImageSrcs(leg), (src, imgIdx) => {
                           return openBlock(), createElementBlock("img", {
                             key: imgIdx,
@@ -96910,13 +97583,13 @@ ${steps}
                             src,
                             alt: "",
                             crossorigin: "anonymous"
-                          }, null, 8, _hoisted_8$7);
-                        }), 128)) : (openBlock(), createElementBlock("span", _hoisted_9$7))
+                          }, null, 8, _hoisted_8$8);
+                        }), 128)) : (openBlock(), createElementBlock("span", _hoisted_9$8))
                       ]),
                       createBaseVNode("span", null, toDisplayString(leg.title), 1)
                     ]);
                   }), 128))
-                ])) : (openBlock(), createElementBlock("p", _hoisted_10$7, "Pas de légende pour cette couche."))
+                ])) : (openBlock(), createElementBlock("p", _hoisted_10$8, "Pas de légende pour cette couche."))
               ]);
             }), 128))
           ]))
@@ -96931,17 +97604,17 @@ ${steps}
     }
     return target2;
   };
-  const MapPrintLegendsPage = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-69d3a3f2"]]);
-  const _hoisted_1$i = ["aria-busy"];
-  const _hoisted_2$c = {
+  const MapPrintLegendsPage = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-69d3a3f2"]]);
+  const _hoisted_1$j = ["aria-busy"];
+  const _hoisted_2$d = {
     key: 0,
     class: "print-export-progress__detail fr-text--sm fr-mb-2w"
   };
-  const _hoisted_3$c = { class: "print-export-progress__actions" };
-  const _hoisted_4$c = ["aria-valuenow", "aria-valuetext"];
-  const _hoisted_5$c = { class: "print-export-progress__detail fr-text--sm fr-mt-2w" };
-  const _hoisted_6$a = { class: "print-export-progress__percent fr-text--xs fr-mt-1w" };
-  const _sfc_main$i = /* @__PURE__ */ defineComponent({
+  const _hoisted_3$d = { class: "print-export-progress__actions" };
+  const _hoisted_4$d = ["aria-valuenow", "aria-valuetext"];
+  const _hoisted_5$d = { class: "print-export-progress__detail fr-text--sm fr-mt-2w" };
+  const _hoisted_6$b = { class: "print-export-progress__percent fr-text--xs fr-mt-1w" };
+  const _sfc_main$j = /* @__PURE__ */ defineComponent({
     __name: "PrintExportProgressOverlay",
     props: {
       percent: {},
@@ -96961,8 +97634,8 @@ ${steps}
         }, [
           __props.ready ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
             _cache[2] || (_cache[2] = createBaseVNode("p", { class: "print-export-progress__title fr-text--md fr-mb-2w" }, "Export prêt", -1)),
-            __props.message ? (openBlock(), createElementBlock("p", _hoisted_2$c, toDisplayString(__props.message), 1)) : createCommentVNode("", true),
-            createBaseVNode("div", _hoisted_3$c, [
+            __props.message ? (openBlock(), createElementBlock("p", _hoisted_2$d, toDisplayString(__props.message), 1)) : createCommentVNode("", true),
+            createBaseVNode("div", _hoisted_3$d, [
               createVNode(_component_DsfrButton, {
                 id: "print-page-retrieve",
                 label: "Récupérer",
@@ -96991,15 +97664,15 @@ ${steps}
                 class: "print-export-progress__bar-fill",
                 style: normalizeStyle({ width: `${__props.percent}%` })
               }, null, 4)
-            ], 8, _hoisted_4$c),
-            createBaseVNode("p", _hoisted_5$c, toDisplayString(__props.detail), 1),
-            createBaseVNode("p", _hoisted_6$a, toDisplayString(__props.percent) + " %", 1)
+            ], 8, _hoisted_4$d),
+            createBaseVNode("p", _hoisted_5$d, toDisplayString(__props.detail), 1),
+            createBaseVNode("p", _hoisted_6$b, toDisplayString(__props.percent) + " %", 1)
           ], 64))
-        ], 8, _hoisted_1$i);
+        ], 8, _hoisted_1$j);
       };
     }
   });
-  const PrintExportProgressOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-7f1b0d5c"]]);
+  const PrintExportProgressOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-7f1b0d5c"]]);
   async function ensureModeSelection(mode2, zoom) {
     var _a2, _b;
     let selection = getCachedFicheSelectionAtMarker(mode2);
@@ -97076,15 +97749,15 @@ ${steps}
     }
     return `l:${fingerprints.legendLayerIds}|n:${fingerprints.legendItemCount}|z:${fingerprints.legendPreviewZoom}`;
   }
-  function buildSupplementSlicePlanCacheKey(kind, layout, contentSuffix) {
-    const { innerWidthPx, innerHeightPx } = layout.inner;
+  function buildSupplementSlicePlanCacheKey(kind, layout2, contentSuffix) {
+    const { innerWidthPx, innerHeightPx } = layout2.inner;
     const layoutKey = [
       "slice-v13",
       kind,
-      layout.paperFormat,
-      layout.pageOrientation,
-      layout.marginMm,
-      layout.dpi,
+      layout2.paperFormat,
+      layout2.pageOrientation,
+      layout2.marginMm,
+      layout2.dpi,
       innerWidthPx,
       innerHeightPx
     ].join("|");
@@ -97183,37 +97856,37 @@ ${steps}
     form.dpi = template.dpi;
     form.format = template.exportFormat;
   }
-  const _hoisted_1$h = { class: "print-form" };
-  const _hoisted_2$b = {
+  const _hoisted_1$i = { class: "print-form" };
+  const _hoisted_2$c = {
     key: 0,
     class: "fr-text--xs fr-mb-2w print-form__title-hint"
   };
-  const _hoisted_3$b = { class: "mt-10" };
-  const _hoisted_4$b = { class: "mt-10" };
-  const _hoisted_5$b = {
+  const _hoisted_3$c = { class: "mt-10" };
+  const _hoisted_4$c = { class: "mt-10" };
+  const _hoisted_5$c = {
     key: 1,
     class: "mt-10"
   };
-  const _hoisted_6$9 = {
+  const _hoisted_6$a = {
     key: 2,
     class: "mt-10"
   };
-  const _hoisted_7$7 = { class: "mt-10" };
-  const _hoisted_8$6 = { class: "mt-10 ec-map-print-form__indent" };
-  const _hoisted_9$6 = {
+  const _hoisted_7$8 = { class: "mt-10" };
+  const _hoisted_8$7 = { class: "mt-10 ec-map-print-form__indent" };
+  const _hoisted_9$7 = {
     key: 3,
     class: "print-export-result fr-text--sm",
     role: "status"
   };
-  const _hoisted_10$6 = { class: "print-preview-panel" };
-  const _hoisted_11$6 = {
+  const _hoisted_10$7 = { class: "print-preview-panel" };
+  const _hoisted_11$7 = {
     class: "print-preview-pagination",
     "aria-label": "Pages à imprimer"
   };
-  const _hoisted_12$6 = { class: "print-preview-pagination__label" };
-  const _hoisted_13$6 = { class: "print-preview-container" };
-  const _hoisted_14$5 = { class: "print-preview-page" };
-  const _hoisted_15$4 = {
+  const _hoisted_12$7 = { class: "print-preview-pagination__label" };
+  const _hoisted_13$7 = { class: "print-preview-container" };
+  const _hoisted_14$6 = { class: "print-preview-page" };
+  const _hoisted_15$5 = {
     key: 0,
     class: "print-preview-patience",
     role: "status",
@@ -97225,7 +97898,7 @@ ${steps}
   const PREVIEW_COLUMN_ZOOM_MIN = 0.6;
   const PREVIEW_COLUMN_ZOOM_MAX = 2.5;
   const PREVIEW_COLUMN_ZOOM_STEP = 0.08;
-  const _sfc_main$h = /* @__PURE__ */ defineComponent({
+  const _sfc_main$i = /* @__PURE__ */ defineComponent({
     __name: "MapPrintModal",
     setup(__props, { expose: __expose }) {
       var _a2;
@@ -97461,6 +98134,17 @@ ${steps}
       const parcelDocumentsHtml = computed(
         () => buildParcelDocumentsPrintHtml(parcelSelectionForPrint.value)
       );
+      const parcelExtraPrintEntries = computed(
+        () => {
+          var _a3;
+          return (((_a3 = parcelSelectionForPrint.value) == null ? void 0 : _a3.extraParcels) ?? []).map((extra) => ({
+            title: parcelPrintTitle(extra),
+            infosHtml: buildParcelInfosPrintHtml(extra, printPreviewLegendZoom.value),
+            documentsHtml: buildParcelDocumentsPrintHtml(extra),
+            cadastreReferences: extra.cadastreReferences ?? null
+          }));
+        }
+      );
       async function refreshPrintFicheSelections() {
         const generation = ++printFicheLoadGeneration;
         const result = await resolvePrintFicheSelections(panelMapZoom.value);
@@ -97545,10 +98229,10 @@ ${steps}
           supplementContentSuffixForKind(kind, supplementContentFingerprints.value)
         );
       }
-      function supplementSlicePlanCacheKeyForLayout(kind, layout) {
+      function supplementSlicePlanCacheKeyForLayout(kind, layout2) {
         return buildSupplementSlicePlanCacheKey(
           kind,
-          layout,
+          layout2,
           supplementContentSuffixForKind(kind, supplementContentFingerprints.value)
         );
       }
@@ -97635,7 +98319,7 @@ ${steps}
       }
       function sliceStartsEqual(a3, b) {
         if (a3.length !== b.length) return false;
-        return a3.every((value2, index2) => value2 === b[index2]);
+        return a3.every((value, index2) => value === b[index2]);
       }
       function applySupplementSlicePlanFromPreview(kind, plan) {
         const current = supplementSliceCounts.value[kind] ?? 1;
@@ -97674,23 +98358,23 @@ ${steps}
         const templates = PRINT_TEMPLATE_LAYOUTS.filter(isPrintTemplateAvailable);
         for (const template of templates) {
           if (generation !== printTemplatePrewarmGeneration || !printModalOpened.value) return;
-          const layout = measureContextForTemplate(template);
-          const isCurrentLayout = layout.paperFormat === current.paperFormat && layout.pageOrientation === current.pageOrientation && layout.marginMm === current.marginMm && layout.dpi === current.dpi;
+          const layout2 = measureContextForTemplate(template);
+          const isCurrentLayout = layout2.paperFormat === current.paperFormat && layout2.pageOrientation === current.pageOrientation && layout2.marginMm === current.marginMm && layout2.dpi === current.dpi;
           if (isCurrentLayout) continue;
           for (const kind of kinds) {
             if (generation !== printTemplatePrewarmGeneration || !printModalOpened.value) return;
-            const cacheKey = supplementSlicePlanCacheKeyForLayout(kind, layout);
+            const cacheKey = supplementSlicePlanCacheKeyForLayout(kind, layout2);
             if (supplementSlicePlanByKey.has(cacheKey)) continue;
             measureLayoutOverride.value = {
-              innerWidthPx: layout.inner.innerWidthPx,
-              innerHeightPx: layout.inner.innerHeightPx,
-              cssVars: layout.cssVars
+              innerWidthPx: layout2.inner.innerWidthPx,
+              innerHeightPx: layout2.inner.innerHeightPx,
+              cssVars: layout2.cssVars
             };
             logPrintPreview("préchauffage gabarit", { template: template.id });
             try {
               const plan = await measureSlicePlanForKindInDom(
                 kind,
-                supplementSliceLayoutHeightPx(layout.inner.innerHeightPx, layout.dpi),
+                supplementSliceLayoutHeightPx(layout2.inner.innerHeightPx, layout2.dpi),
                 { imageTimeoutMs: 2500 }
               );
               supplementSlicePlanByKey.set(cacheKey, plan);
@@ -97918,16 +98602,16 @@ ${steps}
       );
       const titleHeightMm = computed(() => printMapTitleLayout.value.titleHeightMm);
       const mapTitlePreviewStyle = computed(() => {
-        const layout = printMapTitleLayout.value;
+        const layout2 = printMapTitleLayout.value;
         const printableH = previewPrintableSizePx.value.height;
         const printableAreaH = printableAreaMm.value.height;
-        if (!printFormState.hasTitle || !layout.titleHeightMm || !printableH || !printableAreaH) {
+        if (!printFormState.hasTitle || !layout2.titleHeightMm || !printableH || !printableAreaH) {
           return void 0;
         }
         const mmToPreviewY = printableH / printableAreaH;
-        const heightPx = layout.titleHeightMm * mmToPreviewY;
-        const fontPx = layout.fontSizeMm * mmToPreviewY;
-        const lineHeightPx = layout.lineHeightMm * mmToPreviewY;
+        const heightPx = layout2.titleHeightMm * mmToPreviewY;
+        const fontPx = layout2.fontSizeMm * mmToPreviewY;
+        const lineHeightPx = layout2.lineHeightMm * mmToPreviewY;
         const blockGapPx = PRINT_SUPPLEMENT_BLOCK_GAP_MM * mmToPreviewY;
         return {
           height: `${heightPx}px`,
@@ -98200,7 +98884,7 @@ ${steps}
         const resolution = view.getResolution();
         return {
           location: [
-            (center == null ? void 0 : center.map((value2) => value2.toFixed(2)).join(",")) ?? "",
+            (center == null ? void 0 : center.map((value) => value.toFixed(2)).join(",")) ?? "",
             (resolution == null ? void 0 : resolution.toFixed(8)) ?? "",
             view.getRotation().toFixed(6)
           ].join("|"),
@@ -98800,7 +99484,7 @@ ${steps}
                   ref: printPage,
                   class: "print-page"
                 }, [
-                  createBaseVNode("div", _hoisted_1$h, [
+                  createBaseVNode("div", _hoisted_1$i, [
                     createVNode(unref(un), {
                       modelValue: selectedPrintTemplateId.value,
                       "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => selectedPrintTemplateId.value = $event),
@@ -98844,8 +99528,8 @@ ${steps}
                       name: "titre",
                       class: "mb-10"
                     }, null, 8, ["modelValue", "disabled", "maxlength"]),
-                    printFormState.hasTitle ? (openBlock(), createElementBlock("p", _hoisted_2$b, " 100 caractères maximum. Un titre long réduit automatiquement la taille du texte. ")) : createCommentVNode("", true),
-                    createBaseVNode("div", _hoisted_3$b, [
+                    printFormState.hasTitle ? (openBlock(), createElementBlock("p", _hoisted_2$c, " 100 caractères maximum. Un titre long réduit automatiquement la taille du texte. ")) : createCommentVNode("", true),
+                    createBaseVNode("div", _hoisted_3$c, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasTitle,
                         "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => printFormState.hasTitle = $event),
@@ -98854,7 +99538,7 @@ ${steps}
                         label: "Afficher le titre"
                       }, null, 8, ["modelValue"])
                     ]),
-                    createBaseVNode("div", _hoisted_4$b, [
+                    createBaseVNode("div", _hoisted_4$c, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasScale,
                         "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => printFormState.hasScale = $event),
@@ -98863,7 +99547,7 @@ ${steps}
                         label: "Afficher l'échelle"
                       }, null, 8, ["modelValue"])
                     ]),
-                    unref(territoryFicheEnabled) ? (openBlock(), createElementBlock("div", _hoisted_5$b, [
+                    unref(territoryFicheEnabled) ? (openBlock(), createElementBlock("div", _hoisted_5$c, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasTerritoryFiche,
                         "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => printFormState.hasTerritoryFiche = $event),
@@ -98873,7 +99557,7 @@ ${steps}
                         label: "Afficher la fiche info territoire"
                       }, null, 8, ["modelValue", "disabled"])
                     ])) : createCommentVNode("", true),
-                    unref(parcelFicheEnabled) ? (openBlock(), createElementBlock("div", _hoisted_6$9, [
+                    unref(parcelFicheEnabled) ? (openBlock(), createElementBlock("div", _hoisted_6$a, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasParcelFiche,
                         "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => printFormState.hasParcelFiche = $event),
@@ -98883,7 +99567,7 @@ ${steps}
                         label: "Afficher la fiche info parcelle"
                       }, null, 8, ["modelValue", "disabled"])
                     ])) : createCommentVNode("", true),
-                    createBaseVNode("div", _hoisted_7$7, [
+                    createBaseVNode("div", _hoisted_7$8, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasLegends,
                         "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => printFormState.hasLegends = $event),
@@ -98893,7 +99577,7 @@ ${steps}
                         label: "Afficher la légende"
                       }, null, 8, ["modelValue", "disabled"])
                     ]),
-                    createBaseVNode("div", _hoisted_8$6, [
+                    createBaseVNode("div", _hoisted_8$7, [
                       createVNode(unref(Dt), {
                         modelValue: printFormState.hasAllLegends,
                         "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => printFormState.hasAllLegends = $event),
@@ -98945,10 +99629,10 @@ ${steps}
                       "no-outline": "",
                       onClick: onClickExportMap
                     }, null, 8, ["label", "title", "disabled"]),
-                    exportResultMessage.value && !isExportInProgress.value && !retrieveOverlayOpen.value ? (openBlock(), createElementBlock("p", _hoisted_9$6, toDisplayString(exportResultMessage.value), 1)) : createCommentVNode("", true)
+                    exportResultMessage.value && !isExportInProgress.value && !retrieveOverlayOpen.value ? (openBlock(), createElementBlock("p", _hoisted_9$7, toDisplayString(exportResultMessage.value), 1)) : createCommentVNode("", true)
                   ]),
-                  createBaseVNode("div", _hoisted_10$6, [
-                    createBaseVNode("nav", _hoisted_11$6, [
+                  createBaseVNode("div", _hoisted_10$7, [
+                    createBaseVNode("nav", _hoisted_11$7, [
                       previewPages.value.length > 1 ? (openBlock(), createElementBlock("button", {
                         key: 0,
                         type: "button",
@@ -98961,7 +99645,7 @@ ${steps}
                           "aria-hidden": "true"
                         }, null, -1)
                       ])])) : createCommentVNode("", true),
-                      createBaseVNode("span", _hoisted_12$6, " Page " + toDisplayString(previewPageIndex.value + 1) + " / " + toDisplayString(previewPages.value.length) + " — " + toDisplayString((_a4 = currentPreviewPage.value) == null ? void 0 : _a4.label), 1),
+                      createBaseVNode("span", _hoisted_12$7, " Page " + toDisplayString(previewPageIndex.value + 1) + " / " + toDisplayString(previewPages.value.length) + " — " + toDisplayString((_a4 = currentPreviewPage.value) == null ? void 0 : _a4.label), 1),
                       previewPages.value.length > 1 ? (openBlock(), createElementBlock("button", {
                         key: 1,
                         type: "button",
@@ -98995,7 +99679,7 @@ ${steps}
                             class: "print-preview-column__scale-inner",
                             style: normalizeStyle(previewColumnScaleInnerStyle.value)
                           }, [
-                            createBaseVNode("div", _hoisted_13$6, [
+                            createBaseVNode("div", _hoisted_13$7, [
                               createBaseVNode("div", {
                                 class: normalizeClass(["print-preview", unref(LIGHT_THEME_SCOPE_CLASS)]),
                                 style: normalizeStyle({
@@ -99008,7 +99692,7 @@ ${steps}
                                   ...supplementLayoutStyle.value
                                 })
                               }, [
-                                withDirectives(createBaseVNode("div", _hoisted_14$5, [
+                                withDirectives(createBaseVNode("div", _hoisted_14$6, [
                                   printFormState.hasTitle ? (openBlock(), createElementBlock("div", {
                                     key: 0,
                                     id: "map-title",
@@ -99047,19 +99731,20 @@ ${steps}
                                         class: "print-preview-supplement-content",
                                         style: normalizeStyle(supplementContentOffsetStyle.value)
                                       }, [
-                                        printModalOpened.value && ((_c2 = currentPreviewPage.value) == null ? void 0 : _c2.kind) === "ficheTerritory" ? (openBlock(), createBlock(_sfc_main$l, {
+                                        printModalOpened.value && ((_c2 = currentPreviewPage.value) == null ? void 0 : _c2.kind) === "ficheTerritory" ? (openBlock(), createBlock(_sfc_main$m, {
                                           key: 0,
                                           "document-tabs": territoryDocumentTabs.value,
                                           "body-html": (_d = territorySelectionForPrint.value) == null ? void 0 : _d.bodyHtml,
                                           title: unref(territoryPrintTitle)(territorySelectionForPrint.value)
                                         }, null, 8, ["document-tabs", "body-html", "title"])) : createCommentVNode("", true),
-                                        printModalOpened.value && ((_e2 = currentPreviewPage.value) == null ? void 0 : _e2.kind) === "ficheParcel" ? (openBlock(), createBlock(_sfc_main$k, {
+                                        printModalOpened.value && ((_e2 = currentPreviewPage.value) == null ? void 0 : _e2.kind) === "ficheParcel" ? (openBlock(), createBlock(_sfc_main$l, {
                                           key: 1,
                                           title: unref(parcelPrintTitle)(parcelSelectionForPrint.value),
                                           "infos-html": parcelInfosHtml.value,
                                           "documents-html": parcelDocumentsHtml.value,
-                                          "cadastre-references": parcelCadastreReferences.value
-                                        }, null, 8, ["title", "infos-html", "documents-html", "cadastre-references"])) : createCommentVNode("", true),
+                                          "cadastre-references": parcelCadastreReferences.value,
+                                          "extra-parcels": parcelExtraPrintEntries.value
+                                        }, null, 8, ["title", "infos-html", "documents-html", "cadastre-references", "extra-parcels"])) : createCommentVNode("", true),
                                         printModalOpened.value && ((_f = currentPreviewPage.value) == null ? void 0 : _f.kind) === "legends" ? (openBlock(), createBlock(MapPrintLegendsPage, {
                                           key: 2,
                                           layers: printLegendLayerSource.value,
@@ -99077,7 +99762,7 @@ ${steps}
                             ])
                           ], 4)
                         ], 4),
-                        isPreviewLayoutPending.value ? (openBlock(), createElementBlock("div", _hoisted_15$4, " Préparation de l’aperçu… ")) : createCommentVNode("", true)
+                        isPreviewLayoutPending.value ? (openBlock(), createElementBlock("div", _hoisted_15$5, " Préparation de l’aperçu… ")) : createCommentVNode("", true)
                       ], 2)
                     ], 544)
                   ]),
@@ -99114,19 +99799,20 @@ ${steps}
                   width: `${measureExportInner.value.innerWidthPx}px`
                 })
               }, [
-                measureKind.value === "ficheTerritory" ? (openBlock(), createBlock(_sfc_main$l, {
+                measureKind.value === "ficheTerritory" ? (openBlock(), createBlock(_sfc_main$m, {
                   key: 0,
                   "document-tabs": territoryDocumentTabs.value,
                   "body-html": (_a3 = territorySelectionForPrint.value) == null ? void 0 : _a3.bodyHtml,
                   title: unref(territoryPrintTitle)(territorySelectionForPrint.value)
                 }, null, 8, ["document-tabs", "body-html", "title"])) : createCommentVNode("", true),
-                measureKind.value === "ficheParcel" ? (openBlock(), createBlock(_sfc_main$k, {
+                measureKind.value === "ficheParcel" ? (openBlock(), createBlock(_sfc_main$l, {
                   key: 1,
                   title: unref(parcelPrintTitle)(parcelSelectionForPrint.value),
                   "infos-html": parcelInfosHtml.value,
                   "documents-html": parcelDocumentsHtml.value,
-                  "cadastre-references": parcelCadastreReferences.value
-                }, null, 8, ["title", "infos-html", "documents-html", "cadastre-references"])) : createCommentVNode("", true),
+                  "cadastre-references": parcelCadastreReferences.value,
+                  "extra-parcels": parcelExtraPrintEntries.value
+                }, null, 8, ["title", "infos-html", "documents-html", "cadastre-references", "extra-parcels"])) : createCommentVNode("", true),
                 measureKind.value === "legends" ? (openBlock(), createBlock(MapPrintLegendsPage, {
                   key: 2,
                   layers: printLegendLayerSource.value,
@@ -99141,7 +99827,7 @@ ${steps}
       };
     }
   });
-  const MapPrintModal = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-a773db65"]]);
+  const MapPrintModal = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-65a99baa"]]);
   const exceptions = ["GPoverviewMap", "GPfullScreen"];
   const gfiIncompatiblePanels = ["GPdrawing", "GPisochron", "GPmeasureArea", "GPmeasureAzimuth", "GPmeasureLength", "GProute", "GPelevationPath", "GPpanoramax", "GPreporting"];
   var gfiActiveBeforePanel = false;
@@ -99564,16 +100250,16 @@ ${steps}
     }
     return _typeof(obj);
   }
-  function _defineProperty(obj, key2, value2) {
+  function _defineProperty(obj, key2, value) {
     if (key2 in obj) {
       Object.defineProperty(obj, key2, {
-        value: value2,
+        value,
         enumerable: true,
         configurable: true,
         writable: true
       });
     } else {
-      obj[key2] = value2;
+      obj[key2] = value;
     }
     return obj;
   }
@@ -100117,12 +100803,12 @@ ${steps}
       });
       return eventProperties;
     },
-    modifyOption: function modifyOption(sortable, name2, value2) {
+    modifyOption: function modifyOption(sortable, name2, value) {
       var modifiedValue;
       plugins.forEach(function(plugin) {
         if (!sortable[plugin.pluginName]) return;
         if (plugin.optionListeners && typeof plugin.optionListeners[name2] === "function") {
-          modifiedValue = plugin.optionListeners[name2].call(sortable[plugin.pluginName], value2);
+          modifiedValue = plugin.optionListeners[name2].call(sortable[plugin.pluginName], value);
         }
       });
       return modifiedValue;
@@ -100249,20 +100935,20 @@ ${steps}
     });
     return ret;
   }, _prepareGroup = function _prepareGroup2(options) {
-    function toFn(value2, pull) {
+    function toFn(value, pull) {
       return function(to2, from, dragEl2, evt) {
         var sameGroup = to2.options.group.name && from.options.group.name && to2.options.group.name === from.options.group.name;
-        if (value2 == null && (pull || sameGroup)) {
+        if (value == null && (pull || sameGroup)) {
           return true;
-        } else if (value2 == null || value2 === false) {
+        } else if (value == null || value === false) {
           return false;
-        } else if (pull && value2 === "clone") {
-          return value2;
-        } else if (typeof value2 === "function") {
-          return toFn(value2(to2, from, dragEl2, evt), pull)(to2, from, dragEl2, evt);
+        } else if (pull && value === "clone") {
+          return value;
+        } else if (typeof value === "function") {
+          return toFn(value(to2, from, dragEl2, evt), pull)(to2, from, dragEl2, evt);
         } else {
           var otherGroup = (pull ? to2 : from).options.group.name;
-          return value2 === true || typeof value2 === "string" && value2 === otherGroup || value2.join && value2.indexOf(otherGroup) > -1;
+          return value === true || typeof value === "string" && value === otherGroup || value.join && value.indexOf(otherGroup) > -1;
         }
       };
     }
@@ -101209,16 +101895,16 @@ ${steps}
      * @param   {*}      [value]
      * @returns {*}
      */
-    option: function option(name2, value2) {
+    option: function option(name2, value) {
       var options = this.options;
-      if (value2 === void 0) {
+      if (value === void 0) {
         return options[name2];
       } else {
-        var modifiedValue = PluginManager.modifyOption(this, name2, value2);
+        var modifiedValue = PluginManager.modifyOption(this, name2, value);
         if (typeof modifiedValue !== "undefined") {
           options[name2] = modifiedValue;
         } else {
-          options[name2] = value2;
+          options[name2] = value;
         }
         if (name2 === "group") {
           _prepareGroup(options);
@@ -101839,9 +102525,9 @@ ${steps}
         </div>
         `;
       var container = stringToHTML(strContainer);
-      const shadow = container.attachShadow({ mode: "open" });
-      shadow.innerHTML = strContainer.trim();
-      var button = shadow.getElementById(idButton);
+      const shadow2 = container.attachShadow({ mode: "open" });
+      shadow2.innerHTML = strContainer.trim();
+      var button = shadow2.getElementById(idButton);
       if (button) {
         button.addEventListener("click", (e2) => {
           e2.target.ariaExpanded = !(e2.target.ariaExpanded === "true");
@@ -101858,7 +102544,7 @@ ${steps}
           }
         }, false);
       }
-      var close = shadow.getElementById(idClose);
+      var close = shadow2.getElementById(idClose);
       if (close) {
         close.addEventListener("click", (e2) => {
           e2.target.ariaExpanded = !(e2.target.ariaExpanded === "true");
@@ -101866,26 +102552,26 @@ ${steps}
           button2.click();
         });
       }
-      var inputUpload = shadow.getElementById(idInputUpload);
+      var inputUpload = shadow2.getElementById(idInputUpload);
       if (inputUpload) {
         inputUpload.addEventListener("change", (e2) => {
           self2.onUploadFileClick(e2);
         }, false);
       }
-      var toggle = shadow.getElementById(idToggle);
+      var toggle = shadow2.getElementById(idToggle);
       {
         toggle.addEventListener("click", (e2) => {
           console.log(e2.target.checked);
           self2.onUploadToggleClick(e2);
         });
       }
-      var inputApply = shadow.getElementById(idBtnApply);
+      var inputApply = shadow2.getElementById(idBtnApply);
       if (inputApply) {
         inputApply.addEventListener("click", (e2) => {
           self2.onApplyTerritoriesClick(e2);
         }, false);
       }
-      return shadow.firstChild;
+      return shadow2.firstChild;
     },
     // ################################################################### //
     // ####################### Methods for dialog  ####################### //
@@ -102002,9 +102688,9 @@ ${steps}
         </div>
         `;
       var container = stringToHTML(strContainer);
-      const shadow = container.attachShadow({ mode: "open" });
-      shadow.innerHTML = strContainer.trim();
-      var button = shadow.getElementById(buttonId);
+      const shadow2 = container.attachShadow({ mode: "open" });
+      shadow2.innerHTML = strContainer.trim();
+      var button = shadow2.getElementById(buttonId);
       if (button) {
         button.addEventListener("click", (e2) => {
           var status = e2.target.ariaPressed === "true";
@@ -102036,7 +102722,7 @@ ${steps}
           self2.onCloseTerritoriesViewsClick(e2);
         }, false);
       }
-      var form = shadow.getElementById(formId);
+      var form = shadow2.getElementById(formId);
       if (form) {
         form.addEventListener("submit", (e2) => {
           e2.preventDefault();
@@ -102046,7 +102732,7 @@ ${steps}
           }
         }, false);
       }
-      var submit = shadow.getElementById(submitId);
+      var submit = shadow2.getElementById(submitId);
       if (submit) {
         submit.addEventListener("click", (e2) => {
           e2.preventDefault();
@@ -102083,7 +102769,7 @@ ${steps}
           }
         }, false);
       }
-      return shadow.firstChild;
+      return shadow2.firstChild;
     },
     _createTerritoriesMenuListViewElement: function() {
       var self2 = this;
@@ -102115,15 +102801,15 @@ ${steps}
         </div>
         `;
       var container = stringToHTML(strContainer);
-      const shadow = container.attachShadow({ mode: "open" });
-      shadow.innerHTML = strContainer.trim();
-      var button = shadow.getElementById(buttonId);
+      const shadow2 = container.attachShadow({ mode: "open" });
+      shadow2.innerHTML = strContainer.trim();
+      var button = shadow2.getElementById(buttonId);
       if (button) {
         button.addEventListener("click", (e2) => {
           self2.onResetTerritoriesViewClick(e2);
         }, false);
       }
-      return shadow.firstChild;
+      return shadow2.firstChild;
     },
     // ################################################################### //
     // ####################### Methods for entries ####################### //
@@ -102982,13 +103668,13 @@ ${steps}
   if (window.ol && window.ol.control) {
     window.ol.control.Territories = Territories;
   }
-  const _hoisted_1$g = {
+  const _hoisted_1$h = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
   const PANEL_TITLE = "Sélectionner un territoire";
-  const _sfc_main$g = /* @__PURE__ */ defineComponent({
+  const _sfc_main$h = /* @__PURE__ */ defineComponent({
     __name: "TerritoriesControl",
     props: {
       position: { default: CONTROL_POSITIONS.territories },
@@ -103060,7 +103746,7 @@ ${steps}
         { afterCreate: patchTerritoriesPanel }
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$g);
+        return openBlock(), createElementBlock("span", _hoisted_1$h);
       };
     }
   });
@@ -103072,13 +103758,13 @@ ${steps}
      * @param {number} [radius] Radius in units of the projection.
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      */
-    constructor(center, radius, layout) {
+    constructor(center, radius, layout2) {
       super();
-      if (layout !== void 0 && radius === void 0) {
-        this.setFlatCoordinates(layout, center);
+      if (layout2 !== void 0 && radius === void 0) {
+        this.setFlatCoordinates(layout2, center);
       } else {
         radius = radius ? radius : 0;
-        this.setCenterAndRadius(center, radius, layout);
+        this.setCenterAndRadius(center, radius, layout2);
       }
     }
     /**
@@ -103235,8 +103921,8 @@ ${steps}
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      * @api
      */
-    setCenterAndRadius(center, radius, layout) {
-      this.setLayout(layout, center, 0);
+    setCenterAndRadius(center, radius, layout2) {
+      this.setLayout(layout2, center, 0);
       if (!this.flatCoordinates) {
         this.flatCoordinates = [];
       }
@@ -103260,7 +103946,7 @@ ${steps}
      * @param {import("./Geometry.js").GeometryLayout} [layout] Layout.
      * @override
      */
-    setCoordinates(coordinates2, layout) {
+    setCoordinates(coordinates2, layout2) {
     }
     /**
      * Set the radius of the circle. The radius is in the units of the projection.
@@ -104797,9 +105483,9 @@ ${steps}
     const poly2 = fromCircle(geom, 64);
     const out = new Feature({ geometry: poly2 });
     const props = feature.getProperties();
-    for (const [key2, value2] of Object.entries(props)) {
+    for (const [key2, value] of Object.entries(props)) {
       if (key2 === "geometry") continue;
-      out.set(key2, value2);
+      out.set(key2, value);
     }
     return out;
   }
@@ -104813,9 +105499,9 @@ ${steps}
     const out = new Feature({ geometry: new Circle(center, radius) });
     setCircleKind(out, kind);
     const props = feature.getProperties();
-    for (const [key2, value2] of Object.entries(props)) {
+    for (const [key2, value] of Object.entries(props)) {
       if (key2 === "geometry" || key2 === EC_KIND_PROP) continue;
-      out.set(key2, value2);
+      out.set(key2, value);
     }
     return out;
   }
@@ -104909,8 +105595,8 @@ ${steps}
     "Circle",
     "Disc"
   ]);
-  function isGeometryTypeName(value2) {
-    return KNOWN.has(value2);
+  function isGeometryTypeName(value) {
+    return KNOWN.has(value);
   }
   function parseGeometryTypes(geometryType) {
     const raw = String(geometryType ?? "Geometry").split(",").map((s) => s.trim()).filter(Boolean);
@@ -105211,9 +105897,9 @@ ${steps}
     strokeColor: "#ffffff",
     rotation: 0
   };
-  function clampRotationDeg(value2) {
-    if (!Number.isFinite(value2)) return DEFAULTS$1.rotation;
-    let deg2 = (value2 % 360 + 360) % 360;
+  function clampRotationDeg(value) {
+    if (!Number.isFinite(value)) return DEFAULTS$1.rotation;
+    let deg2 = (value % 360 + 360) % 360;
     if (deg2 > 180) deg2 -= 360;
     return Math.round(deg2 * 10) / 10;
   }
@@ -110521,7 +111207,7 @@ ${steps}
         i2 = j + 1;
       }
       let quoteChar;
-      let value2;
+      let value;
       let k = i2;
       while (k < len && isWhiteSpace(attrStr[k])) k++;
       if (k < len && (attrStr[k] === '"' || attrStr[k] === "'")) {
@@ -110529,7 +111215,7 @@ ${steps}
         const closeIdx = attrStr.indexOf(attrStr[k], valueStart);
         if (closeIdx !== -1) {
           quoteChar = attrStr[k];
-          value2 = attrStr.slice(valueStart, closeIdx);
+          value = attrStr.slice(valueStart, closeIdx);
           i2 = closeIdx + 1;
         }
       }
@@ -110539,7 +111225,7 @@ ${steps}
       token[3] = equalsGroup;
       token[4] = quoteChar !== void 0 ? true : void 0;
       token[5] = quoteChar;
-      token[6] = value2;
+      token[6] = value;
       tokens.push(token);
     }
     return tokens;
@@ -110803,9 +111489,9 @@ ${steps}
      * @param {string} context  — used in error messages ('external' | 'input')
      * @returns {boolean}  true = accept, false = skip
      */
-    _applyRegistrationHook(hook, name2, value2, context) {
+    _applyRegistrationHook(hook, name2, value, context) {
       if (!hook) return true;
-      const action = hook(name2, value2);
+      const action = hook(name2, value);
       if (action === ENTITY_ACTION.BLOCK) return false;
       if (action === ENTITY_ACTION.THROW) {
         throw new Error(
@@ -110837,9 +111523,9 @@ ${steps}
       }
       const flat = mergeEntityMaps(map2);
       const filtered = /* @__PURE__ */ Object.create(null);
-      for (const [name2, value2] of Object.entries(flat)) {
-        if (this._applyRegistrationHook(this._onExternalEntity, name2, value2, "external")) {
-          filtered[name2] = value2;
+      for (const [name2, value] of Object.entries(flat)) {
+        if (this._applyRegistrationHook(this._onExternalEntity, name2, value, "external")) {
+          filtered[name2] = value;
         }
       }
       this._externalMap = filtered;
@@ -110851,11 +111537,11 @@ ${steps}
      * @param {string} key
      * @param {string} value
      */
-    addExternalEntity(key2, value2) {
+    addExternalEntity(key2, value) {
       validateEntityName$1(key2);
-      if (typeof value2 === "string" && value2.indexOf("&") === -1) {
-        if (this._applyRegistrationHook(this._onExternalEntity, key2, value2, "external")) {
-          this._externalMap[key2] = value2;
+      if (typeof value === "string" && value.indexOf("&") === -1) {
+        if (this._applyRegistrationHook(this._onExternalEntity, key2, value, "external")) {
+          this._externalMap[key2] = value;
         }
       }
     }
@@ -110878,9 +111564,9 @@ ${steps}
       }
       const flat = mergeEntityMaps(map2);
       const filtered = /* @__PURE__ */ Object.create(null);
-      for (const [name2, value2] of Object.entries(flat)) {
-        if (this._applyRegistrationHook(this._onInputEntity, name2, value2, "input")) {
-          filtered[name2] = value2;
+      for (const [name2, value] of Object.entries(flat)) {
+        if (this._applyRegistrationHook(this._onInputEntity, name2, value, "input")) {
+          filtered[name2] = value;
         }
       }
       this._inputMap = filtered;
@@ -111188,10 +111874,10 @@ ${steps}
       );
     }
   }
-  function normalizeProcessEntities(value2, htmlEntities) {
-    if (typeof value2 === "boolean") {
+  function normalizeProcessEntities(value, htmlEntities) {
+    if (typeof value === "boolean") {
       return {
-        enabled: value2,
+        enabled: value,
         // true or false
         maxEntitySize: 1e4,
         maxExpansionDepth: 1e4,
@@ -111203,17 +111889,17 @@ ${steps}
         appliesTo: "all"
       };
     }
-    if (typeof value2 === "object" && value2 !== null) {
+    if (typeof value === "object" && value !== null) {
       return {
-        enabled: value2.enabled !== false,
-        maxEntitySize: Math.max(1, value2.maxEntitySize ?? 1e4),
-        maxExpansionDepth: Math.max(1, value2.maxExpansionDepth ?? 1e4),
-        maxTotalExpansions: Math.max(1, value2.maxTotalExpansions ?? Infinity),
-        maxExpandedLength: Math.max(1, value2.maxExpandedLength ?? 1e5),
-        maxEntityCount: Math.max(1, value2.maxEntityCount ?? 1e3),
-        allowedTags: value2.allowedTags ?? null,
-        tagFilter: value2.tagFilter ?? null,
-        appliesTo: value2.appliesTo ?? "all"
+        enabled: value.enabled !== false,
+        maxEntitySize: Math.max(1, value.maxEntitySize ?? 1e4),
+        maxExpansionDepth: Math.max(1, value.maxExpansionDepth ?? 1e4),
+        maxTotalExpansions: Math.max(1, value.maxTotalExpansions ?? Infinity),
+        maxExpandedLength: Math.max(1, value.maxExpandedLength ?? 1e5),
+        maxEntityCount: Math.max(1, value.maxEntityCount ?? 1e3),
+        allowedTags: value.allowedTags ?? null,
+        tagFilter: value.tagFilter ?? null,
+        appliesTo: value.appliesTo ?? "all"
       };
     }
     return normalizeProcessEntities(true);
@@ -111227,9 +111913,9 @@ ${steps}
       { value: built.cdataPropName, name: "cdataPropName" },
       { value: built.commentPropName, name: "commentPropName" }
     ];
-    for (const { value: value2, name: name2 } of propertyNameOptions) {
-      if (value2) {
-        validatePropertyName(value2, name2);
+    for (const { value, name: name2 } of propertyNameOptions) {
+      if (value) {
+        validatePropertyName(value, name2);
       }
     }
     if (built.onDangerousProperty === null) {
@@ -111292,6 +111978,7 @@ ${steps}
   const nameChar10 = nameStartChar10 + "\\-\\.\\d·̀-ͯ‿-⁀";
   const nameStartChar11 = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿";
   const nameChar11 = nameStartChar11 + "\\-\\.\\d·̀-ͯ҇‿-⁀";
+  const XML_WS = "\\x20\\x09\\x0D\\x0A";
   const buildRegexes = (startChar, char, flags = "") => {
     const ncStart = startChar.replace(":", "");
     const ncChar = char.replace(":", "");
@@ -111301,7 +111988,7 @@ ${steps}
       ncName: new RegExp(`^${ncNamePat}$`, flags),
       qName: new RegExp(`^${ncNamePat}(?::${ncNamePat})?$`, flags),
       nmToken: new RegExp(`^[${char}]+$`, flags),
-      nmTokens: new RegExp(`^[${char}]+(?:\\s+[${char}]+)*$`, flags)
+      nmTokens: new RegExp(`^[${char}]+(?:[${XML_WS}]+[${char}]+)*$`, flags)
     };
   };
   const regexes10 = buildRegexes(nameStartChar10, nameChar10);
@@ -111313,7 +112000,7 @@ ${steps}
     if (asciiOnly) return regexesAscii;
     return xmlVersion === "1.1" ? regexes11 : regexes10;
   };
-  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => getRegexes(xmlVersion, asciiOnly).qName.test(str);
+  const qName = (str, { xmlVersion = "1.0", asciiOnly = false } = {}) => typeof str === "string" && getRegexes(xmlVersion, asciiOnly).qName.test(str);
   class DocTypeReader {
     constructor(options, xmlVersion) {
       this.suppressValidationErr = !options;
@@ -113475,10 +114162,10 @@ ${steps}
   REDOS_PATTERNS.label = "REDOS";
   NOSQL_PATTERNS.label = "NOSQL";
   LOG_PATTERNS.label = "LOG";
-  function assertString(value2) {
-    if (typeof value2 !== "string") {
+  function assertString(value) {
+    if (typeof value !== "string") {
       throw new TypeError(
-        `is-unsafe: first argument must be a string, got ${typeof value2}`
+        `is-unsafe: first argument must be a string, got ${typeof value}`
       );
     }
   }
@@ -113508,28 +114195,28 @@ ${steps}
     if (Array.isArray(context[0])) return { lists: context, regex: null };
     return { lists: [context], regex: null };
   }
-  function decodedCopy(value2, list) {
+  function decodedCopy(value, list) {
     if (!list.decodeEntities) return null;
-    const decoded = decodeEntities(value2);
-    return decoded === value2 ? null : decoded;
+    const decoded = decodeEntities(value);
+    return decoded === value ? null : decoded;
   }
-  function matchList(value2, list) {
+  function matchList(value, list) {
     const label = list.label ?? "CUSTOM";
-    const decoded = decodedCopy(value2, list);
+    const decoded = decodedCopy(value, list);
     for (const rule of list) {
-      if (rule.pattern.test(value2) || decoded !== null && rule.pattern.test(decoded)) {
+      if (rule.pattern.test(value) || decoded !== null && rule.pattern.test(decoded)) {
         return { context: label, id: rule.id, description: rule.description, pattern: rule.pattern };
       }
     }
     return null;
   }
-  function isUnsafe(value2, context) {
-    assertString(value2);
+  function isUnsafe(value, context) {
+    assertString(value);
     assertContext(context);
     const { lists, regex: regex2 } = normalise(context);
-    if (regex2) return regex2.test(value2);
+    if (regex2) return regex2.test(value);
     for (const list of lists) {
-      if (matchList(value2, list) !== null) return true;
+      if (matchList(value, list) !== null) return true;
     }
     return false;
   }
@@ -113592,9 +114279,9 @@ ${steps}
             applyLimitsTo: this.options.processEntities.appliesTo
           },
           // onExternalEntity: (name, value) => isUnsafe(value) ? 'block' : 'allow',
-          onInputEntity: (name2, value2) => (
+          onInputEntity: (name2, value) => (
             //TODO: VALID_CONTEXTS.HTML should be set only if this.options.htmlEntities
-            isUnsafe(value2, [HTML_PATTERNS, XML_PATTERNS]) ? ENTITY_ACTION.BLOCK : ENTITY_ACTION.ALLOW
+            isUnsafe(value, [HTML_PATTERNS, XML_PATTERNS]) ? ENTITY_ACTION.BLOCK : ENTITY_ACTION.ALLOW
           )
           //postCheck: resolved => resolved
         });
@@ -114316,15 +115003,15 @@ ${steps}
      * @param {string} key 
      * @param {string} value 
      */
-    addEntity(key2, value2) {
-      if (value2.indexOf("&") !== -1) {
+    addEntity(key2, value) {
+      if (value.indexOf("&") !== -1) {
         throw new Error("Entity value can't have '&'");
       } else if (key2.indexOf("&") !== -1 || key2.indexOf(";") !== -1) {
         throw new Error("An entity must be set without '&' and ';'. Eg. use '#xD' for '&#xD;'");
-      } else if (value2 === "&") {
+      } else if (value === "&") {
         throw new Error("An entity with value '&' is not permitted");
       } else {
-        this.externalEntities[key2] = value2;
+        this.externalEntities[key2] = value;
       }
     }
     /**
@@ -114377,13 +115064,13 @@ ${steps}
     if (UNSAFE_TAG.test(t) || EVENT_HANDLER.test(t) || JAVASCRIPT_URI.test(t)) return false;
     return /^<\?xml[\s\S]*?>\s*<kml[\s>/]/i.test(t) || /^<kml[\s>/]/i.test(t);
   }
-  function assertSafeKmlParsedTree(value2) {
-    if (value2 === null || typeof value2 !== "object") return;
-    if (Array.isArray(value2)) {
-      for (const item of value2) assertSafeKmlParsedTree(item);
+  function assertSafeKmlParsedTree(value) {
+    if (value === null || typeof value !== "object") return;
+    if (Array.isArray(value)) {
+      for (const item of value) assertSafeKmlParsedTree(item);
       return;
     }
-    for (const [key2, child] of Object.entries(value2)) {
+    for (const [key2, child] of Object.entries(value)) {
       if (key2.startsWith("@_") || key2 === "#text") continue;
       const local = key2.includes(":") ? key2.split(":").pop() : key2;
       if (DISALLOWED_LOCAL.has(local.toLowerCase())) {
@@ -114392,18 +115079,18 @@ ${steps}
       assertSafeKmlParsedTree(child);
     }
   }
-  function asRecordArray(value2) {
-    if (value2 === void 0 || value2 === null) return [];
-    const list = Array.isArray(value2) ? value2 : [value2];
+  function asRecordArray(value) {
+    if (value === void 0 || value === null) return [];
+    const list = Array.isArray(value) ? value : [value];
     return list.filter((v) => typeof v === "object" && v !== null);
   }
-  function kmlText(value2) {
-    if (value2 == null) return "";
-    if (typeof value2 === "string" || typeof value2 === "number") return String(value2).trim();
-    if (typeof value2 === "object" && "#text" in value2) {
-      return coerceDisplayString(value2["#text"]).trim();
+  function kmlText(value) {
+    if (value == null) return "";
+    if (typeof value === "string" || typeof value === "number") return String(value).trim();
+    if (typeof value === "object" && "#text" in value) {
+      return coerceDisplayString(value["#text"]).trim();
     }
-    return coerceDisplayString(value2).trim();
+    return coerceDisplayString(value).trim();
   }
   function parseKmlCoordinates(raw) {
     const coords = [];
@@ -114557,8 +115244,8 @@ ${steps}
       if (!geom) continue;
       geom.transform(dataProjection, featureProjection);
       const feature = new Feature({ geometry: geom });
-      for (const [key2, value2] of Object.entries(propertiesFromPlacemark(pm))) {
-        feature.set(key2, value2);
+      for (const [key2, value] of Object.entries(propertiesFromPlacemark(pm))) {
+        feature.set(key2, value);
       }
       features.push(feature);
     }
@@ -114689,13 +115376,13 @@ ${steps}
        * @this {*}
        */
       (function(node, objectStack) {
-        const value2 = valueReader.call(thisArg ?? this, node, objectStack);
-        if (value2 !== void 0) {
+        const value = valueReader.call(thisArg ?? this, node, objectStack);
+        if (value !== void 0) {
           const array = (
             /** @type {Array<*>} */
             objectStack[objectStack.length - 1]
           );
-          extend$4(array, value2);
+          extend$4(array, value);
         }
       })
     );
@@ -114708,13 +115395,13 @@ ${steps}
        * @this {*}
        */
       (function(node, objectStack) {
-        const value2 = valueReader.call(thisArg ?? this, node, objectStack);
-        if (value2 !== void 0) {
+        const value = valueReader.call(thisArg ?? this, node, objectStack);
+        if (value !== void 0) {
           const array = (
             /** @type {Array<*>} */
             objectStack[objectStack.length - 1]
           );
-          array.push(value2);
+          array.push(value);
         }
       })
     );
@@ -114727,9 +115414,9 @@ ${steps}
        * @this {*}
        */
       (function(node, objectStack) {
-        const value2 = valueReader.call(this, node, objectStack);
-        if (value2 !== void 0) {
-          objectStack[objectStack.length - 1] = value2;
+        const value = valueReader.call(this, node, objectStack);
+        if (value !== void 0) {
+          objectStack[objectStack.length - 1] = value;
         }
       })
     );
@@ -114742,14 +115429,14 @@ ${steps}
        * @this {*}
        */
       (function(node, objectStack) {
-        const value2 = valueReader.call(this, node, objectStack);
-        if (value2 !== void 0) {
+        const value = valueReader.call(this, node, objectStack);
+        if (value !== void 0) {
           const object = (
             /** @type {Object<string, *>} */
             objectStack[objectStack.length - 1]
           );
           const name2 = property !== void 0 ? property : node.localName;
-          object[name2] = value2;
+          object[name2] = value;
         }
       })
     );
@@ -114762,8 +115449,8 @@ ${steps}
        * @param {Array<*>} objectStack Object stack.
        * @this {*}
        */
-      (function(node, value2, objectStack) {
-        nodeWriter.call(this, node, value2, objectStack);
+      (function(node, value, objectStack) {
+        nodeWriter.call(this, node, value, objectStack);
         const parent = (
           /** @type {NodeStackItem} */
           objectStack[objectStack.length - 1]
@@ -114781,7 +115468,7 @@ ${steps}
        * @param {string} [newNodeName] Node name.
        * @return {Node} Node.
        */
-      (function(value2, objectStack, newNodeName) {
+      (function(value, objectStack, newNodeName) {
         const context = (
           /** @type {NodeStackItem} */
           objectStack[objectStack.length - 1]
@@ -114862,14 +115549,14 @@ ${steps}
   function serialize(serializersNS, nodeFactory, values, objectStack, keys, thisArg) {
     var _a2;
     const length = (keys !== void 0 ? keys : values).length;
-    let value2, node;
+    let value, node;
     for (let i2 = 0; i2 < length; ++i2) {
-      value2 = values[i2];
-      if (value2 !== void 0) {
+      value = values[i2];
+      if (value !== void 0) {
         node = nodeFactory.call(
           /** @type {T} */
           thisArg,
-          value2,
+          value,
           objectStack,
           keys !== void 0 ? keys[i2] : void 0
         );
@@ -114884,7 +115571,7 @@ ${steps}
               /** @type {T} */
               thisArg,
               element,
-              value2,
+              value,
               objectStack
             );
           }
@@ -116582,14 +117269,14 @@ ${steps}
       }
     }
     if (homogeneous) {
-      let layout;
+      let layout2;
       let flatCoordinates;
       if (type == "Point") {
         const point = (
           /** @type {Point} */
           geometries[0]
         );
-        layout = point.getLayout();
+        layout2 = point.getLayout();
         flatCoordinates = point.getFlatCoordinates();
         for (let i2 = 1, ii2 = geometries.length; i2 < ii2; ++i2) {
           geometry = geometries[i2];
@@ -116599,7 +117286,7 @@ ${steps}
             geometry.getFlatCoordinates()
           );
         }
-        multiGeometry = new MultiPoint(flatCoordinates, layout);
+        multiGeometry = new MultiPoint(flatCoordinates, layout2);
         setCommonGeometryProperties(multiGeometry, geometries);
       } else if (type == "LineString") {
         multiGeometry = new MultiLineString(
@@ -117064,12 +117751,12 @@ ${steps}
   }
   function writeCoordinatesTextNode(node, coordinates2, objectStack) {
     const context = objectStack[objectStack.length - 1];
-    const layout = context["layout"];
+    const layout2 = context["layout"];
     const stride = context["stride"];
     let dimension;
-    if (layout == "XY" || layout == "XYM") {
+    if (layout2 == "XY" || layout2 == "XYM") {
       dimension = 2;
-    } else if (layout == "XYZ" || layout == "XYZM") {
+    } else if (layout2 == "XYZ" || layout2 == "XYZM") {
       dimension = 3;
     } else {
       throw new Error("Invalid geometry layout");
@@ -117098,24 +117785,24 @@ ${steps}
   function writeDataNode(node, pair, objectStack) {
     node.setAttribute("name", pair.name);
     const context = { node };
-    const value2 = pair.value;
-    if (typeof value2 == "object") {
-      if (value2 !== null && value2.displayName) {
+    const value = pair.value;
+    if (typeof value == "object") {
+      if (value !== null && value.displayName) {
         pushSerializeAndPop(
           context,
           EXTENDEDDATA_NODE_SERIALIZERS,
           OBJECT_PROPERTY_NODE_FACTORY,
-          [value2.displayName],
+          [value.displayName],
           objectStack,
           ["displayName"]
         );
       }
-      if (value2 !== null && value2.value) {
+      if (value !== null && value.value) {
         pushSerializeAndPop(
           context,
           EXTENDEDDATA_NODE_SERIALIZERS,
           OBJECT_PROPERTY_NODE_FACTORY,
-          [value2.value],
+          [value.value],
           objectStack,
           ["value"]
         );
@@ -117125,7 +117812,7 @@ ${steps}
         context,
         EXTENDEDDATA_NODE_SERIALIZERS,
         OBJECT_PROPERTY_NODE_FACTORY,
-        [value2],
+        [value],
         objectStack,
         ["value"]
       );
@@ -117134,13 +117821,13 @@ ${steps}
   function writeDataNodeName(node, name2) {
     writeStringTextNode(node, name2);
   }
-  function writeDataNodeValue(node, value2) {
-    writeStringTextNode(node, value2);
+  function writeDataNodeValue(node, value) {
+    writeStringTextNode(node, value);
   }
   const DOCUMENT_SERIALIZERS = makeSerializersNS(NAMESPACE_URIS, {
     "Placemark": makeChildAppender(writePlacemark)
   });
-  const DOCUMENT_NODE_FACTORY = function(value2, objectStack, nodeName) {
+  const DOCUMENT_NODE_FACTORY = function(value, objectStack, nodeName) {
     const parentNode = objectStack[objectStack.length - 1].node;
     return createElementNS(parentNode.namespaceURI, "Placemark");
   };
@@ -117189,7 +117876,7 @@ ${steps}
       "h": makeChildAppender(writeDecimalTextNode)
     })
   );
-  const GX_NODE_FACTORY = function(value2, objectStack, nodeName) {
+  const GX_NODE_FACTORY = function(value, objectStack, nodeName) {
     return createElementNS(GX_NAMESPACE_URIS[0], "gx:" + nodeName);
   };
   function writeIcon(node, icon, objectStack) {
@@ -117358,14 +118045,14 @@ ${steps}
     "MultiPolygon": "MultiGeometry",
     "GeometryCollection": "MultiGeometry"
   };
-  const GEOMETRY_NODE_FACTORY = function(value2, objectStack, nodeName) {
-    if (value2) {
+  const GEOMETRY_NODE_FACTORY = function(value, objectStack, nodeName) {
+    if (value) {
       const parentNode = objectStack[objectStack.length - 1].node;
       return createElementNS(
         parentNode.namespaceURI,
         GEOMETRY_TYPE_TO_NODENAME[
           /** @type {import("../geom/Geometry.js").default} */
-          value2.getType()
+          value.getType()
         ]
       );
     }
@@ -117763,22 +118450,22 @@ ${steps}
   }
   const geoJsonFormat = new GeoJSON();
   const kmlFormat = new KML();
-  function roundCoords(value2, precision) {
-    if (typeof value2 === "number") {
+  function roundCoords(value, precision) {
+    if (typeof value === "number") {
       const f2 = 10 ** precision;
-      return Math.round(value2 * f2) / f2;
+      return Math.round(value * f2) / f2;
     }
-    if (Array.isArray(value2)) {
-      return value2.map((v) => roundCoords(v, precision));
+    if (Array.isArray(value)) {
+      return value.map((v) => roundCoords(v, precision));
     }
-    if (value2 && typeof value2 === "object") {
+    if (value && typeof value === "object") {
       const out = {};
-      for (const [k, v] of Object.entries(value2)) {
+      for (const [k, v] of Object.entries(value)) {
         out[k] = roundCoords(v, precision);
       }
       return out;
     }
-    return value2;
+    return value;
   }
   function serializeFeatures(features, options) {
     const { geometryType, precision, outputFormat, mapProjection = "EPSG:3857" } = options;
@@ -117885,11 +118572,11 @@ ${steps}
     const fontFamily2 = afterPt || fallback.fontFamily;
     return { fontSize: fontSize2, fontFamily: fontFamily2, fontBold, fontItalic };
   }
-  function numOr(value2, fallback) {
-    return typeof value2 === "number" && Number.isFinite(value2) ? value2 : fallback;
+  function numOr(value, fallback) {
+    return typeof value === "number" && Number.isFinite(value) ? value : fallback;
   }
-  function strOr(value2, fallback) {
-    return typeof value2 === "string" && value2.length > 0 ? value2 : fallback;
+  function strOr(value, fallback) {
+    return typeof value === "string" && value.length > 0 ? value : fallback;
   }
   function kindFromGpuType(gpuGeometryType, feature) {
     const t = typeof gpuGeometryType === "string" ? gpuGeometryType : "";
@@ -118010,9 +118697,9 @@ ${steps}
   }
   function copyFeatureProperties(feature, props) {
     if (!props) return;
-    for (const [key2, value2] of Object.entries(props)) {
+    for (const [key2, value] of Object.entries(props)) {
       if (key2 === "geometry") continue;
-      feature.set(key2, value2);
+      feature.set(key2, value);
     }
   }
   function readSketchGeoJsonFeature(raw, mapProjection) {
@@ -118268,8 +118955,8 @@ ${steps}
     if (!Number.isFinite(n)) return 1;
     return Math.min(1, Math.max(0, n));
   }
-  function parseColor(value2, fallback = { r: 0, g: 0, b: 145, a: 1 }) {
-    const v = (value2 || "").trim();
+  function parseColor(value, fallback = { r: 0, g: 0, b: 145, a: 1 }) {
+    const v = (value || "").trim();
     if (!v || v === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
     const hex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.exec(v);
     if (hex) {
@@ -118380,8 +119067,8 @@ ${steps}
     getValue() {
       return toRgbaString(this.color);
     }
-    setValue(value2) {
-      this.color = parseColor(value2);
+    setValue(value) {
+      this.color = parseColor(value);
       this.syncUi({ forceHex: true });
     }
     close() {
@@ -120076,12 +120763,12 @@ ${steps}
   function setSketchToolEngaged(engaged) {
     sketchToolEngagedRef.value = engaged;
   }
-  const _hoisted_1$f = {
+  const _hoisted_1$g = {
     class: "ec-ol-control-host",
     hidden: "",
     "aria-hidden": "true"
   };
-  const _sfc_main$f = /* @__PURE__ */ defineComponent({
+  const _sfc_main$g = /* @__PURE__ */ defineComponent({
     __name: "SketchControl",
     props: {
       position: { default: CONTROL_POSITIONS.sketch },
@@ -120116,7 +120803,7 @@ ${steps}
         }
       );
       return (_ctx, _cache) => {
-        return openBlock(), createElementBlock("span", _hoisted_1$f);
+        return openBlock(), createElementBlock("span", _hoisted_1$g);
       };
     }
   });
@@ -120139,32 +120826,25 @@ ${steps}
     if (head !== "0" && head !== "1") return null;
     const checked = head === "1";
     const opacity2 = Number(parts[1]);
-    const stackIndex = parts.length >= 3 ? Number(parts[2]) : 0;
-    if (!Number.isFinite(opacity2)) return null;
-    if (parts.length >= 5) {
-      const grayscale2 = parts[3] === "1";
-      const visible = parts[4] === "1";
-      return {
-        checked,
-        opacity: opacity2,
-        stackIndex: Number.isFinite(stackIndex) ? stackIndex : 0,
-        grayscale: grayscale2,
-        visible
-      };
-    }
-    const grayscale = parts.length >= 4 ? parts[3] === "1" : false;
-    return {
+    if (parts[1] === "" || !Number.isFinite(opacity2)) return null;
+    const x = parts.length >= 3 && parts[2] !== "" ? Number(parts[2]) : NaN;
+    const state = {
       checked,
-      opacity: opacity2,
-      stackIndex: Number.isFinite(stackIndex) ? stackIndex : 0,
-      grayscale,
-      visible: checked
+      opacity: Math.min(1, Math.max(0, opacity2)),
+      grayscale: parts.length >= 4 ? parts[3] === "1" : false,
+      // z absent (anciens formats) : affichée si cochée
+      visible: parts.length >= 5 ? parts[4] === "1" : checked
     };
+    if (Number.isInteger(x) && x >= 0) state.stackIndex = x;
+    return state;
   }
   function encodeLayerPermalinkValue(state) {
     const v = state.checked ? 1 : 0;
     const w = formatPermalinkOpacity(state.opacity);
-    const x = state.stackIndex;
+    if (state.stackIndex === void 0 && !state.grayscale && (state.visible || !state.checked)) {
+      return `${v}:${w}`;
+    }
+    const x = state.stackIndex ?? "";
     const y = state.grayscale ? 1 : 0;
     const z2 = state.visible ? 1 : 0;
     return `${v}:${w}:${x}:${y}:${z2}`;
@@ -120902,13 +121582,13 @@ ${steps}
       const node = treeIndex.nodesById.get(id2);
       if (!node || node.gpuForceOpacity) return;
       if (!isShownInDataLayersPanel(id2)) return;
-      const value2 = Math.min(100, Math.max(0, opacity2));
+      const value = Math.min(100, Math.max(0, opacity2));
       const mapVis = catalogMapVisibility();
-      patchPanelState(id2, { opacity: value2 });
+      patchPanelState(id2, { opacity: value });
       for (const catalogId of catalogIdsForPanelOpacityWhenEntryAdjusted(node, mapVis)) {
-        patchPanelState(catalogId, { opacity: value2 });
+        patchPanelState(catalogId, { opacity: value });
       }
-      applyPanelStateToControlledWms(node, { ...getPanelState(node), opacity: value2 }, mapVis);
+      applyPanelStateToControlledWms(node, { ...getPanelState(node), opacity: value }, mapVis);
       reapplyCatalogMapState();
     }
     function setGrayscale(id2, grayscale) {
@@ -121000,7 +121680,23 @@ ${steps}
       );
       applyMapStackOrderFromDisplay();
     }
+    function isStackOrderCustomized() {
+      const ids = layers.value.map((l) => l.id);
+      const defaults2 = ensureStackSortKeys(
+        {},
+        stackNodesBottomToTop().map((n) => n.id)
+      );
+      return sortIdsByStackSortKey(defaults2, ids).some((id2, i2) => id2 !== ids[i2]);
+    }
     function applyStackOrderFromPermalink(stackIndexByNodeId) {
+      if (!Object.keys(stackIndexByNodeId).length) {
+        stackSortKeyById.value = ensureStackSortKeys(
+          {},
+          stackNodesBottomToTop().map((n) => n.id)
+        );
+        applyMapStackOrderFromDisplay();
+        return;
+      }
       const activeTopToBottom = layers.value.map((l) => l.id);
       if (!activeTopToBottom.length) return;
       const ranked = activeTopToBottom.filter((id2) => stackIndexByNodeId[id2] !== void 0).map((id2) => ({ id: id2, idx: stackIndexByNodeId[id2] }));
@@ -121030,6 +121726,7 @@ ${steps}
       removeFromStack,
       reorderStackByDisplayIndex,
       applyStackOrderFromPermalink,
+      isStackOrderCustomized,
       enableAggregateDetail,
       regroupAggregate,
       notifyStackOrder,
@@ -121038,16 +121735,460 @@ ${steps}
       catalogEntryInZoomRange
     };
   }
-  const _hoisted_1$e = { class: "ec-fiche-cadastre-modal__panel" };
-  const _hoisted_2$a = { class: "ec-fiche-cadastre-modal__header" };
-  const _hoisted_3$a = {
+  var __defProp2 = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp2 = (obj, key2, value) => key2 in obj ? __defProp2(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
+  var __spreadValues = (a3, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp2(a3, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp2(a3, prop, b[prop]);
+      }
+    return a3;
+  };
+  var __spreadProps = (a3, b) => __defProps(a3, __getOwnPropDescs(b));
+  const DEFAULT_DURATION = 6e3;
+  const NotificationTypeKeys = {
+    SUCCESS: "success",
+    ERROR: "error",
+    WARNING: "warning",
+    INFO: "info",
+    PROMISE: "promise",
+    PROMISE_RESOLVE: "promise-resolve",
+    PROMISE_REJECT: "promise-reject"
+  };
+  const success = {
+    title: "",
+    message: "",
+    duration: DEFAULT_DURATION,
+    ariaLive: "polite",
+    ariaRole: "status"
+  };
+  const error = __spreadProps(__spreadValues({}, success), {
+    ariaLive: "assertive",
+    ariaRole: "alert"
+  });
+  __spreadProps(__spreadValues({}, success), {
+    duration: Infinity
+  });
+  __spreadProps(__spreadValues({}, error), {
+    ariaLive: "polite"
+  });
+  __spreadValues({}, success);
+  const push$1 = createPushMock();
+  function createPush(proxies) {
+    let createCount = 0;
+    function push2(options, type, id2 = `${createCount++}`) {
+      if (typeof unref(options) === "string") {
+        options = { message: options };
+      }
+      proxies.push(__spreadProps(__spreadValues({}, options), { id: id2, type }));
+      return {
+        id: id2,
+        clear: () => proxies.clear(id2),
+        destroy: () => proxies.clear(id2, { isDestroy: true })
+      };
+    }
+    return {
+      success: (options) => push2(options, NotificationTypeKeys.SUCCESS),
+      error: (options) => push2(options, NotificationTypeKeys.ERROR),
+      warning: (options) => push2(options, NotificationTypeKeys.WARNING),
+      info: (options) => push2(options, NotificationTypeKeys.INFO),
+      promise: (options) => {
+        const { id: id2, clear: clear2, destroy } = push2(options, NotificationTypeKeys.PROMISE);
+        return {
+          resolve: (options2) => push2(options2, NotificationTypeKeys.PROMISE_RESOLVE, id2),
+          reject: (options2) => push2(options2, NotificationTypeKeys.PROMISE_REJECT, id2),
+          success: (options2) => push2(options2, NotificationTypeKeys.PROMISE_RESOLVE, id2),
+          error: (options2) => push2(options2, NotificationTypeKeys.PROMISE_REJECT, id2),
+          clear: clear2,
+          destroy
+        };
+      },
+      load(options) {
+        return this.promise(options);
+      },
+      clearAll: () => proxies.clearAll(),
+      destroyAll: () => proxies.destroyAll()
+    };
+  }
+  function createPushMock() {
+    const noop2 = new Proxy({}, { get: () => () => {
+    } });
+    return createPush(noop2);
+  }
+  const boxSizing = { boxSizing: "border-box" };
+  ({
+    list: __spreadProps(__spreadValues({}, boxSizing), {
+      display: "flex",
+      justifyContent: "center",
+      listStyle: "none",
+      margin: "0 auto",
+      maxWidth: "var(--nv-root-width, 100%)",
+      padding: "0",
+      pointerEvents: "none",
+      position: "fixed",
+      zIndex: "var(--nv-z, 500)"
+    }),
+    listItem: __spreadProps(__spreadValues({}, boxSizing), {
+      display: "flex",
+      margin: "0",
+      position: "absolute",
+      transitionProperty: "transform",
+      width: "100%"
+    }),
+    itemContainer: __spreadProps(__spreadValues({}, boxSizing), {
+      maxWidth: "100%",
+      padding: `0 0 var(--nv-gap, 0.75rem) 0`,
+      pointerEvents: "auto"
+    })
+  });
+  const _hoisted_1$8$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6,-0c-3.308,-0 -6,2.692 -6,6c-0,3.308 2.692,6 6,6c3.308,-0 6,-2.692 6,-6c-0,-3.308 -2.692,-6 -6,-6Zm3.123,3.989l-3.877,4.616c-0.086,0.102 -0.213,0.162 -0.346,0.164l-0.008,0c-0.131,0 -0.256,-0.055 -0.343,-0.153l-1.662,-1.846c-0.081,-0.085 -0.126,-0.199 -0.126,-0.316c0,-0.254 0.209,-0.462 0.462,-0.462c0.135,0 0.263,0.059 0.35,0.161l1.307,1.451l3.536,-4.209c0.087,-0.101 0.215,-0.159 0.349,-0.159c0.253,-0 0.461,0.208 0.461,0.461c0,0.107 -0.036,0.21 -0.103,0.292Z" }, null, -1);
+  const _hoisted_2$8$1 = [
+    _hoisted_1$8$1
+  ];
+  const _sfc_main$9$1 = /* @__PURE__ */ defineComponent({
+    __name: "SuccessIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_2$8$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$7$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6,-0c-3.308,-0 -6,2.692 -6,6c-0,3.308 2.692,6 6,6c3.308,-0 6,-2.692 6,-6c-0,-3.308 -2.692,-6 -6,-6Zm-0,9.228c-0.316,0 -0.577,-0.26 -0.577,-0.577c0,-0.316 0.261,-0.577 0.577,-0.577c0.316,0 0.577,0.261 0.577,0.577c-0,0.317 -0.261,0.577 -0.577,0.577Zm0.627,-5.802l-0.166,3.519c-0,0.253 -0.208,0.462 -0.462,0.462c-0.253,-0 -0.461,-0.209 -0.461,-0.462l-0.166,-3.518l0,-0.001c-0,-0.009 -0,-0.018 -0,-0.027c-0,-0.344 0.283,-0.627 0.627,-0.627c0.344,0 0.627,0.283 0.627,0.627c-0,0.009 -0,0.018 -0.001,0.027l0.002,-0Z" }, null, -1);
+  const _hoisted_2$7$1 = [
+    _hoisted_1$7$1
+  ];
+  const _sfc_main$8$1 = /* @__PURE__ */ defineComponent({
+    __name: "ErrorIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_2$7$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$6$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6,0c-3.308,0 -6,2.692 -6,6c0,3.308 2.692,6 6,6c3.308,0 6,-2.692 6,-6c0,-3.308 -2.692,-6 -6,-6Zm0,2.46c0.428,0 0.78,0.352 0.78,0.78c-0,0.428 -0.352,0.78 -0.78,0.78c-0.428,0 -0.78,-0.352 -0.78,-0.78c0,-0.428 0.352,-0.78 0.78,-0.78Zm1.44,6.78l-2.64,0c-0.263,0 -0.48,-0.217 -0.48,-0.48c0,-0.263 0.217,-0.48 0.48,-0.48l0.84,0l0,-2.64l-0.48,0c-0.263,0 -0.48,-0.217 -0.48,-0.48c0,-0.263 0.217,-0.48 0.48,-0.48l0.96,0c0.263,0 0.48,0.217 0.48,0.48l0,3.12l0.84,0c0.263,0 0.48,0.217 0.48,0.48c0,0.263 -0.217,0.48 -0.48,0.48Z" }, null, -1);
+  const _hoisted_2$6$1 = [
+    _hoisted_1$6$1
+  ];
+  const _sfc_main$7$1 = /* @__PURE__ */ defineComponent({
+    __name: "InfoIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_2$6$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$5$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M11.963,6.037c-0,3.292 -2.671,5.963 -5.963,5.963c-3.292,0 -5.963,-2.671 -5.963,-5.963c0,-3.292 2.671,-5.962 5.963,-5.962c3.292,-0 5.963,2.67 5.963,5.962Zm-0.918,0c0,-2.785 -2.26,-5.045 -5.045,-5.045c-2.785,0 -5.045,2.26 -5.045,5.045c-0,2.786 2.26,5.046 5.045,5.046c2.785,-0 5.045,-2.26 5.045,-5.046Z" }, null, -1);
+  const _hoisted_2$5$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M8.401,3.449c0.163,-0.194 0.452,-0.219 0.646,-0.056c0.194,0.163 0.219,0.452 0.056,0.646l-3.853,4.587c-0.085,0.101 -0.21,0.161 -0.343,0.163c-0.133,0.003 -0.26,-0.053 -0.349,-0.151l-1.651,-1.835c-0.169,-0.188 -0.154,-0.479 0.034,-0.648c0.188,-0.169 0.479,-0.154 0.648,0.034l1.298,1.443l3.514,-4.183Z" }, null, -1);
+  const _hoisted_3$5$1 = [
+    _hoisted_1$5$1,
+    _hoisted_2$5$1
+  ];
+  const _sfc_main$6$1 = /* @__PURE__ */ defineComponent({
+    __name: "SuccessOutlineIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_3$5$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$4$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M12, 6c0, 3.313 -2.687, 6 -6, 6c-3.313,-0 -6,-2.688 -6,-6c0,-3.313 2.688,-6 6,-6c3.313,-0 6,2.687 6,6Zm-0.923,-0c-0,-2.803 -2.274,-5.077 -5.077,-5.077c-2.803,0 -5.077,2.274 -5.077,5.077c0,2.803 2.274,5.077 5.077,5.077c2.803,-0 5.077,-2.274 5.077,-5.077Z" }, null, -1);
+  const _hoisted_2$4$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M5.373,3.426c-0,-0.009 -0,-0.019 -0,-0.028c-0,-0.342 0.279,-0.624 0.621,-0.627c0.002,-0 0.004,-0 0.006,-0c0.344,-0 0.627,0.283 0.627,0.627c-0,0.009 -0,0.019 -0.001,0.028l0,0.001l-0.165,3.518c-0.012,0.246 -0.215,0.44 -0.461,0.44c-0.246,-0 -0.449,-0.194 -0.461,-0.44l-0.166,-3.518l0,-0.001Z" }, null, -1);
+  const _hoisted_3$4$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6,9.228c-0.316,0 -0.577,-0.26 -0.577,-0.577c0,-0.316 0.261,-0.577 0.577,-0.577c0.316,0 0.577,0.261 0.577,0.577c-0,0.317 -0.261,0.577 -0.577,0.577Z" }, null, -1);
+  const _hoisted_4$2$1 = [
+    _hoisted_1$4$1,
+    _hoisted_2$4$1,
+    _hoisted_3$4$1
+  ];
+  const _sfc_main$5$1 = /* @__PURE__ */ defineComponent({
+    __name: "ErrorOutlineIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_4$2$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$3$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6, 0c3.313, 0 6, 2.687 6, 6c-0, 3.313 -2.687, 6 -6, 6c-3.313,-0 -6,-2.687 -6,-6c0,-3.313 2.687,-6 6,-6Zm0, 0.96c-2.783, 0 -5.04, 2.257 -5.04, 5.04c0, 2.783 2.257, 5.04 5.04, 5.04c2.783, 0 5.04,-2.257 5.04,-5.04c-0,-2.783 -2.257,-5.04 -5.04,-5.04Z" }, null, -1);
+  const _hoisted_2$3$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6.6, 8.28l0.84, 0c0.265, 0 0.48, 0.215 0.48, 0.48c-0, 0.265 -0.215, 0.48 -0.48, 0.48l-2.64,-0c-0.265, 0 -0.48,-0.215 -0.48,-0.48c-0,-0.265 0.215,-0.48 0.48,-0.48l0.84, 0l-0,-2.64l-0.48, 0c-0.265, 0 -0.48,-0.215 -0.48,-0.48c-0,-0.265 0.215,-0.48 0.48,-0.48l0.96, 0c0.265, 0 0.48, 0.215 0.48, 0.48l-0, 3.12Z" }, null, -1);
+  const _hoisted_3$3$1 = /* @__PURE__ */ createBaseVNode("path", { d: "M6, 2.46c-0.428, 0 -0.78, 0.352 -0.78, 0.78c-0, 0.428 0.352, 0.78 0.78, 0.78c0.428, 0 0.78,-0.352 0.78,-0.78c-0,-0.428 -0.352,-0.78 -0.78,-0.78Z" }, null, -1);
+  const _hoisted_4$1$1 = [
+    _hoisted_1$3$1,
+    _hoisted_2$3$1,
+    _hoisted_3$3$1
+  ];
+  const _sfc_main$4$1 = /* @__PURE__ */ defineComponent({
+    __name: "InfoOutlineIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(ionProps))), _hoisted_4$1$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$2$1 = /* @__PURE__ */ createBaseVNode("path", {
+    d: "M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z",
+    opacity: ".25"
+  }, null, -1);
+  const _hoisted_2$2$1 = /* @__PURE__ */ createBaseVNode("path", {
+    d: "M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z",
+    class: "Notivue__spinner"
+  }, null, -1);
+  const _hoisted_3$2$1 = [
+    _hoisted_1$2$1,
+    _hoisted_2$2$1
+  ];
+  const _sfc_main$3$1 = /* @__PURE__ */ defineComponent({
+    __name: "PromiseIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(__spreadProps(__spreadValues({}, unref(svgProps)), { width: 28, height: 28, fill: "currentColor" }))), _hoisted_3$2$1, 16);
+      };
+    }
+  });
+  const _hoisted_1$1$1 = /* @__PURE__ */ createBaseVNode("line", {
+    x1: "18",
+    y1: "6",
+    x2: "6",
+    y2: "18"
+  }, null, -1);
+  const _hoisted_2$1$1 = /* @__PURE__ */ createBaseVNode("line", {
+    x1: "6",
+    y1: "6",
+    x2: "18",
+    y2: "18"
+  }, null, -1);
+  const _hoisted_3$1$1 = [
+    _hoisted_1$1$1,
+    _hoisted_2$1$1
+  ];
+  const _sfc_main$2$1 = /* @__PURE__ */ defineComponent({
+    __name: "CloseIcon",
+    setup(__props) {
+      return (_ctx, _cache) => {
+        return openBlock(), createElementBlock("svg", normalizeProps(guardReactiveProps(unref(featherProps))), _hoisted_3$1$1, 16);
+      };
+    }
+  });
+  const svgProps = {
+    xmlns: "http://www.w3.org/2000/svg",
+    viewBox: "0 0 24 24",
+    "aria-hidden": "true"
+  };
+  const ionProps = __spreadProps(__spreadValues({}, svgProps), {
+    fill: "currentColor",
+    viewBox: "0 0 12 12"
+  });
+  const featherProps = __spreadProps(__spreadValues({}, svgProps), {
+    stroke: "currentColor",
+    "stroke-width": 2,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+  });
+  ({
+    [NotificationTypeKeys.SUCCESS]: markRaw(_sfc_main$9$1),
+    [NotificationTypeKeys.ERROR]: markRaw(_sfc_main$8$1),
+    [NotificationTypeKeys.INFO]: markRaw(_sfc_main$7$1),
+    [NotificationTypeKeys.WARNING]: markRaw(_sfc_main$8$1),
+    [NotificationTypeKeys.PROMISE]: markRaw(_sfc_main$3$1),
+    [NotificationTypeKeys.PROMISE_RESOLVE]: markRaw(_sfc_main$9$1),
+    [NotificationTypeKeys.PROMISE_REJECT]: markRaw(_sfc_main$8$1),
+    close: markRaw(_sfc_main$2$1)
+  });
+  ({
+    [NotificationTypeKeys.SUCCESS]: markRaw(_sfc_main$6$1),
+    [NotificationTypeKeys.ERROR]: markRaw(_sfc_main$5$1),
+    [NotificationTypeKeys.INFO]: markRaw(_sfc_main$4$1),
+    [NotificationTypeKeys.WARNING]: markRaw(_sfc_main$5$1),
+    [NotificationTypeKeys.PROMISE]: markRaw(_sfc_main$3$1),
+    [NotificationTypeKeys.PROMISE_RESOLVE]: markRaw(_sfc_main$6$1),
+    [NotificationTypeKeys.PROMISE_REJECT]: markRaw(_sfc_main$5$1),
+    close: markRaw(_sfc_main$2$1)
+  });
+  const layout = {
+    "--nv-width": "350px",
+    "--nv-spacing": "0.625rem",
+    "--nv-radius": "0.625rem",
+    "--nv-icon-size": "1.25rem",
+    "--nv-title-size": "0.925rem",
+    "--nv-message-size": "0.925rem",
+    "--nv-y-align": "center"
+  };
+  const shadow = {
+    "--nv-shadow": "rgba(0, 0, 0, 0.06) 0px 4px 6px -1px, rgba(0, 0, 0, 0.03) 0px 2px 4px -1px"
+  };
+  __spreadProps(__spreadValues(__spreadValues({}, layout), shadow), {
+    "--nv-global-bg": "#FFF",
+    "--nv-global-fg": "#171717",
+    "--nv-success-accent": "#28B780",
+    "--nv-error-accent": "#E74C3C",
+    "--nv-warning-accent": "#F59E0B",
+    "--nv-info-accent": "#3E8EFF",
+    "--nv-promise-accent": "#171717"
+  });
+  __spreadProps(__spreadValues(__spreadValues({}, layout), shadow), {
+    "--nv-success-bg": "#E9FAEF",
+    "--nv-success-accent": "#059669",
+    "--nv-success-fg": "#057452",
+    "--nv-error-bg": "#FEEFEF",
+    "--nv-error-accent": "#E6523C",
+    "--nv-error-fg": "#C5412C",
+    "--nv-warning-bg": "#FFF0D8",
+    "--nv-warning-accent": "#F48533",
+    "--nv-warning-fg": "#81471D",
+    "--nv-info-bg": "#DEF0FA",
+    "--nv-info-accent": "#1F70AC",
+    "--nv-info-fg": "#1F70AC",
+    "--nv-promise-bg": "#FFF",
+    "--nv-promise-accent": "#334155",
+    "--nv-promise-fg": "#334155"
+  });
+  __spreadProps(__spreadValues(__spreadValues({}, layout), shadow), {
+    "--nv-global-accent": "#FFF",
+    "--nv-global-fg": "#FFF",
+    "--nv-success-bg": "#178570",
+    "--nv-error-bg": "#C94430",
+    "--nv-info-bg": "#117AAE",
+    "--nv-warning-bg": "#FFE556",
+    "--nv-warning-fg": "#4F5358",
+    "--nv-warning-accent": "#4F5358",
+    "--nv-promise-bg": "#FFF",
+    "--nv-promise-fg": "#334155",
+    "--nv-promise-accent": "#64748B"
+  });
+  __spreadProps(__spreadValues({}, layout), {
+    "--nv-border-width": "1px",
+    "--nv-global-bg": "#1F1F1F",
+    "--nv-global-border": "#414141",
+    "--nv-global-fg": "#D0D0D0",
+    "--nv-success-accent": "#8EF997",
+    "--nv-error-accent": "#FF7777",
+    "--nv-warning-accent": "#FFE554",
+    "--nv-info-accent": "#5FD4FF",
+    "--nv-promise-accent": "#D0D0D0"
+  });
+  __spreadProps(__spreadValues({}, layout), {
+    "--nv-border-width": "1px",
+    "--nv-global-bg": "#20252E",
+    "--nv-global-border": "#353b45",
+    "--nv-global-fg": "#dfdfdf",
+    "--nv-success-accent": "#34D399",
+    "--nv-error-accent": "#FF7777",
+    "--nv-warning-accent": "#FFE554",
+    "--nv-info-accent": "#5FD4FF",
+    "--nv-promise-accent": "#D0D0D0"
+  });
+  const TILE_ERROR_WINDOW_MS = 1e4;
+  const TILE_ERROR_MIN_COUNT = 3;
+  const TILE_ERROR_NOTIFY_COOLDOWN_MS = 5 * 6e4;
+  function isTileSourceFailing(c, now) {
+    const since = now - TILE_ERROR_WINDOW_MS;
+    const errors = c.errors.filter((t) => t >= since).length;
+    const loads = c.loads.filter((t) => t >= since).length;
+    return errors >= TILE_ERROR_MIN_COUNT && errors >= loads;
+  }
+  function useTileLoadErrors(mapRef, titleForCatalogId) {
+    const failingCatalogIds = /* @__PURE__ */ ref(/* @__PURE__ */ new Set());
+    const counters2 = /* @__PURE__ */ new WeakMap();
+    let keys = [];
+    const keysByLayer = new globalThis.Map();
+    const notifiedAt = new globalThis.Map();
+    function setFailing(ids, failing) {
+      const next = new Set(failingCatalogIds.value);
+      let changed = false;
+      for (const id2 of ids) {
+        if (failing === next.has(id2)) continue;
+        if (failing) next.add(id2);
+        else next.delete(id2);
+        changed = true;
+      }
+      if (changed) failingCatalogIds.value = next;
+    }
+    function onTile(layer, ok) {
+      const ids = layer.get(GPU_WMS_CATALOG_IDS_PROP) ?? [];
+      if (ids.length > 1) return;
+      const now = Date.now();
+      let c = counters2.get(layer);
+      if (!c) counters2.set(layer, c = { errors: [], loads: [] });
+      const since = now - TILE_ERROR_WINDOW_MS;
+      (ok ? c.loads : c.errors).push(now);
+      c.errors = c.errors.filter((t) => t >= since);
+      c.loads = c.loads.filter((t) => t >= since);
+      const failing = isTileSourceFailing(c, now);
+      setFailing(ids, failing);
+      const notifyKey = ids[0] ?? "fond-de-plan";
+      if (!failing || now - (notifiedAt.get(notifyKey) ?? -Infinity) < TILE_ERROR_NOTIFY_COOLDOWN_MS) {
+        return;
+      }
+      notifiedAt.set(notifyKey, now);
+      const title2 = ids[0] ? titleForCatalogId(ids[0]) : void 0;
+      push$1.warning({
+        title: "Données indisponibles",
+        message: title2 ? `« ${title2} » ne s’affiche pas entièrement : le service ne répond pas.` : "Le fond de plan ne s’affiche pas entièrement : le service ne répond pas."
+      });
+    }
+    function watchLayer(layer) {
+      if (layer instanceof LayerGroup) {
+        watchCollection(layer.getLayers());
+        return;
+      }
+      if (!(layer instanceof Layer)) return;
+      const source = layer.getSource();
+      if (!(source instanceof TileSource) || keysByLayer.has(layer)) return;
+      keysByLayer.set(layer, [
+        source.on("tileloaderror", () => onTile(layer, false)),
+        source.on("tileloadend", () => onTile(layer, true))
+      ]);
+    }
+    function unwatchLayer(layer) {
+      if (layer instanceof LayerGroup) {
+        layer.getLayers().forEach(unwatchLayer);
+        return;
+      }
+      unByKey(keysByLayer.get(layer) ?? []);
+      keysByLayer.delete(layer);
+      setFailing(layer.get(GPU_WMS_CATALOG_IDS_PROP) ?? [], false);
+    }
+    function watchCollection(collection) {
+      collection.forEach(watchLayer);
+      keys.push(
+        collection.on("add", (e2) => watchLayer(e2.element)),
+        collection.on("remove", (e2) => unwatchLayer(e2.element))
+      );
+    }
+    function detach() {
+      unByKey(keys);
+      keys = [];
+      for (const layerKeys of keysByLayer.values()) unByKey(layerKeys);
+      keysByLayer.clear();
+    }
+    watch(
+      mapRef,
+      (map2) => {
+        detach();
+        if (map2) watchCollection(map2.getLayers());
+      },
+      { immediate: true }
+    );
+    onUnmounted(detach);
+    return { failingCatalogIds };
+  }
+  const _hoisted_1$f = { class: "ec-fiche-cadastre-modal__panel" };
+  const _hoisted_2$b = { class: "ec-fiche-cadastre-modal__header" };
+  const _hoisted_3$b = {
     key: 0,
     class: "ec-fiche-cadastre-modal__body"
   };
-  const _hoisted_4$a = { class: "ec-fiche-cadastre-modal__headline-row" };
-  const _hoisted_5$a = { class: "ec-fiche-cadastre-modal__headline" };
-  const _hoisted_6$8 = { class: "ec-fiche-cadastre-modal__dl" };
-  const _sfc_main$e = /* @__PURE__ */ defineComponent({
+  const _hoisted_4$b = { class: "ec-fiche-cadastre-modal__headline-row" };
+  const _hoisted_5$b = { class: "ec-fiche-cadastre-modal__headline" };
+  const _hoisted_6$9 = { class: "ec-fiche-cadastre-modal__dl" };
+  const _sfc_main$f = /* @__PURE__ */ defineComponent({
     __name: "FicheCadastreReferencesModal",
     props: {
       open: { type: Boolean },
@@ -121071,8 +122212,8 @@ ${steps}
           onCancel: _cache[2] || (_cache[2] = withModifiers(($event) => emit2("close"), ["prevent"])),
           onClick: _cache[3] || (_cache[3] = withModifiers(($event) => emit2("close"), ["self"]))
         }, [
-          createBaseVNode("div", _hoisted_1$e, [
-            createBaseVNode("header", _hoisted_2$a, [
+          createBaseVNode("div", _hoisted_1$f, [
+            createBaseVNode("header", _hoisted_2$b, [
               _cache[5] || (_cache[5] = createBaseVNode("h2", {
                 id: "ec-fiche-cadastre-modal-title",
                 class: "ec-fiche-cadastre-modal__title"
@@ -121095,9 +122236,9 @@ ${steps}
                 }, null, -1)
               ])])
             ]),
-            __props.references ? (openBlock(), createElementBlock("div", _hoisted_3$a, [
-              createBaseVNode("div", _hoisted_4$a, [
-                createBaseVNode("p", _hoisted_5$a, toDisplayString(__props.references.headline), 1),
+            __props.references ? (openBlock(), createElementBlock("div", _hoisted_3$b, [
+              createBaseVNode("div", _hoisted_4$b, [
+                createBaseVNode("p", _hoisted_5$b, toDisplayString(__props.references.headline), 1),
                 createBaseVNode("button", {
                   type: "button",
                   class: "ec-fiche-cadastre-modal__copy fr-btn fr-btn--tertiary fr-btn--icon-left",
@@ -121111,7 +122252,7 @@ ${steps}
                   createBaseVNode("span", { class: "visually-hidden" }, "Copier", -1)
                 ])])
               ]),
-              createBaseVNode("dl", _hoisted_6$8, [
+              createBaseVNode("dl", _hoisted_6$9, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(__props.references.rows, (row) => {
                   return openBlock(), createElementBlock(Fragment, {
                     key: row.label
@@ -121124,6 +122265,283 @@ ${steps}
             ])) : createCommentVNode("", true)
           ])
         ], 32)) : createCommentVNode("", true);
+      };
+    }
+  });
+  function discloseDsfrTabPanel(panel) {
+    var _a2, _b;
+    const dsfr = window.dsfr;
+    if (!panel || typeof dsfr !== "function") return;
+    const tabPanel = (_a2 = dsfr(panel)) == null ? void 0 : _a2.tabPanel;
+    if (tabPanel && tabPanel.isDisclosed === false) (_b = tabPanel.disclose) == null ? void 0 : _b.call(tabPanel);
+  }
+  const _hoisted_1$e = { class: "ec-fiche-info__topbar" };
+  const _hoisted_2$a = { class: "ec-fiche-info__mode-tags" };
+  const _hoisted_3$a = ["title"];
+  const _hoisted_4$a = { class: "visually-hidden" };
+  const _hoisted_5$a = { class: "ec-fiche-info__title" };
+  const _hoisted_6$8 = { class: "fr-tabs ec-fiche-info__tabs" };
+  const _hoisted_7$7 = ["aria-label"];
+  const _hoisted_8$6 = { role: "presentation" };
+  const _hoisted_9$6 = ["id", "aria-selected", "aria-controls"];
+  const _hoisted_10$6 = {
+    key: 0,
+    role: "presentation"
+  };
+  const _hoisted_11$6 = ["id", "aria-selected", "aria-controls"];
+  const _hoisted_12$6 = ["id", "aria-labelledby", "tabindex"];
+  const _hoisted_13$6 = {
+    key: 0,
+    class: "ec-fiche-info__load-wrap"
+  };
+  const _hoisted_14$5 = {
+    key: 2,
+    class: "ec-fiche-info__error"
+  };
+  const _hoisted_15$4 = { class: "ec-fiche-info__infos-toolbar" };
+  const _hoisted_16$3 = ["disabled"];
+  const _hoisted_17$3 = ["id", "aria-labelledby", "tabindex"];
+  const _hoisted_18$3 = {
+    key: 0,
+    class: "ec-fiche-info__load-wrap"
+  };
+  const _hoisted_19$2 = {
+    key: 2,
+    class: "ec-fiche-info__error"
+  };
+  const _sfc_main$e = /* @__PURE__ */ defineComponent({
+    __name: "FicheParcelBlock",
+    props: {
+      selection: {},
+      idSuffix: {},
+      coordinatesMode: { type: Boolean },
+      loading: { type: Boolean },
+      error: {},
+      printable: { type: Boolean }
+    },
+    emits: ["recenter", "print", "show-references"],
+    setup(__props, { emit: __emit }) {
+      const props = __props;
+      const emit2 = __emit;
+      const mapRef = inject("olMap", /* @__PURE__ */ shallowRef(null));
+      const { legendZoom } = useMapLegendZoom(mapRef);
+      const activeTab = /* @__PURE__ */ ref("infos");
+      const blockEl = /* @__PURE__ */ ref(null);
+      const title2 = computed(
+        () => {
+          var _a2, _b;
+          return props.coordinatesMode ? "Coordonnées" : ((_a2 = props.selection) == null ? void 0 : _a2.parcelLabel) ?? ((_b = props.selection) == null ? void 0 : _b.title) ?? "Parcelle";
+        }
+      );
+      function parcelFichePayload(selection) {
+        const raw = selection == null ? void 0 : selection.raw;
+        if (!raw || typeof raw !== "object") return null;
+        const payload2 = raw._parcelFiche;
+        return isGpuParcelFichePayload(payload2) ? payload2 : null;
+      }
+      const payload = computed(() => parcelFichePayload(props.selection));
+      const ficheApi = computed(() => {
+        var _a2;
+        const raw = (_a2 = props.selection) == null ? void 0 : _a2.raw;
+        return raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
+      });
+      const detailReady = computed(() => {
+        var _a2, _b;
+        if (payload.value) return true;
+        const s = props.selection;
+        return Boolean(((_a2 = s == null ? void 0 : s.parcelInfosHtml) == null ? void 0 : _a2.trim()) && ((_b = s == null ? void 0 : s.parcelDocumentsHtml) == null ? void 0 : _b.trim()));
+      });
+      const infosHtml = computed(() => {
+        var _a2;
+        void ficheCatalogVisibilityRevision.value;
+        if (!detailReady.value) return "";
+        if (payload.value) {
+          return buildParcelInfosHtmlFromFiche(
+            payload.value,
+            legendZoom.value,
+            ficheApi.value,
+            props.coordinatesMode ? POINT_NO_RULE_HTML : void 0
+          );
+        }
+        return ((_a2 = props.selection) == null ? void 0 : _a2.parcelInfosHtml) ?? "<p>Aucune information.</p>";
+      });
+      const documentsHtml = computed(() => {
+        var _a2;
+        void ficheCatalogVisibilityRevision.value;
+        if (!detailReady.value) return "";
+        if (payload.value) return buildParcelDocumentsHtmlFromFiche(payload.value, ficheApi.value);
+        return ((_a2 = props.selection) == null ? void 0 : _a2.parcelDocumentsHtml) ?? "";
+      });
+      const showDocumentsTab = computed(() => !detailReady.value || Boolean(documentsHtml.value.trim()));
+      watch(showDocumentsTab, (visible) => {
+        if (!visible && activeTab.value === "documents") activeTab.value = "infos";
+      });
+      function syncDsfrTabs() {
+        var _a2;
+        for (const panel of ((_a2 = blockEl.value) == null ? void 0 : _a2.querySelectorAll(".fr-tabs__panel--selected")) ?? []) {
+          discloseDsfrTabPanel(panel);
+        }
+      }
+      watch(activeTab, async () => {
+        await nextTick();
+        syncDsfrTabs();
+        requestAnimationFrame(syncDsfrTabs);
+      });
+      return (_ctx, _cache) => {
+        var _a2, _b;
+        return openBlock(), createElementBlock("div", {
+          ref_key: "blockEl",
+          ref: blockEl,
+          class: "ec-fiche-info__parcel-block"
+        }, [
+          renderSlot(_ctx.$slots, "lead"),
+          createBaseVNode("header", _hoisted_1$e, [
+            createBaseVNode("div", _hoisted_2$a, [
+              __props.coordinatesMode ? (openBlock(), createElementBlock("a", {
+                key: 0,
+                href: "#",
+                class: "fr-tag fr-tag--blue-cumulus ec-fiche-info__mode-tag-link",
+                title: "Recentrer sur le point",
+                onClick: _cache[0] || (_cache[0] = withModifiers(($event) => emit2("recenter"), ["prevent"]))
+              }, [..._cache[6] || (_cache[6] = [
+                createBaseVNode("span", {
+                  class: "ec-fiche-info__mode-tag-icon fr-icon fr-icon-map-pin-2-line",
+                  "aria-hidden": "true"
+                }, null, -1),
+                createTextVNode(" Coordonnées ", -1)
+              ])])) : (openBlock(), createElementBlock("a", {
+                key: 1,
+                href: "#",
+                class: "fr-tag fr-tag--purple-glycine ec-fiche-info__mode-tag-link",
+                title: "Recentrer sur la parcelle",
+                onClick: _cache[1] || (_cache[1] = withModifiers(($event) => emit2("recenter"), ["prevent"]))
+              }, [..._cache[7] || (_cache[7] = [
+                createBaseVNode("span", {
+                  class: "ec-fiche-info__mode-tag-icon ec-icon-parcelle",
+                  "aria-hidden": "true"
+                }, null, -1),
+                createTextVNode(" Parcelle ", -1)
+              ])]))
+            ]),
+            ((_a2 = __props.selection) == null ? void 0 : _a2.cadastreReferences) ? (openBlock(), createElementBlock("button", {
+              key: 0,
+              type: "button",
+              class: "ec-fiche-info__info-btn fr-btn fr-btn--tertiary fr-btn--icon-left",
+              title: `Références cadastrales — ${title2.value}`,
+              onClick: _cache[2] || (_cache[2] = ($event) => emit2("show-references", __props.selection.cadastreReferences))
+            }, [
+              _cache[8] || (_cache[8] = createBaseVNode("span", {
+                class: "ri-information-line",
+                "aria-hidden": "true"
+              }, null, -1)),
+              createBaseVNode("span", _hoisted_4$a, "Références cadastrales — " + toDisplayString(title2.value), 1)
+            ], 8, _hoisted_3$a)) : createCommentVNode("", true)
+          ]),
+          createBaseVNode("h2", _hoisted_5$a, toDisplayString(title2.value), 1),
+          renderSlot(_ctx.$slots, "intro"),
+          createBaseVNode("div", _hoisted_6$8, [
+            createBaseVNode("ul", {
+              class: "fr-tabs__list",
+              role: "tablist",
+              "aria-label": `Fiche parcelle ${title2.value}`
+            }, [
+              createBaseVNode("li", _hoisted_8$6, [
+                createBaseVNode("button", {
+                  id: `ec-fiche-${__props.idSuffix}-tab-infos`,
+                  type: "button",
+                  role: "tab",
+                  class: "fr-tabs__tab",
+                  "aria-selected": activeTab.value === "infos",
+                  "aria-controls": `ec-fiche-${__props.idSuffix}-panel-infos`,
+                  onClick: _cache[3] || (_cache[3] = ($event) => activeTab.value = "infos")
+                }, " Infos ", 8, _hoisted_9$6)
+              ]),
+              showDocumentsTab.value ? (openBlock(), createElementBlock("li", _hoisted_10$6, [
+                createBaseVNode("button", {
+                  id: `ec-fiche-${__props.idSuffix}-tab-documents`,
+                  type: "button",
+                  role: "tab",
+                  class: "fr-tabs__tab",
+                  "aria-selected": activeTab.value === "documents",
+                  "aria-controls": `ec-fiche-${__props.idSuffix}-panel-documents`,
+                  onClick: _cache[4] || (_cache[4] = ($event) => activeTab.value = "documents")
+                }, " Documents ", 8, _hoisted_11$6)
+              ])) : createCommentVNode("", true)
+            ], 8, _hoisted_7$7),
+            createBaseVNode("div", {
+              id: `ec-fiche-${__props.idSuffix}-panel-infos`,
+              class: normalizeClass(["fr-tabs__panel ec-fiche-info__parcel-panel", { "fr-tabs__panel--selected": activeTab.value === "infos" }]),
+              role: "tabpanel",
+              "aria-labelledby": `ec-fiche-${__props.idSuffix}-tab-infos`,
+              tabindex: activeTab.value === "infos" ? 0 : -1
+            }, [
+              (__props.loading || !detailReady.value) && activeTab.value === "infos" ? (openBlock(), createElementBlock("div", _hoisted_13$6, [
+                __props.loading ? (openBlock(), createBlock(_sfc_main$n, {
+                  key: 0,
+                  class: "ec-fiche-info__body",
+                  html: unref(FICHE_LOADING_SPINNER_HTML),
+                  "link-target-blank": ""
+                }, null, 8, ["html"])) : ((_b = __props.selection) == null ? void 0 : _b.parcelInfosHtml) ? (openBlock(), createBlock(_sfc_main$n, {
+                  key: 1,
+                  class: "ec-fiche-info__body",
+                  html: __props.selection.parcelInfosHtml,
+                  "link-target-blank": ""
+                }, null, 8, ["html"])) : createCommentVNode("", true),
+                __props.error ? (openBlock(), createElementBlock("p", _hoisted_14$5, toDisplayString(__props.error), 1)) : createCommentVNode("", true)
+              ])) : detailReady.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                createBaseVNode("div", _hoisted_15$4, [
+                  _cache[10] || (_cache[10] = createBaseVNode("h3", { class: "ec-fiche-info__section-title" }, "Règles d’urbanisme", -1)),
+                  __props.printable ? (openBlock(), createElementBlock("button", {
+                    key: 0,
+                    type: "button",
+                    class: "fr-btn fr-btn--secondary fr-btn--sm",
+                    disabled: !payload.value,
+                    title: "Imprimer la fiche parcelle",
+                    onClick: _cache[5] || (_cache[5] = ($event) => emit2("print"))
+                  }, [..._cache[9] || (_cache[9] = [
+                    createBaseVNode("span", {
+                      class: "ri-printer-line",
+                      "aria-hidden": "true"
+                    }, null, -1),
+                    createTextVNode(" Imprimer ", -1)
+                  ])], 8, _hoisted_16$3)) : createCommentVNode("", true)
+                ]),
+                createVNode(_sfc_main$n, {
+                  class: "ec-fiche-info__body",
+                  html: infosHtml.value,
+                  "link-target-blank": ""
+                }, null, 8, ["html"])
+              ], 64)) : createCommentVNode("", true)
+            ], 10, _hoisted_12$6),
+            createBaseVNode("div", {
+              id: `ec-fiche-${__props.idSuffix}-panel-documents`,
+              class: normalizeClass(["fr-tabs__panel ec-fiche-info__parcel-panel", { "fr-tabs__panel--selected": activeTab.value === "documents" }]),
+              role: "tabpanel",
+              "aria-labelledby": `ec-fiche-${__props.idSuffix}-tab-documents`,
+              tabindex: activeTab.value === "documents" ? 0 : -1
+            }, [
+              (__props.loading || !detailReady.value) && activeTab.value === "documents" ? (openBlock(), createElementBlock("div", _hoisted_18$3, [
+                __props.loading ? (openBlock(), createBlock(_sfc_main$n, {
+                  key: 0,
+                  class: "ec-fiche-info__body",
+                  html: unref(FICHE_LOADING_SPINNER_HTML),
+                  "link-target-blank": ""
+                }, null, 8, ["html"])) : documentsHtml.value ? (openBlock(), createBlock(_sfc_main$n, {
+                  key: 1,
+                  class: "ec-fiche-info__body",
+                  html: documentsHtml.value,
+                  "link-target-blank": ""
+                }, null, 8, ["html"])) : createCommentVNode("", true),
+                __props.error ? (openBlock(), createElementBlock("p", _hoisted_19$2, toDisplayString(__props.error), 1)) : createCommentVNode("", true)
+              ])) : (openBlock(), createBlock(_sfc_main$n, {
+                key: 1,
+                class: "ec-fiche-info__body ec-fiche-info__body--parcel-documents",
+                html: documentsHtml.value || "<p>Aucun document.</p>",
+                "link-target-blank": ""
+              }, null, 8, ["html"]))
+            ], 10, _hoisted_17$3)
+          ])
+        ], 512);
       };
     }
   });
@@ -121159,12 +122577,19 @@ ${steps}
     const zoom = map2.getView().getZoom() ?? 6;
     refreshFicheForMapModeChange(mode2, zoom);
   }
-  function discloseDsfrTabPanel(panel) {
-    var _a2, _b;
-    const dsfr = window.dsfr;
-    if (!panel || typeof dsfr !== "function") return;
-    const tabPanel = (_a2 = dsfr(panel)) == null ? void 0 : _a2.tabPanel;
-    if (tabPanel && tabPanel.isDisclosed === false) (_b = tabPanel.disclose) == null ? void 0 : _b.call(tabPanel);
+  function focusGeometryOnMap(map2, geometry) {
+    if (!geometry || typeof geometry !== "object") return false;
+    const olGeometry = new GeoJSON().readGeometry(geometry, {
+      dataProjection: "EPSG:4326",
+      featureProjection: map2.getView().getProjection()
+    });
+    if (!olGeometry) return false;
+    animateViewFit(map2, olGeometry.getExtent(), {
+      padding: defaultMapViewFitPadding(),
+      maxZoom: maxZoomForModeEmpriseFit(map2, MAP_MODE_PARCEL),
+      size: map2.getSize()
+    });
+    return true;
   }
   const _hoisted_1$d = {
     key: 0,
@@ -121181,78 +122606,42 @@ ${steps}
     key: 1,
     class: "ec-fiche-info__mode-switch-text"
   };
-  const _hoisted_6$7 = { class: "ec-fiche-info__topbar" };
-  const _hoisted_7$6 = { class: "ec-fiche-info__mode-tags" };
-  const _hoisted_8$5 = { class: "ec-fiche-info__title" };
-  const _hoisted_9$5 = {
-    key: 1,
+  const _hoisted_6$7 = {
+    key: 0,
     class: "ec-fiche-info__coordinates"
+  };
+  const _hoisted_7$6 = {
+    key: 1,
+    class: "ec-fiche-info__mode-switch-text"
+  };
+  const _hoisted_8$5 = { class: "ec-fiche-info__parcel-footnotes" };
+  const _hoisted_9$5 = {
+    key: 3,
+    class: "ec-fiche-info__inner ec-fiche-info__inner--territory"
   };
   const _hoisted_10$5 = {
     key: 1,
     class: "ec-fiche-info__mode-switch-text"
   };
-  const _hoisted_11$5 = { class: "fr-tabs ec-fiche-info__tabs" };
-  const _hoisted_12$5 = {
-    class: "fr-tabs__list",
-    role: "tablist",
-    "aria-label": "Fiche parcelle"
-  };
-  const _hoisted_13$5 = { role: "presentation" };
-  const _hoisted_14$4 = ["id", "aria-selected", "aria-controls"];
+  const _hoisted_11$5 = { class: "ec-fiche-info__topbar" };
+  const _hoisted_12$5 = { class: "ec-fiche-info__mode-tags" };
+  const _hoisted_13$5 = { class: "ec-fiche-info__territory-head" };
+  const _hoisted_14$4 = { class: "ec-fiche-info__title" };
   const _hoisted_15$3 = {
-    key: 0,
-    role: "presentation"
-  };
-  const _hoisted_16$2 = ["id", "aria-selected", "aria-controls"];
-  const _hoisted_17$2 = ["id", "aria-labelledby", "tabindex"];
-  const _hoisted_18$2 = {
-    key: 0,
-    class: "ec-fiche-info__load-wrap"
-  };
-  const _hoisted_19$1 = {
-    key: 2,
-    class: "ec-fiche-info__error"
-  };
-  const _hoisted_20$1 = { class: "ec-fiche-info__infos-toolbar" };
-  const _hoisted_21$1 = ["disabled"];
-  const _hoisted_22$1 = ["id", "aria-labelledby", "tabindex"];
-  const _hoisted_23$1 = {
-    key: 0,
-    class: "ec-fiche-info__load-wrap"
-  };
-  const _hoisted_24$1 = {
-    key: 2,
-    class: "ec-fiche-info__error"
-  };
-  const _hoisted_25$1 = { class: "ec-fiche-info__parcel-footnotes" };
-  const _hoisted_26$1 = {
-    key: 3,
-    class: "ec-fiche-info__inner ec-fiche-info__inner--territory"
-  };
-  const _hoisted_27 = {
-    key: 1,
-    class: "ec-fiche-info__mode-switch-text"
-  };
-  const _hoisted_28 = { class: "ec-fiche-info__topbar" };
-  const _hoisted_29 = { class: "ec-fiche-info__mode-tags" };
-  const _hoisted_30 = { class: "ec-fiche-info__territory-head" };
-  const _hoisted_31 = { class: "ec-fiche-info__title" };
-  const _hoisted_32 = {
     key: 1,
     class: "fr-tabs ec-fiche-info__tabs"
   };
-  const _hoisted_33 = {
+  const _hoisted_16$2 = {
     class: "fr-tabs__list",
     role: "tablist",
     "aria-label": "Documents et procédures"
   };
-  const _hoisted_34 = ["id", "aria-selected", "aria-controls", "onClick"];
-  const _hoisted_35 = {
+  const _hoisted_17$2 = ["id", "aria-selected", "aria-controls", "onClick"];
+  const _hoisted_18$2 = {
     key: 4,
     class: "ec-fiche-info__inner"
   };
-  const _hoisted_36 = { class: "ec-fiche-info__title" };
+  const _hoisted_19$1 = { class: "ec-fiche-info__title" };
   const MODE_SLIDE_NONE = "ec-slide-none";
   const _sfc_main$d = /* @__PURE__ */ defineComponent({
     __name: "FicheInfoPanel",
@@ -121304,12 +122693,6 @@ ${steps}
         syncDsfrTabsWithVue();
       }
       const showTerritoryLayout = computed(() => effectiveMode.value === MAP_MODE_TERRITORY);
-      const parcelLabel = computed(
-        () => {
-          var _a2, _b;
-          return ((_a2 = props.selection) == null ? void 0 : _a2.parcelLabel) ?? ((_b = props.selection) == null ? void 0 : _b.title) ?? "Parcelle";
-        }
-      );
       const parcelSwitchLabel = computed(
         () => {
           var _a2, _b;
@@ -121328,10 +122711,9 @@ ${steps}
           return configLoading.value ? [] : ((_a2 = props.selection) == null ? void 0 : _a2.documentTabs) ?? [];
         }
       );
-      const activeParcelTab = /* @__PURE__ */ ref("infos");
       const parcelTabLoading = /* @__PURE__ */ ref(false);
       const parcelTabError = /* @__PURE__ */ ref(null);
-      const cadastreModalOpen = /* @__PURE__ */ ref(false);
+      const cadastreReferencesShown = /* @__PURE__ */ ref(null);
       function parcelDetailLoadKey(selection) {
         if (!selection) return "";
         const raw = selection.raw && typeof selection.raw === "object" ? selection.raw : null;
@@ -121359,10 +122741,9 @@ ${steps}
         () => parcelPanelIdentityKey(props.selection),
         (next, prev) => {
           if (next === prev) return;
-          activeParcelTab.value = "infos";
           parcelTabLoading.value = false;
           parcelTabError.value = null;
-          cadastreModalOpen.value = false;
+          cadastreReferencesShown.value = null;
         }
       );
       watch(
@@ -121408,7 +122789,6 @@ ${steps}
           var _a2;
           return [
             effectiveMode.value,
-            activeParcelTab.value,
             (_a2 = activeDocTab.value) == null ? void 0 : _a2.id,
             documentTabs.value.map((t) => t.id).join("|")
           ].join("#");
@@ -121448,6 +122828,13 @@ ${steps}
           return;
         }
         await focusModeEmpriseOnMap(map2, mapMode.mode.value, { skipFicheRefresh: true });
+      }
+      function recenterOnParcel(selection) {
+        var _a2;
+        const map2 = mapRef.value;
+        const geometry = isCoordinatesMode.value ? null : (_a2 = selection == null ? void 0 : selection.raw) == null ? void 0 : _a2.parcelGeometry;
+        if (map2 && focusGeometryOnMap(map2, geometry)) return;
+        void recenterOnModeEmprise();
       }
       async function loadParcelDetail() {
         if (!props.selection || parcelDetailReady.value) return;
@@ -121492,52 +122879,27 @@ ${steps}
         const payload = raw._parcelFiche;
         return isGpuParcelFichePayload(payload) ? payload : null;
       }
-      const parcelDetailCached = computed(() => Boolean(parcelFichePayloadFromSelection2(props.selection)));
-      const parcelInfosDisplayHtml = computed(() => {
-        var _a2, _b;
-        void ficheCatalogVisibilityRevision.value;
-        if (!parcelDetailReady.value) return "";
-        const payload = parcelFichePayloadFromSelection2(props.selection);
-        if (payload) {
-          const raw = (_a2 = props.selection) == null ? void 0 : _a2.raw;
-          const ficheApi = raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
-          return buildParcelInfosHtmlFromFiche(
-            payload,
-            legendZoom.value,
-            ficheApi,
-            isCoordinatesMode.value ? POINT_NO_RULE_HTML : void 0
-          );
-        }
-        return ((_b = props.selection) == null ? void 0 : _b.parcelInfosHtml) ?? "<p>Aucune information.</p>";
-      });
-      const parcelDocumentsDisplayHtml = computed(() => {
-        var _a2, _b;
-        void ficheCatalogVisibilityRevision.value;
-        if (!parcelDetailReady.value) return "";
-        const payload = parcelFichePayloadFromSelection2(props.selection);
-        if (payload) {
-          const raw = (_a2 = props.selection) == null ? void 0 : _a2.raw;
-          const ficheApi = raw && typeof raw === "object" && isGpuFicheInfoPayload(raw) ? raw : null;
-          return buildParcelDocumentsHtmlFromFiche(payload, ficheApi);
-        }
-        return ((_b = props.selection) == null ? void 0 : _b.parcelDocumentsHtml) ?? "";
-      });
-      const showParcelDocumentsTab = computed(
-        () => !parcelDetailReady.value || Boolean(parcelDocumentsDisplayHtml.value.trim())
-      );
-      watch(showParcelDocumentsTab, (visible) => {
-        if (!visible && activeParcelTab.value === "documents") activeParcelTab.value = "infos";
-      });
+      function extraParcelError(extra) {
+        return parcelFichePayloadFromSelection2(extra) ? null : "Fiche indisponible pour cette parcelle.";
+      }
       const emptyBodyHtml = computed(() => {
         var _a2;
         return ((_a2 = props.selection) == null ? void 0 : _a2.bodyHtml) ?? emptyFicheBodyHtml(mapMode.modes);
       });
       const parcelPanelFootnotesHtml = computed(() => {
         void gpuClientConfigStatus.value;
-        return buildParcelFichePanelFootnotesHtml();
+        const selection = props.selection;
+        return buildParcelFichePanelFootnotesHtml(envergoPoint(selection));
       });
+      function envergoPoint(selection) {
+        const marker = readMapPermalinkMarker(getMapPermalinkParams());
+        if (marker) return marker;
+        const raw = selection == null ? void 0 : selection.raw;
+        const lon = raw == null ? void 0 : raw.lon;
+        const lat = raw == null ? void 0 : raw.lat;
+        return typeof lon === "number" && typeof lat === "number" ? { lon, lat } : null;
+      }
       return (_ctx, _cache) => {
-        var _a2;
         return openBlock(), createElementBlock("article", {
           ref_key: "ficheRootEl",
           ref: ficheRootEl,
@@ -121569,9 +122931,9 @@ ${steps}
               onAfterEnter: onModeSlideEnd
             }, {
               default: withCtx(() => {
-                var _a3, _b, _c2, _d, _e2, _f, _g, _h, _i2, _j, _k, _l2;
+                var _a2, _b, _c2, _d, _e2, _f, _g;
                 return [
-                  configLoading.value || dataLoading.value ? (openBlock(), createBlock(_sfc_main$m, {
+                  configLoading.value || dataLoading.value ? (openBlock(), createBlock(_sfc_main$n, {
                     key: 0,
                     class: "ec-fiche-info__body",
                     html: unref(FICHE_LOADING_SPINNER_HTML),
@@ -121579,7 +122941,7 @@ ${steps}
                     "link-target-blank": ""
                   }, null, 8, ["html"])) : isEmpty2.value ? (openBlock(), createElementBlock("div", _hoisted_3$9, [
                     createBaseVNode("h2", _hoisted_4$9, toDisplayString(unref(DEFAULT_FICHE_EMPTY).title), 1),
-                    createVNode(_sfc_main$m, {
+                    createVNode(_sfc_main$n, {
                       class: "ec-fiche-info__body",
                       html: emptyBodyHtml.value,
                       "link-target-blank": ""
@@ -121588,216 +122950,111 @@ ${steps}
                     key: parcelLayoutKind.value,
                     class: normalizeClass(["ec-fiche-info__inner", `ec-fiche-info__inner--${parcelLayoutKind.value}`])
                   }, [
-                    isCoordinatesMode.value && !((_a3 = __props.selection) == null ? void 0 : _a3.parcelMissingAtPoint) && ((_b = __props.selection) == null ? void 0 : _b.parcelSwitchLabel) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                      canSwitchToParcel.value ? (openBlock(), createElementBlock("button", {
-                        key: 0,
-                        type: "button",
-                        class: "ec-fiche-info__back-parcel fr-btn fr-btn--tertiary fr-btn--icon-left",
-                        onClick: activateParcelMode
-                      }, [
-                        _cache[6] || (_cache[6] = createBaseVNode("span", {
-                          class: "ri-arrow-right-line",
-                          "aria-hidden": "true"
-                        }, null, -1)),
-                        createTextVNode(" Parcelle " + toDisplayString(parcelSwitchLabel.value), 1)
-                      ])) : (openBlock(), createElementBlock("p", _hoisted_5$9, "Parcelle " + toDisplayString(parcelSwitchLabel.value), 1))
-                    ], 64)) : createCommentVNode("", true),
-                    createBaseVNode("header", _hoisted_6$7, [
-                      createBaseVNode("div", _hoisted_7$6, [
-                        isCoordinatesMode.value ? (openBlock(), createElementBlock("a", {
-                          key: 0,
-                          href: "#",
-                          class: "fr-tag fr-tag--blue-cumulus ec-fiche-info__mode-tag-link",
-                          title: "Recentrer sur le point",
-                          onClick: withModifiers(recenterOnModeEmprise, ["prevent"])
-                        }, [..._cache[7] || (_cache[7] = [
-                          createBaseVNode("span", {
-                            class: "ec-fiche-info__mode-tag-icon fr-icon fr-icon-map-pin-2-line",
-                            "aria-hidden": "true"
-                          }, null, -1),
-                          createTextVNode(" Coordonnées ", -1)
-                        ])])) : (openBlock(), createElementBlock("a", {
-                          key: 1,
-                          href: "#",
-                          class: "fr-tag fr-tag--purple-glycine ec-fiche-info__mode-tag-link",
-                          title: "Recentrer sur la parcelle",
-                          onClick: withModifiers(recenterOnModeEmprise, ["prevent"])
-                        }, [..._cache[8] || (_cache[8] = [
-                          createBaseVNode("span", {
-                            class: "ec-fiche-info__mode-tag-icon ec-icon-parcelle",
-                            "aria-hidden": "true"
-                          }, null, -1),
-                          createTextVNode(" Parcelle ", -1)
-                        ])]))
-                      ]),
-                      ((_c2 = __props.selection) == null ? void 0 : _c2.cadastreReferences) ? (openBlock(), createElementBlock("button", {
-                        key: 0,
-                        type: "button",
-                        class: "ec-fiche-info__info-btn fr-btn fr-btn--tertiary fr-btn--icon-left",
-                        title: "Références cadastrales",
-                        onClick: _cache[1] || (_cache[1] = ($event) => cadastreModalOpen.value = true)
-                      }, [..._cache[9] || (_cache[9] = [
-                        createBaseVNode("span", {
-                          class: "ri-information-line",
-                          "aria-hidden": "true"
-                        }, null, -1),
-                        createBaseVNode("span", { class: "visually-hidden" }, "Références cadastrales", -1)
-                      ])])) : createCommentVNode("", true)
-                    ]),
-                    createBaseVNode("h2", _hoisted_8$5, toDisplayString(isCoordinatesMode.value ? "Coordonnées" : parcelLabel.value), 1),
-                    isCoordinatesMode.value && ((_d = __props.selection) == null ? void 0 : _d.coordinatesLabel) ? (openBlock(), createElementBlock("p", _hoisted_9$5, toDisplayString(__props.selection.coordinatesLabel), 1)) : createCommentVNode("", true),
-                    ((_e2 = __props.selection) == null ? void 0 : _e2.territoryTitle) ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                      canSwitchToTerritory.value ? (openBlock(), createElementBlock("button", {
-                        key: 0,
-                        type: "button",
-                        class: "ec-fiche-info__territory-cta fr-btn fr-btn--primary",
-                        onClick: activateTerritoryMode
-                      }, [
-                        createTextVNode(toDisplayString(territoryTitle.value) + " ", 1),
-                        _cache[10] || (_cache[10] = createBaseVNode("span", {
-                          class: "ri-arrow-right-line",
-                          "aria-hidden": "true"
-                        }, null, -1))
-                      ])) : (openBlock(), createElementBlock("p", _hoisted_10$5, toDisplayString(territoryTitle.value), 1))
-                    ], 64)) : createCommentVNode("", true),
-                    createBaseVNode("div", _hoisted_11$5, [
-                      createBaseVNode("ul", _hoisted_12$5, [
-                        createBaseVNode("li", _hoisted_13$5, [
-                          createBaseVNode("button", {
-                            id: `ec-fiche-${parcelLayoutKind.value}-tab-infos`,
-                            type: "button",
-                            role: "tab",
-                            class: "fr-tabs__tab",
-                            "aria-selected": activeParcelTab.value === "infos",
-                            "aria-controls": `ec-fiche-${parcelLayoutKind.value}-panel-infos`,
-                            onClick: _cache[2] || (_cache[2] = ($event) => activeParcelTab.value = "infos")
-                          }, " Infos ", 8, _hoisted_14$4)
-                        ]),
-                        showParcelDocumentsTab.value ? (openBlock(), createElementBlock("li", _hoisted_15$3, [
-                          createBaseVNode("button", {
-                            id: `ec-fiche-${parcelLayoutKind.value}-tab-documents`,
-                            type: "button",
-                            role: "tab",
-                            class: "fr-tabs__tab",
-                            "aria-selected": activeParcelTab.value === "documents",
-                            "aria-controls": `ec-fiche-${parcelLayoutKind.value}-panel-documents`,
-                            onClick: _cache[3] || (_cache[3] = ($event) => activeParcelTab.value = "documents")
-                          }, " Documents ", 8, _hoisted_16$2)
-                        ])) : createCommentVNode("", true)
-                      ]),
-                      createBaseVNode("div", {
-                        id: `ec-fiche-${parcelLayoutKind.value}-panel-infos`,
-                        class: normalizeClass(["fr-tabs__panel ec-fiche-info__parcel-panel", { "fr-tabs__panel--selected": activeParcelTab.value === "infos" }]),
-                        role: "tabpanel",
-                        "aria-labelledby": `ec-fiche-${parcelLayoutKind.value}-tab-infos`,
-                        tabindex: activeParcelTab.value === "infos" ? 0 : -1
-                      }, [
-                        (parcelTabLoading.value || !parcelDetailReady.value) && activeParcelTab.value === "infos" ? (openBlock(), createElementBlock("div", _hoisted_18$2, [
-                          parcelTabLoading.value ? (openBlock(), createBlock(_sfc_main$m, {
-                            key: 0,
-                            class: "ec-fiche-info__body",
-                            html: unref(FICHE_LOADING_SPINNER_HTML),
-                            "link-target-blank": ""
-                          }, null, 8, ["html"])) : ((_f = __props.selection) == null ? void 0 : _f.parcelInfosHtml) ? (openBlock(), createBlock(_sfc_main$m, {
-                            key: 1,
-                            class: "ec-fiche-info__body",
-                            html: __props.selection.parcelInfosHtml,
-                            "link-target-blank": ""
-                          }, null, 8, ["html"])) : createCommentVNode("", true),
-                          parcelTabError.value ? (openBlock(), createElementBlock("p", _hoisted_19$1, toDisplayString(parcelTabError.value), 1)) : createCommentVNode("", true)
-                        ])) : parcelDetailReady.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                          createBaseVNode("div", _hoisted_20$1, [
-                            _cache[12] || (_cache[12] = createBaseVNode("h3", { class: "ec-fiche-info__section-title" }, "Règles d’urbanisme", -1)),
-                            unref(printModal) ? (openBlock(), createElementBlock("button", {
+                    (openBlock(), createBlock(_sfc_main$e, {
+                      key: parcelPanelIdentityKey(__props.selection),
+                      selection: __props.selection,
+                      "id-suffix": parcelLayoutKind.value,
+                      "coordinates-mode": isCoordinatesMode.value,
+                      loading: parcelTabLoading.value,
+                      error: parcelTabError.value,
+                      printable: Boolean(unref(printModal)),
+                      onRecenter: _cache[1] || (_cache[1] = ($event) => recenterOnParcel(__props.selection)),
+                      onPrint: printParcelFiche,
+                      onShowReferences: _cache[2] || (_cache[2] = ($event) => cadastreReferencesShown.value = $event)
+                    }, {
+                      lead: withCtx(() => {
+                        var _a3, _b2;
+                        return [
+                          isCoordinatesMode.value && !((_a3 = __props.selection) == null ? void 0 : _a3.parcelMissingAtPoint) && ((_b2 = __props.selection) == null ? void 0 : _b2.parcelSwitchLabel) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            canSwitchToParcel.value ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
-                              class: "fr-btn fr-btn--secondary fr-btn--sm",
-                              disabled: !parcelDetailCached.value,
-                              title: "Imprimer la fiche parcelle",
-                              onClick: printParcelFiche
-                            }, [..._cache[11] || (_cache[11] = [
-                              createBaseVNode("span", {
-                                class: "ri-printer-line",
+                              class: "ec-fiche-info__back-parcel fr-btn fr-btn--tertiary fr-btn--icon-left",
+                              onClick: activateParcelMode
+                            }, [
+                              _cache[6] || (_cache[6] = createBaseVNode("span", {
+                                class: "ri-arrow-right-line",
                                 "aria-hidden": "true"
-                              }, null, -1),
-                              createTextVNode(" Imprimer ", -1)
-                            ])], 8, _hoisted_21$1)) : createCommentVNode("", true)
-                          ]),
-                          createVNode(_sfc_main$m, {
-                            class: "ec-fiche-info__body",
-                            html: parcelInfosDisplayHtml.value,
-                            "link-target-blank": ""
-                          }, null, 8, ["html"])
-                        ], 64)) : createCommentVNode("", true)
-                      ], 10, _hoisted_17$2),
-                      createBaseVNode("div", {
-                        id: `ec-fiche-${parcelLayoutKind.value}-panel-documents`,
-                        class: normalizeClass(["fr-tabs__panel ec-fiche-info__parcel-panel", { "fr-tabs__panel--selected": activeParcelTab.value === "documents" }]),
-                        role: "tabpanel",
-                        "aria-labelledby": `ec-fiche-${parcelLayoutKind.value}-tab-documents`,
-                        tabindex: activeParcelTab.value === "documents" ? 0 : -1
-                      }, [
-                        (parcelTabLoading.value || !parcelDetailReady.value) && activeParcelTab.value === "documents" ? (openBlock(), createElementBlock("div", _hoisted_23$1, [
-                          parcelTabLoading.value ? (openBlock(), createBlock(_sfc_main$m, {
-                            key: 0,
-                            class: "ec-fiche-info__body",
-                            html: unref(FICHE_LOADING_SPINNER_HTML),
-                            "link-target-blank": ""
-                          }, null, 8, ["html"])) : parcelDocumentsDisplayHtml.value ? (openBlock(), createBlock(_sfc_main$m, {
-                            key: 1,
-                            class: "ec-fiche-info__body",
-                            html: parcelDocumentsDisplayHtml.value,
-                            "link-target-blank": ""
-                          }, null, 8, ["html"])) : createCommentVNode("", true),
-                          parcelTabError.value ? (openBlock(), createElementBlock("p", _hoisted_24$1, toDisplayString(parcelTabError.value), 1)) : createCommentVNode("", true)
-                        ])) : (openBlock(), createBlock(_sfc_main$m, {
-                          key: 1,
-                          class: "ec-fiche-info__body ec-fiche-info__body--parcel-documents",
-                          html: parcelDocumentsDisplayHtml.value || "<p>Aucun document.</p>",
-                          "link-target-blank": ""
-                        }, null, 8, ["html"]))
-                      ], 10, _hoisted_22$1)
-                    ]),
-                    createBaseVNode("div", _hoisted_25$1, [
-                      createVNode(_sfc_main$m, {
+                              }, null, -1)),
+                              createTextVNode(" Parcelle " + toDisplayString(parcelSwitchLabel.value), 1)
+                            ])) : (openBlock(), createElementBlock("p", _hoisted_5$9, " Parcelle " + toDisplayString(parcelSwitchLabel.value), 1))
+                          ], 64)) : createCommentVNode("", true)
+                        ];
+                      }),
+                      intro: withCtx(() => {
+                        var _a3, _b2;
+                        return [
+                          isCoordinatesMode.value && ((_a3 = __props.selection) == null ? void 0 : _a3.coordinatesLabel) ? (openBlock(), createElementBlock("p", _hoisted_6$7, toDisplayString(__props.selection.coordinatesLabel), 1)) : createCommentVNode("", true),
+                          ((_b2 = __props.selection) == null ? void 0 : _b2.territoryTitle) ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                            canSwitchToTerritory.value ? (openBlock(), createElementBlock("button", {
+                              key: 0,
+                              type: "button",
+                              class: "ec-fiche-info__territory-cta fr-btn fr-btn--primary",
+                              onClick: activateTerritoryMode
+                            }, [
+                              createTextVNode(toDisplayString(territoryTitle.value) + " ", 1),
+                              _cache[7] || (_cache[7] = createBaseVNode("span", {
+                                class: "ri-arrow-right-line",
+                                "aria-hidden": "true"
+                              }, null, -1))
+                            ])) : (openBlock(), createElementBlock("p", _hoisted_7$6, toDisplayString(territoryTitle.value), 1))
+                          ], 64)) : createCommentVNode("", true)
+                        ];
+                      }),
+                      _: 1
+                    }, 8, ["selection", "id-suffix", "coordinates-mode", "loading", "error", "printable"])),
+                    !isCoordinatesMode.value ? (openBlock(true), createElementBlock(Fragment, { key: 0 }, renderList(((_a2 = __props.selection) == null ? void 0 : _a2.extraParcels) ?? [], (extra, index2) => {
+                      return openBlock(), createBlock(_sfc_main$e, {
+                        key: parcelPanelIdentityKey(extra),
+                        selection: extra,
+                        "id-suffix": `parcel-${index2 + 2}`,
+                        error: extraParcelError(extra),
+                        printable: Boolean(unref(printModal)),
+                        onRecenter: ($event) => recenterOnParcel(extra),
+                        onPrint: printParcelFiche,
+                        onShowReferences: _cache[3] || (_cache[3] = ($event) => cadastreReferencesShown.value = $event)
+                      }, null, 8, ["selection", "id-suffix", "error", "printable", "onRecenter"]);
+                    }), 128)) : createCommentVNode("", true),
+                    createBaseVNode("div", _hoisted_8$5, [
+                      createVNode(_sfc_main$n, {
                         class: "ec-fiche-info__body",
                         html: parcelPanelFootnotesHtml.value,
                         "link-target-blank": ""
                       }, null, 8, ["html"])
                     ])
-                  ], 2)) : showTerritoryLayout.value ? (openBlock(), createElementBlock("div", _hoisted_26$1, [
-                    ((_g = __props.selection) == null ? void 0 : _g.parcelSwitchLabel) || ((_h = __props.selection) == null ? void 0 : _h.parcelLabel) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                  ], 2)) : showTerritoryLayout.value ? (openBlock(), createElementBlock("div", _hoisted_9$5, [
+                    ((_b = __props.selection) == null ? void 0 : _b.parcelSwitchLabel) || ((_c2 = __props.selection) == null ? void 0 : _c2.parcelLabel) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                       canSwitchToParcel.value ? (openBlock(), createElementBlock("button", {
                         key: 0,
                         type: "button",
                         class: "ec-fiche-info__back-parcel fr-btn fr-btn--tertiary fr-btn--icon-left",
                         onClick: activateParcelMode
                       }, [
-                        _cache[13] || (_cache[13] = createBaseVNode("span", {
+                        _cache[8] || (_cache[8] = createBaseVNode("span", {
                           class: "ri-arrow-left-line",
                           "aria-hidden": "true"
                         }, null, -1)),
-                        ((_i2 = __props.selection) == null ? void 0 : _i2.parcelMissingAtPoint) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                        ((_d = __props.selection) == null ? void 0 : _d.parcelMissingAtPoint) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                           createTextVNode(toDisplayString(parcelSwitchLabel.value), 1)
                         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                           createTextVNode("Parcelle " + toDisplayString(parcelSwitchLabel.value), 1)
                         ], 64))
-                      ])) : (openBlock(), createElementBlock("p", _hoisted_27, [
-                        ((_j = __props.selection) == null ? void 0 : _j.parcelMissingAtPoint) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                      ])) : (openBlock(), createElementBlock("p", _hoisted_10$5, [
+                        ((_e2 = __props.selection) == null ? void 0 : _e2.parcelMissingAtPoint) ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                           createTextVNode(toDisplayString(parcelSwitchLabel.value), 1)
                         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                           createTextVNode("Parcelle " + toDisplayString(parcelSwitchLabel.value), 1)
                         ], 64))
                       ]))
                     ], 64)) : createCommentVNode("", true),
-                    createBaseVNode("header", _hoisted_28, [
-                      createBaseVNode("div", _hoisted_29, [
+                    createBaseVNode("header", _hoisted_11$5, [
+                      createBaseVNode("div", _hoisted_12$5, [
                         createBaseVNode("a", {
                           href: "#",
                           class: "fr-tag fr-tag--green-archipel ec-fiche-info__mode-tag-link",
                           title: "Recentrer sur le territoire",
                           onClick: withModifiers(recenterOnModeEmprise, ["prevent"])
-                        }, [..._cache[14] || (_cache[14] = [
+                        }, [..._cache[9] || (_cache[9] = [
                           createBaseVNode("span", {
                             class: "ec-fiche-info__mode-tag-icon fr-icon fr-icon-france-fill",
                             "aria-hidden": "true"
@@ -121806,15 +123063,15 @@ ${steps}
                         ])])
                       ])
                     ]),
-                    createBaseVNode("div", _hoisted_30, [
-                      createBaseVNode("h2", _hoisted_31, toDisplayString(territoryTitle.value), 1),
+                    createBaseVNode("div", _hoisted_13$5, [
+                      createBaseVNode("h2", _hoisted_14$4, toDisplayString(territoryTitle.value), 1),
                       unref(printModal) ? (openBlock(), createElementBlock("button", {
                         key: 0,
                         type: "button",
                         class: "fr-btn fr-btn--secondary fr-btn--sm",
                         title: "Imprimer la fiche territoire",
                         onClick: printTerritoryFiche
-                      }, [..._cache[15] || (_cache[15] = [
+                      }, [..._cache[10] || (_cache[10] = [
                         createBaseVNode("span", {
                           class: "ri-printer-line",
                           "aria-hidden": "true"
@@ -121822,10 +123079,10 @@ ${steps}
                         createTextVNode(" Imprimer ", -1)
                       ])])) : createCommentVNode("", true)
                     ]),
-                    documentTabs.value.length ? (openBlock(), createElementBlock("div", _hoisted_32, [
-                      createBaseVNode("ul", _hoisted_33, [
+                    documentTabs.value.length ? (openBlock(), createElementBlock("div", _hoisted_15$3, [
+                      createBaseVNode("ul", _hoisted_16$2, [
                         (openBlock(true), createElementBlock(Fragment, null, renderList(documentTabs.value, (tab) => {
-                          var _a4;
+                          var _a3;
                           return openBlock(), createElementBlock("li", {
                             key: tab.id,
                             role: "presentation"
@@ -121835,19 +123092,19 @@ ${steps}
                               type: "button",
                               role: "tab",
                               class: "fr-tabs__tab",
-                              "aria-selected": ((_a4 = activeDocTab.value) == null ? void 0 : _a4.id) === tab.id,
+                              "aria-selected": ((_a3 = activeDocTab.value) == null ? void 0 : _a3.id) === tab.id,
                               "aria-controls": `ec-fiche-doc-panel-${tab.id}`,
                               onClick: ($event) => selectDocTab(tab.id)
-                            }, toDisplayString(tab.label), 9, _hoisted_34)
+                            }, toDisplayString(tab.label), 9, _hoisted_17$2)
                           ]);
                         }), 128))
                       ]),
                       (openBlock(true), createElementBlock(Fragment, null, renderList(documentTabs.value, (tab) => {
-                        var _a4, _b2;
-                        return openBlock(), createBlock(_sfc_main$m, {
+                        var _a3, _b2;
+                        return openBlock(), createBlock(_sfc_main$n, {
                           id: `ec-fiche-doc-panel-${tab.id}`,
                           key: tab.id,
-                          class: normalizeClass(["fr-tabs__panel ec-fiche-info__body ec-fiche-info__doc-panel", { "fr-tabs__panel--selected": ((_a4 = activeDocTab.value) == null ? void 0 : _a4.id) === tab.id }]),
+                          class: normalizeClass(["fr-tabs__panel ec-fiche-info__body ec-fiche-info__doc-panel", { "fr-tabs__panel--selected": ((_a3 = activeDocTab.value) == null ? void 0 : _a3.id) === tab.id }]),
                           role: "tabpanel",
                           "aria-labelledby": `ec-fiche-doc-tab-${tab.id}`,
                           tabindex: ((_b2 = activeDocTab.value) == null ? void 0 : _b2.id) === tab.id ? 0 : -1,
@@ -121855,17 +123112,17 @@ ${steps}
                           "link-target-blank": ""
                         }, null, 8, ["id", "class", "aria-labelledby", "tabindex", "html"]);
                       }), 128))
-                    ])) : (openBlock(), createBlock(_sfc_main$m, {
+                    ])) : (openBlock(), createBlock(_sfc_main$n, {
                       key: 2,
                       class: "ec-fiche-info__body",
                       html: emptyBodyHtml.value,
                       "link-target-blank": ""
                     }, null, 8, ["html"]))
-                  ])) : (openBlock(), createElementBlock("div", _hoisted_35, [
-                    createBaseVNode("h2", _hoisted_36, toDisplayString((_k = __props.selection) == null ? void 0 : _k.title), 1),
-                    createVNode(_sfc_main$m, {
+                  ])) : (openBlock(), createElementBlock("div", _hoisted_18$2, [
+                    createBaseVNode("h2", _hoisted_19$1, toDisplayString((_f = __props.selection) == null ? void 0 : _f.title), 1),
+                    createVNode(_sfc_main$n, {
                       class: "ec-fiche-info__body",
-                      html: ((_l2 = __props.selection) == null ? void 0 : _l2.bodyHtml) ?? "",
+                      html: ((_g = __props.selection) == null ? void 0 : _g.bodyHtml) ?? "",
                       "link-target-blank": ""
                     }, null, 8, ["html"])
                   ]))
@@ -121875,10 +123132,10 @@ ${steps}
             }, 8, ["name"])
           ]),
           (openBlock(), createBlock(Teleport, { to: "body" }, [
-            createVNode(_sfc_main$e, {
-              open: cadastreModalOpen.value,
-              references: ((_a2 = __props.selection) == null ? void 0 : _a2.cadastreReferences) ?? null,
-              onClose: _cache[4] || (_cache[4] = ($event) => cadastreModalOpen.value = false)
+            createVNode(_sfc_main$f, {
+              open: cadastreReferencesShown.value !== null,
+              references: cadastreReferencesShown.value,
+              onClose: _cache[4] || (_cache[4] = ($event) => cadastreReferencesShown.value = null)
             }, null, 8, ["open", "references"])
           ]))
         ], 2);
@@ -122309,7 +123566,7 @@ ${steps}
                     class: "ec-base-radio-list__details-slot"
                   }, [
                     createBaseVNode("p", _hoisted_18$1, toDisplayString(preset.subtitle), 1),
-                    createVNode(_sfc_main$m, {
+                    createVNode(_sfc_main$n, {
                       class: "ec-base-radio-list__desc",
                       html: preset.description
                     }, null, 8, ["html"])
@@ -122352,13 +123609,22 @@ ${steps}
   };
   const _hoisted_2$5 = {
     class: "fr-nav ec-layer-catalogue__nav",
+    "aria-label": "Catalogue de couches"
+  };
+  const _hoisted_3$5 = {
+    class: "fr-nav__list",
     role: "tablist",
     "aria-label": "Catalogue de couches"
   };
-  const _hoisted_3$5 = { class: "fr-nav__list" };
-  const _hoisted_4$5 = { class: "fr-nav__item" };
+  const _hoisted_4$5 = {
+    class: "fr-nav__item",
+    role: "presentation"
+  };
   const _hoisted_5$5 = ["aria-selected", "aria-current", "tabindex"];
-  const _hoisted_6$3 = { class: "fr-nav__item" };
+  const _hoisted_6$3 = {
+    class: "fr-nav__item",
+    role: "presentation"
+  };
   const _hoisted_7$3 = ["aria-selected", "aria-current", "tabindex"];
   const _hoisted_8$3 = { class: "ec-layer-catalogue__stage" };
   const _hoisted_9$3 = {
@@ -122533,7 +123799,7 @@ ${steps}
       };
     }
   });
-  const LayerCataloguePanel = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-b3fdabda"]]);
+  const LayerCataloguePanel = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-8061385b"]]);
   const _hoisted_1$7 = {
     class: "ec-data-layers",
     "aria-labelledby": "ec-data-layers-title"
@@ -122550,26 +123816,37 @@ ${steps}
   const _hoisted_4$4 = ["onDragover"];
   const _hoisted_5$4 = { class: "ec-data-layers__head" };
   const _hoisted_6$2 = { class: "ec-data-layers__name" };
-  const _hoisted_7$2 = { class: "ec-data-layers__head-end" };
-  const _hoisted_8$2 = ["onClick"];
-  const _hoisted_9$2 = { class: "fr-sr-only" };
+  const _hoisted_7$2 = {
+    key: 0,
+    class: "ec-data-layers__failing ri-alert-line",
+    title: "Service indisponible : la couche ne s’affiche pas entièrement",
+    "aria-hidden": "true"
+  };
+  const _hoisted_8$2 = {
+    key: 1,
+    class: "fr-sr-only"
+  };
+  const _hoisted_9$2 = { class: "ec-data-layers__head-end" };
   const _hoisted_10$2 = ["onClick"];
   const _hoisted_11$2 = { class: "fr-sr-only" };
   const _hoisted_12$2 = ["onClick"];
-  const _hoisted_13$2 = ["onDragstart"];
-  const _hoisted_14$2 = { class: "fr-sr-only" };
-  const _hoisted_15$1 = { class: "ec-data-layers__toolbar" };
-  const _hoisted_16 = ["title", "aria-pressed", "onClick"];
+  const _hoisted_13$2 = { class: "fr-sr-only" };
+  const _hoisted_14$2 = ["onClick"];
+  const _hoisted_15$1 = { class: "fr-sr-only" };
+  const _hoisted_16 = ["onDragstart"];
   const _hoisted_17 = { class: "fr-sr-only" };
-  const _hoisted_18 = ["onClick"];
-  const _hoisted_19 = { class: "fr-sr-only" };
-  const _hoisted_20 = ["title", "aria-pressed", "onClick"];
-  const _hoisted_21 = { class: "fr-sr-only" };
-  const _hoisted_22 = { class: "ec-data-layers__range fr-range-group" };
-  const _hoisted_23 = ["for"];
-  const _hoisted_24 = ["id", "value", "disabled", "title", "onInput"];
-  const _hoisted_25 = ["for"];
-  const _hoisted_26 = {
+  const _hoisted_18 = { class: "ec-data-layers__toolbar" };
+  const _hoisted_19 = ["title", "aria-pressed", "onClick"];
+  const _hoisted_20 = { class: "fr-sr-only" };
+  const _hoisted_21 = ["onClick"];
+  const _hoisted_22 = { class: "fr-sr-only" };
+  const _hoisted_23 = ["title", "aria-pressed", "onClick"];
+  const _hoisted_24 = { class: "fr-sr-only" };
+  const _hoisted_25 = { class: "ec-data-layers__range fr-range-group" };
+  const _hoisted_26 = ["for"];
+  const _hoisted_27 = ["id", "value", "disabled", "title", "onInput"];
+  const _hoisted_28 = ["for"];
+  const _hoisted_29 = {
     key: 0,
     class: "ec-data-layers__drop-marker",
     "aria-hidden": "true"
@@ -122580,7 +123857,8 @@ ${steps}
       layers: {},
       mapZoom: {},
       catalogEntryInZoomRange: { type: Function },
-      catalogLayersLoading: { type: Boolean }
+      catalogLayersLoading: { type: Boolean },
+      failingLayerIds: {}
     },
     emits: ["visible", "opacity", "toggle-grayscale", "remove", "reorder", "enable-aggregate-detail", "regroup-aggregate"],
     setup(__props, { emit: __emit }) {
@@ -122666,7 +123944,7 @@ ${steps}
       }
       return (_ctx, _cache) => {
         return openBlock(), createElementBlock("section", _hoisted_1$7, [
-          _cache[6] || (_cache[6] = createBaseVNode("h2", {
+          _cache[7] || (_cache[7] = createBaseVNode("h2", {
             id: "ec-data-layers-title",
             class: "ec-data-layers__title"
           }, [
@@ -122686,7 +123964,7 @@ ${steps}
             onDrop: withModifiers(onDrop, ["prevent"])
           }, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(__props.layers, (layer, index2) => {
-              var _a2;
+              var _a2, _b, _c2;
               return openBlock(), createElementBlock(Fragment, {
                 key: layer.id
               }, [
@@ -122700,8 +123978,12 @@ ${steps}
                   onDrop: withModifiers(onDrop, ["prevent"])
                 }, [
                   createBaseVNode("div", _hoisted_5$4, [
-                    createBaseVNode("p", _hoisted_6$2, toDisplayString(layer.title), 1),
-                    createBaseVNode("div", _hoisted_7$2, [
+                    createBaseVNode("p", _hoisted_6$2, [
+                      createTextVNode(toDisplayString(layer.title) + " ", 1),
+                      ((_a2 = __props.failingLayerIds) == null ? void 0 : _a2.has(layer.id)) ? (openBlock(), createElementBlock("span", _hoisted_7$2)) : createCommentVNode("", true),
+                      ((_b = __props.failingLayerIds) == null ? void 0 : _b.has(layer.id)) ? (openBlock(), createElementBlock("span", _hoisted_8$2, " — service indisponible")) : createCommentVNode("", true)
+                    ]),
+                    createBaseVNode("div", _hoisted_9$2, [
                       layer.aggregateRegroup ? (openBlock(), createElementBlock("button", {
                         key: 0,
                         type: "button",
@@ -122713,8 +123995,8 @@ ${steps}
                           class: "ri-separator",
                           "aria-hidden": "true"
                         }, null, -1)),
-                        createBaseVNode("span", _hoisted_9$2, "Regrouper — " + toDisplayString(layer.title), 1)
-                      ], 8, _hoisted_8$2)) : createCommentVNode("", true),
+                        createBaseVNode("span", _hoisted_11$2, "Regrouper — " + toDisplayString(layer.title), 1)
+                      ], 8, _hoisted_10$2)) : createCommentVNode("", true),
                       layer.aggregateDetailToggle ? (openBlock(), createElementBlock("button", {
                         key: 1,
                         type: "button",
@@ -122726,20 +124008,21 @@ ${steps}
                           class: "ri-list-unordered",
                           "aria-hidden": "true"
                         }, null, -1)),
-                        createBaseVNode("span", _hoisted_11$2, "Détailler les couches — " + toDisplayString(layer.title), 1)
-                      ], 8, _hoisted_10$2)) : createCommentVNode("", true),
-                      ((_a2 = layer.legend) == null ? void 0 : _a2.length) ? (openBlock(), createElementBlock("button", {
+                        createBaseVNode("span", _hoisted_13$2, "Détailler les couches — " + toDisplayString(layer.title), 1)
+                      ], 8, _hoisted_12$2)) : createCommentVNode("", true),
+                      ((_c2 = layer.legend) == null ? void 0 : _c2.length) ? (openBlock(), createElementBlock("button", {
                         key: 2,
                         type: "button",
                         class: "ec-data-layers__legend-btn fr-btn fr-btn--sm fr-btn--secondary",
                         onClick: ($event) => openLegendsForLayer(layer)
-                      }, [..._cache[2] || (_cache[2] = [
-                        createBaseVNode("i", {
+                      }, [
+                        _cache[2] || (_cache[2] = createBaseVNode("i", {
                           class: "ri-list-indefinite ec-data-layers__legend-icon",
                           "aria-hidden": "true"
-                        }, null, -1),
-                        createTextVNode(" Légendes ", -1)
-                      ])], 8, _hoisted_12$2)) : createCommentVNode("", true),
+                        }, null, -1)),
+                        _cache[3] || (_cache[3] = createTextVNode(" Légendes", -1)),
+                        createBaseVNode("span", _hoisted_15$1, " — " + toDisplayString(layer.title), 1)
+                      ], 8, _hoisted_14$2)) : createCommentVNode("", true),
                       createBaseVNode("button", {
                         type: "button",
                         class: "ec-data-layers__drag-handle",
@@ -122748,15 +124031,15 @@ ${steps}
                         onDragstart: ($event) => onDragStart($event, index2),
                         onDragend: onDragEnd
                       }, [
-                        _cache[3] || (_cache[3] = createBaseVNode("i", {
+                        _cache[4] || (_cache[4] = createBaseVNode("i", {
                           class: "ri-drag-move-2-fill",
                           "aria-hidden": "true"
                         }, null, -1)),
-                        createBaseVNode("span", _hoisted_14$2, "Réordonner " + toDisplayString(layer.title), 1)
-                      ], 40, _hoisted_13$2)
+                        createBaseVNode("span", _hoisted_17, "Réordonner " + toDisplayString(layer.title), 1)
+                      ], 40, _hoisted_16)
                     ])
                   ]),
-                  createBaseVNode("div", _hoisted_15$1, [
+                  createBaseVNode("div", _hoisted_18, [
                     createBaseVNode("button", {
                       type: "button",
                       class: "ec-data-layers__icon-btn",
@@ -122768,20 +124051,20 @@ ${steps}
                         class: normalizeClass(layer.visible ? "ri-eye-line" : "ri-eye-off-line"),
                         "aria-hidden": "true"
                       }, null, 2),
-                      createBaseVNode("span", _hoisted_17, toDisplayString(layer.visible ? "Masquer" : "Afficher") + " " + toDisplayString(layer.title), 1)
-                    ], 8, _hoisted_16),
+                      createBaseVNode("span", _hoisted_20, toDisplayString(layer.visible ? "Masquer" : "Afficher") + " " + toDisplayString(layer.title), 1)
+                    ], 8, _hoisted_19),
                     createBaseVNode("button", {
                       type: "button",
                       class: "ec-data-layers__icon-btn",
                       title: "Retirer du catalogue",
                       onClick: ($event) => emit2("remove", layer.id)
                     }, [
-                      _cache[4] || (_cache[4] = createBaseVNode("i", {
+                      _cache[5] || (_cache[5] = createBaseVNode("i", {
                         class: "ri-delete-bin-line",
                         "aria-hidden": "true"
                       }, null, -1)),
-                      createBaseVNode("span", _hoisted_19, "Retirer du catalogue " + toDisplayString(layer.title), 1)
-                    ], 8, _hoisted_18),
+                      createBaseVNode("span", _hoisted_22, "Retirer du catalogue " + toDisplayString(layer.title), 1)
+                    ], 8, _hoisted_21),
                     createBaseVNode("button", {
                       type: "button",
                       class: normalizeClass(["ec-data-layers__icon-btn", { "ec-data-layers__icon-btn--active": layer.grayscale }]),
@@ -122789,17 +124072,17 @@ ${steps}
                       "aria-pressed": layer.grayscale,
                       onClick: ($event) => emit2("toggle-grayscale", layer.id)
                     }, [
-                      _cache[5] || (_cache[5] = createBaseVNode("i", {
+                      _cache[6] || (_cache[6] = createBaseVNode("i", {
                         class: "ri-contrast-fill",
                         "aria-hidden": "true"
                       }, null, -1)),
-                      createBaseVNode("span", _hoisted_21, toDisplayString(layer.grayscale ? "Couleurs" : "Niveaux de gris") + " — " + toDisplayString(layer.title), 1)
-                    ], 10, _hoisted_20),
-                    createBaseVNode("div", _hoisted_22, [
+                      createBaseVNode("span", _hoisted_24, toDisplayString(layer.grayscale ? "Couleurs" : "Niveaux de gris") + " — " + toDisplayString(layer.title), 1)
+                    ], 10, _hoisted_23),
+                    createBaseVNode("div", _hoisted_25, [
                       createBaseVNode("label", {
                         class: "fr-sr-only",
                         for: `ec-dlm-op-${layer.id}`
-                      }, "Opacité", 8, _hoisted_23),
+                      }, "Opacité", 8, _hoisted_26),
                       createBaseVNode("input", {
                         id: `ec-dlm-op-${layer.id}`,
                         class: "fr-range",
@@ -122811,17 +124094,17 @@ ${steps}
                         disabled: layer.forceOpacity,
                         title: layer.forceOpacity ? "Opacité fixée par la configuration" : void 0,
                         onInput: ($event) => emit2("opacity", layer.id, Number($event.target.value))
-                      }, null, 40, _hoisted_24),
+                      }, null, 40, _hoisted_27),
                       createBaseVNode("output", {
                         class: "ec-data-layers__range-value",
                         for: `ec-dlm-op-${layer.id}`
-                      }, toDisplayString(layer.opacity) + " % ", 9, _hoisted_25)
+                      }, toDisplayString(layer.opacity) + " % ", 9, _hoisted_28)
                     ])
                   ])
                 ], 42, _hoisted_4$4)
               ], 64);
             }), 128)),
-            dragLayerId.value && dragInsertIndex.value === __props.layers.length ? (openBlock(), createElementBlock("li", _hoisted_26)) : createCommentVNode("", true),
+            dragLayerId.value && dragInsertIndex.value === __props.layers.length ? (openBlock(), createElementBlock("li", _hoisted_29)) : createCommentVNode("", true),
             dragLayerId.value ? (openBlock(), createElementBlock("li", {
               key: 1,
               class: "ec-data-layers__drop-tail",
@@ -123515,13 +124798,14 @@ ${steps}
         catalogEntryInZoomRange,
         setCatalogChecked,
         applyCatalogCheckedFromPermalink,
-        applyDataLayerPermalinkPanelState,
         setVisible,
         setOpacity,
+        setGrayscale,
         toggleGrayscale,
         removeFromStack,
         reorderStackByDisplayIndex,
         applyStackOrderFromPermalink,
+        isStackOrderCustomized,
         enableAggregateDetail,
         regroupAggregate,
         notifyStackOrder,
@@ -123679,36 +124963,60 @@ ${steps}
         void layerNodesRef.value.length;
         return layerConfigToCatalogEntries(resolveLayerConfig() ?? []);
       });
+      const { failingCatalogIds } = useTileLoadErrors(mapRef, (id2) => {
+        var _a2;
+        return (_a2 = findCatalogTreeNode(id2)) == null ? void 0 : _a2.title;
+      });
+      const failingLayerRowIds = computed(() => {
+        const failing = failingCatalogIds.value;
+        if (!failing.size) return failing;
+        const covers = (node) => failing.has(node.id) || catalogChildNodes(node).some(covers);
+        return new Set(
+          layers.value.filter((l) => {
+            const node = findCatalogTreeNode(l.id);
+            return node ? covers(node) : false;
+          }).map((l) => l.id)
+        );
+      });
       const catalogIdByPermalink = computed(() => buildCatalogIdByPermalinkId(catalogEntries.value));
       function findCatalogTreeNode(id2, roots = layerNodesRef.value) {
-        var _a2;
         for (const node of roots) {
           if (node.id === id2) return node;
-          if ((_a2 = node.children) == null ? void 0 : _a2.length) {
-            const hit = findCatalogTreeNode(id2, node.children);
+          const children = catalogChildNodes(node);
+          if (children.length) {
+            const hit = findCatalogTreeNode(id2, children);
             if (hit) return hit;
           }
         }
         return void 0;
       }
+      const configDefaultCheckedById = computed(() => {
+        void catalogEntries.value;
+        const out = {};
+        for (const node of flattenTreeLayerNodes(layerConfigToTreeNodes(resolveLayerConfig() ?? []))) {
+          out[node.id] = Boolean(node.visible);
+        }
+        return out;
+      });
       function configDefaultCatalogChecked(entry) {
-        var _a2;
-        return Boolean((_a2 = findCatalogTreeNode(entry.id)) == null ? void 0 : _a2.visible);
+        return Boolean(configDefaultCheckedById.value[entry.id]);
       }
-      function layerPermalinkStateForEntry(entry) {
+      function layerPermalinkStateForEntry(entry, withStackIndex = false) {
         const nodeId = entry.id;
         const checked = Boolean(catalogCheckedById.value[nodeId]);
         const row = layers.value.find((l) => l.id === nodeId);
-        const stackIds = layers.value.filter((l) => l.inStack).map((l) => l.id);
-        const stackIndex = (row == null ? void 0 : row.inStack) ? stackIds.indexOf(nodeId) : 0;
         const opacity2 = row ? row.opacity / 100 : defaultOpacityFromCatalogEntry(entry);
-        return {
+        const state = {
           checked,
           opacity: opacity2,
-          stackIndex: stackIndex >= 0 ? stackIndex : 0,
           grayscale: (row == null ? void 0 : row.grayscale) ?? false,
           visible: (row == null ? void 0 : row.visible) ?? true
         };
+        if (withStackIndex && (row == null ? void 0 : row.inStack)) {
+          const stackIndex = layers.value.filter((l) => l.inStack).findIndex((l) => l.id === nodeId);
+          if (stackIndex >= 0) state.stackIndex = stackIndex;
+        }
+        return state;
       }
       function layerStateDiffersFromConfig(entry) {
         const state = layerPermalinkStateForEntry(entry);
@@ -123723,28 +125031,38 @@ ${steps}
       function primaryPermalinkIdForEntry(entry) {
         const parts = entry.path.split("/").filter(Boolean);
         if (!parts.length) return entry.config.name ?? entry.id;
-        if (parts.length === 1) return parts[0];
+        const last = parts[parts.length - 1];
+        if (parts.length === 1 || catalogIdByPermalink.value.get(last) === entry.id) return last;
         return parts.join(",");
+      }
+      function allDescendantsChecked(node, checked) {
+        return catalogChildNodes(node).every(
+          (child) => Boolean(checked[child.id]) && allDescendantsChecked(child, checked)
+        );
       }
       function collectLayerParamsForPermalink() {
         const out = {};
         const treeIndex = buildCatalogTreeIndex(layerNodesRef.value);
-        const opacityById = {};
-        for (const layer of layers.value) {
-          opacityById[layer.id] = layer.opacity;
-        }
         const checked = catalogCheckedById.value;
         const startupDocChecked = catalogCheckedForStartupDocument(
           layerNodesRef.value,
           resolveDocumentForCatalogStartup()
         );
         const writtenUncheckedPaths = [];
+        const writtenCheckedPaths = [];
+        const writeStack = isStackOrderCustomized();
+        const stackIds = new Set(layers.value.filter((l) => l.inStack).map((l) => l.id));
         for (const entry of catalogEntries.value) {
-          const state = layerPermalinkStateForEntry(entry);
+          if (!findCatalogTreeNode(entry.id)) continue;
+          const inCustomStack = writeStack && stackIds.has(entry.id);
+          const state = layerPermalinkStateForEntry(entry, inCustomStack);
           const onlyLegend = Boolean(entry.config.onlyLegend);
           const differsFromStartupDoc = startupDocChecked !== null && state.checked !== Boolean(startupDocChecked[entry.id]);
-          const differs = layerStateDiffersFromConfig(entry) || differsFromStartupDoc;
+          const differs = layerStateDiffersFromConfig(entry) || differsFromStartupDoc || inCustomStack;
           if (!state.checked && !state.grayscale && Math.abs(state.opacity - defaultOpacityFromCatalogEntry(entry)) < 1e-4 && writtenUncheckedPaths.some((path) => entry.path.startsWith(`${path}/`))) {
+            continue;
+          }
+          if (state.checked && !inCustomStack && !state.grayscale && state.visible && Math.abs(state.opacity - defaultOpacityFromCatalogEntry(entry)) < 1e-4 && writtenCheckedPaths.some((path) => entry.path.startsWith(`${path}/`))) {
             continue;
           }
           if (onlyLegend) {
@@ -123759,16 +125077,16 @@ ${steps}
               continue;
             }
           } else {
-            if (!state.checked && !differs) continue;
+            if (!differs) continue;
             const node = findCatalogTreeNode(entry.id);
-            if (state.checked && node && catalogChildNodes(node).length > 0 && !isSameAsDescendants(checked, node, treeIndex, opacityById)) {
-              continue;
-            }
+            if (state.checked && node && !allDescendantsChecked(node, checked)) continue;
           }
           const permalinkId = primaryPermalinkIdForEntry(entry);
           if (!permalinkId) continue;
           out[permalinkId] = encodeLayerPermalinkValue(state);
           if (!state.checked) writtenUncheckedPaths.push(entry.path);
+          else if (catalogChildNodes(findCatalogTreeNode(entry.id)).length)
+            writtenCheckedPaths.push(entry.path);
         }
         return out;
       }
@@ -123813,24 +125131,47 @@ ${steps}
         const stackIndexByNodeId = {};
         const panelOverrides = [];
         const checkboxChanges = [];
-        for (const { permalinkId, value: value2 } of items) {
+        for (const { permalinkId, value } of items) {
           const nodeId = catalogIdByPermalink.value.get(permalinkId);
           if (!nodeId) continue;
-          const state = decodeLayerPermalinkValue(value2);
+          const state = decodeLayerPermalinkValue(value);
           if (!state) continue;
           checkboxChanges.push({ id: nodeId, checked: state.checked });
           if (state.checked) {
             panelOverrides.push({ nodeId, state });
-            stackIndexByNodeId[nodeId] = state.stackIndex;
+            if (state.stackIndex !== void 0) stackIndexByNodeId[nodeId] = state.stackIndex;
           }
         }
         applyCatalogCheckedFromPermalink(checkboxChanges);
+        const rowIds = new Set(layers.value.map((l) => l.id));
+        const ownState = new Set(panelOverrides.map((o) => o.nodeId));
+        const rowOverrides = [];
         for (const { nodeId, state } of panelOverrides) {
-          applyDataLayerPermalinkPanelState(nodeId, {
-            visible: state.visible,
-            opacity: Math.round(state.opacity * 100),
-            grayscale: state.grayscale
-          });
+          if (rowIds.has(nodeId)) {
+            rowOverrides.push({ nodeId, ...state });
+            continue;
+          }
+          const entry = catalogEntries.value.find((e2) => e2.id === nodeId);
+          const inherited = {};
+          if (entry && Math.abs(state.opacity - defaultOpacityFromCatalogEntry(entry)) > 1e-4) {
+            inherited.opacity = state.opacity;
+          }
+          if (state.grayscale) inherited.grayscale = true;
+          if (!state.visible) inherited.visible = false;
+          if (!Object.keys(inherited).length) continue;
+          const group = findCatalogTreeNode(nodeId);
+          const stack2 = group ? [...catalogChildNodes(group)] : [];
+          while (stack2.length) {
+            const node = stack2.pop();
+            if (ownState.has(node.id)) continue;
+            if (rowIds.has(node.id)) rowOverrides.push({ nodeId: node.id, ...inherited });
+            else stack2.push(...catalogChildNodes(node));
+          }
+        }
+        for (const { nodeId, opacity: opacity2, grayscale, visible } of rowOverrides) {
+          if (opacity2 !== void 0) setOpacity(nodeId, Math.round(opacity2 * 100));
+          if (grayscale !== void 0) setGrayscale(nodeId, grayscale);
+          if (visible === false) setVisible(nodeId, false);
         }
         applyStackOrderFromPermalink(stackIndexByNodeId);
         syncFicheCatalogFamilyVisibilityFromCatalog();
@@ -124002,7 +125343,7 @@ ${steps}
                 createBaseVNode("button", {
                   type: "button",
                   class: "ec-tab-panels__viewport-tool ec-tab-panels__viewport-tool--zoom",
-                  "aria-label": "Zoom avant",
+                  "aria-label": "Zoomer",
                   onClick: _cache[1] || (_cache[1] = //@ts-ignore
                   (...args) => unref(zoomIn) && unref(zoomIn)(...args))
                 }, [..._cache[9] || (_cache[9] = [
@@ -124011,7 +125352,7 @@ ${steps}
                 createBaseVNode("button", {
                   type: "button",
                   class: "ec-tab-panels__viewport-tool ec-tab-panels__viewport-tool--zoom",
-                  "aria-label": "Zoom arrière",
+                  "aria-label": "Dézoomer",
                   onClick: _cache[2] || (_cache[2] = //@ts-ignore
                   (...args) => unref(zoomOut) && unref(zoomOut)(...args))
                 }, [..._cache[10] || (_cache[10] = [
@@ -124089,6 +125430,7 @@ ${steps}
                     "catalog-layers-loading": __props.catalogLayersLoading,
                     "map-zoom": unref(mapZoom),
                     "catalog-entry-in-zoom-range": unref(catalogEntryInZoomRange),
+                    "failing-layer-ids": failingLayerRowIds.value,
                     onVisible: unref(setVisible),
                     onOpacity: unref(setOpacity),
                     onToggleGrayscale: unref(toggleGrayscale),
@@ -124096,7 +125438,7 @@ ${steps}
                     onReorder: unref(reorderStackByDisplayIndex),
                     onEnableAggregateDetail: unref(enableAggregateDetail),
                     onRegroupAggregate: unref(regroupAggregate)
-                  }, null, 8, ["layers", "catalog-layers-loading", "map-zoom", "catalog-entry-in-zoom-range", "onVisible", "onOpacity", "onToggleGrayscale", "onRemove", "onReorder", "onEnableAggregateDetail", "onRegroupAggregate"])
+                  }, null, 8, ["layers", "catalog-layers-loading", "map-zoom", "catalog-entry-in-zoom-range", "failing-layer-ids", "onVisible", "onOpacity", "onToggleGrayscale", "onRemove", "onReorder", "onEnableAggregateDetail", "onRegroupAggregate"])
                 ], 8, _hoisted_13),
                 createBaseVNode("div", {
                   id: `ec-tab-panel-${unref(TAB_PANEL_IDS).legends}`,
@@ -124874,7 +126216,7 @@ ${steps}
       }
       return (_ctx, _cache) => {
         return openBlock(), createElementBlock("div", _hoisted_1$1, [
-          createVNode(_sfc_main$u, {
+          createVNode(_sfc_main$v, {
             ref_key: "mapShellRef",
             ref: mapShellRef,
             layers: baseLayers.value,
@@ -124892,20 +126234,20 @@ ${steps}
                 "layer-map-hooks": layerMapHooks,
                 onToggleLayer
               }, null, 8, ["base-model-value", "base-presets", "layer-nodes"]),
-              createVNode(_sfc_main$p, { "initial-search": initialSearch.value }, null, 8, ["initial-search"]),
+              createVNode(_sfc_main$q, { "initial-search": initialSearch.value }, null, 8, ["initial-search"]),
               createVNode(_sfc_main$3),
               createVNode(_sfc_main$2, {
                 "skip-marker-restore": Boolean(initialSearch.value)
               }, null, 8, ["skip-marker-restore"]),
               createVNode(_sfc_main$4),
-              createVNode(_sfc_main$f),
-              createVNode(_sfc_main$n),
-              createVNode(_sfc_main$o),
               createVNode(_sfc_main$g),
-              createVNode(_sfc_main$s),
+              createVNode(_sfc_main$o),
+              createVNode(_sfc_main$p),
+              createVNode(_sfc_main$h),
               createVNode(_sfc_main$t),
+              createVNode(_sfc_main$u),
+              createVNode(_sfc_main$s),
               createVNode(_sfc_main$r),
-              createVNode(_sfc_main$q),
               createVNode(MapPrintModal, {
                 ref_key: "printModalRef",
                 ref: printModalRef
@@ -125110,7 +126452,7 @@ ${steps}
         completionUrl: (options.completionUrl ?? DEFAULT_COMPLETION_URL).replace(/\/$/, "")
       };
     }
-    autoComplete(address, success, fail, options = {}) {
+    autoComplete(address, success2, fail, options = {}) {
       var _a2;
       const trimmed = address.trim();
       if (trimmed.length < 3 || trimmed.length > 200) {
@@ -125126,12 +126468,12 @@ ${steps}
           text: trimmed,
           maximumResponses,
           type,
-          onSuccess: (response) => success(response),
+          onSuccess: (response) => success2(response),
           onFailure: () => fail()
         });
         return;
       }
-      void this.fetchCompletion(trimmed, maximumResponses, type).then(success, () => fail());
+      void this.fetchCompletion(trimmed, maximumResponses, type).then(success2, () => fail());
     }
     async fetchCompletion(text2, maximumResponses, type) {
       const url = new URL(
@@ -125185,8 +126527,8 @@ ${steps}
       const listId = computed(() => `${inputId}-list`);
       watch(
         () => props.initialQuery,
-        (value2) => {
-          if (value2 && !query.value) query.value = value2;
+        (value) => {
+          if (value && !query.value) query.value = value;
         }
       );
       function clearSuggestions() {
@@ -125194,12 +126536,12 @@ ${steps}
         open.value = false;
         activeIndex.value = -1;
       }
-      function scheduleSearch(value2) {
+      function scheduleSearch(value) {
         if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => runSearch(value2), props.debounceMs);
+        debounceTimer = setTimeout(() => runSearch(value), props.debounceMs);
       }
-      function runSearch(value2) {
-        const trimmed = value2.trim();
+      function runSearch(value) {
+        const trimmed = value.trim();
         if (trimmed.length < 3) {
           clearSuggestions();
           loading.value = false;
@@ -125228,9 +126570,9 @@ ${steps}
         );
       }
       function onInput(event) {
-        const value2 = event.target.value;
-        query.value = value2;
-        scheduleSearch(value2);
+        const value = event.target.value;
+        query.value = value;
+        scheduleSearch(value);
       }
       function selectLocation(location) {
         query.value = location.fullText;
@@ -125470,7 +126812,7 @@ ${steps}
     };
   }
   const name = "entree-carto";
-  const version = "0.4.0";
+  const version = "1.0.0";
   const description = "Entrée cartographique GPU (Vue 3, VueDSFR, OpenLayers)";
   const packageJson = {
     name,

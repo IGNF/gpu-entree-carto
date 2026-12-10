@@ -68,5 +68,5 @@
 .ec-layer-legends .ec-not-in-zoom-range button.fr-accordion__btn:hover,
 .ec-layer-legends .ec-not-in-zoom-range button.fr-accordion__btn:focus,
 .ec-layer-legends .ec-not-in-zoom-range button.fr-accordion__btn:focus-visible {
-  color: var(--text-disabled-grey, #929292) !important;
+  color: var(--text-mention-grey, #666666) !important;
 }

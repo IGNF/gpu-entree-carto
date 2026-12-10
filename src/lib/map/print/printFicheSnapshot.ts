@@ -112,10 +112,10 @@ export function buildParcelInfosPrintHtml(
     const ficheApi = raw && typeof raw === 'object' && isGpuFicheInfoPayload(raw) ? raw : null
     // Sans règle : chaîne vide, la section « Règles d’urbanisme » n’est pas imprimée.
     const infos = stripFicheNoDataHtml(buildParcelInfosHtmlFromFiche(payload, mapZoom, ficheApi))
-    return infos ? sanitizeFicheHtmlForPrint(infos) : ''
+    return infos ? sanitizeTerritoryTabHtmlForPrint(infos) : ''
   }
   if (selection.parcelInfosHtml?.trim()) {
-    return sanitizeFicheHtmlForPrint(selection.parcelInfosHtml)
+    return sanitizeTerritoryTabHtmlForPrint(selection.parcelInfosHtml)
   }
   return '<p>Aucune information.</p>'
 }
@@ -127,12 +127,13 @@ export function buildParcelDocumentsPrintHtml(selection: FicheInfoSelection | nu
   if (payload) {
     const raw = selection?.raw
     const ficheApi = raw && typeof raw === 'object' && isGpuFicheInfoPayload(raw) ? raw : null
-    return sanitizeFicheHtmlForPrint(buildParcelDocumentsHtmlFromFiche(payload, ficheApi))
+    return sanitizeTerritoryTabHtmlForPrint(buildParcelDocumentsHtmlFromFiche(payload, ficheApi))
   }
   const docs = selection.parcelDocumentsHtml ?? ''
-  return docs ? sanitizeFicheHtmlForPrint(docs) : ''
+  return docs ? sanitizeTerritoryTabHtmlForPrint(docs) : ''
 }
 
+/** HTML fiche pour l’impression, sans les liens « fiche juridique de la SUP » (inutiles sur papier). */
 export function sanitizeTerritoryTabHtmlForPrint(html: string): string {
   let out = sanitizeFicheHtmlForPrint(html)
   if (typeof document === 'undefined') return out
