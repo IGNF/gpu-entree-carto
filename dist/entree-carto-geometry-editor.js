@@ -19109,6 +19109,26 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       return this.options;
     }
   }
+  const ZOOM_IN_LABEL = "Zoomer";
+  const ZOOM_OUT_LABEL = "Dézoomer";
+  const ROTATE_LABEL = "Réorienter la carte vers le nord";
+  function hiddenSymbol(text) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  function createFrenchZoomControl() {
+    return new Zoom({
+      zoomInLabel: hiddenSymbol("+"),
+      zoomOutLabel: hiddenSymbol("–"),
+      zoomInTipLabel: ZOOM_IN_LABEL,
+      zoomOutTipLabel: ZOOM_OUT_LABEL
+    });
+  }
+  function frenchRotateOptions() {
+    return { tipLabel: ROTATE_LABEL, label: hiddenSymbol("⇧") };
+  }
   class Feature extends BaseObject {
     /**
      * @param {Geometry|ObjectWithGeometry<Geometry, NoInfer<Properties>>} [geometryOrProperties]
@@ -51648,7 +51668,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         style: this.options.customStyle ?? geometryStyleFunction
       });
       const baseLayers = this.options.tileLayers.map(createTileLayer);
-      const controls = defaults$1({ attribution: false, zoom: false });
+      const controls = defaults$1({
+        attribution: false,
+        zoom: false,
+        rotateOptions: frenchRotateOptions()
+      });
       const blockView = this.options.blockView;
       this.map = new Map$1({
         target: mapTarget,
@@ -51924,7 +51948,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     applyShowZoom() {
       const want = this.options.showZoom && !this.options.blockView;
       if (want && !this.zoomControl) {
-        this.zoomControl = new Zoom();
+        this.zoomControl = createFrenchZoomControl();
         this.map.addControl(this.zoomControl);
       } else if (!want && this.zoomControl) {
         this.map.removeControl(this.zoomControl);

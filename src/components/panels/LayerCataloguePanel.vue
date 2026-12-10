@@ -71,9 +71,9 @@ function onUnpinExpand(nodeId: string) {
       Catalogue
     </h2>
 
-    <nav class="fr-nav ec-layer-catalogue__nav" role="tablist" aria-label="Catalogue de couches">
-      <ul class="fr-nav__list">
-        <li class="fr-nav__item">
+    <nav class="fr-nav ec-layer-catalogue__nav" aria-label="Catalogue de couches">
+      <ul class="fr-nav__list" role="tablist" aria-label="Catalogue de couches">
+        <li class="fr-nav__item" role="presentation">
           <button
             id="ec-catalog-tab-donnees"
             type="button"
@@ -88,7 +88,7 @@ function onUnpinExpand(nodeId: string) {
             Données
           </button>
         </li>
-        <li class="fr-nav__item">
+        <li class="fr-nav__item" role="presentation">
           <button
             id="ec-catalog-tab-fonds"
             type="button"

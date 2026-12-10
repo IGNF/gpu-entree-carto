@@ -467,9 +467,6 @@ function buildDocumentTabs(data: GpuFicheInfoPayload, mode: MapModeId): FicheInf
       ? buildProceduresTabHtml(procedureTiles, documentTitlesByOriginalName(data))
       : ''
     if (mecProceduresHtml) bodyHtml += mecProceduresHtml
-    if (territory) {
-      bodyHtml = `<h3 class="ec-fiche-info__section-title">Procédures</h3>${bodyHtml}`
-    }
     tabs.push({
       id: TAB_PROCEDURES,
       label: territory ? territoryDocumentTabLabel(TAB_PROCEDURES, 'Procédures') : 'Procédures',

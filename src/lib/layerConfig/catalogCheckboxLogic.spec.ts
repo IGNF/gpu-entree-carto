@@ -155,7 +155,7 @@ describe('catalogCheckboxLogic', () => {
     expect(checked['dev-scot--dev-mec']).toBe(false)
   })
 
-  it('permalink : persiste onlyLegend si sélection partielle sous le groupe SCoT', () => {
+  it('permalink différentiel : onlyLegend écrite seulement si elle diffère de la config', () => {
     const scotRoots: TreeLayerNode[] = [
       node({
         id: 'dev-scot',
@@ -186,6 +186,7 @@ describe('catalogCheckboxLogic', () => {
       'dev-scot--dev-scot': true,
       'dev-scot--dev-mec': false,
     }
+    // Sélection partielle sous le groupe : la feuille cochée reste écrite.
     expect(
       shouldPersistOnlyLegendLayerInPermalink(
         'dev-scot--dev-scot',
@@ -206,6 +207,7 @@ describe('catalogCheckboxLogic', () => {
         false,
       ),
     ).toBe(true)
+    // Sélection uniforme identique à la config : rien à écrire.
     const uniform: Record<string, boolean> = {
       'dev-scot': true,
       'dev-scot--dev-scot': true,
@@ -220,7 +222,7 @@ describe('catalogCheckboxLogic', () => {
         true,
         true,
       ),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it('décocher uniquement MEC scot laisse le SCoT WFS actif', () => {
@@ -405,6 +407,26 @@ describe('applyCatalogPermalinkChanges (rechargement du permalink)', () => {
       index,
     )
     expect(checked).toMatchObject({ du: false, zone: false, presc: false, 'presc-leaf': false })
+  })
+
+  it('groupe coché avec un descendant listé (réglage propre) : toute la branche cochée', () => {
+    const checked = Object.fromEntries([...index.nodesById.keys()].map((id) => [id, false]))
+    applyCatalogPermalinkChanges(
+      checked,
+      [
+        { id: 'du', checked: true },
+        { id: 'presc-leaf', checked: true },
+      ],
+      index,
+    )
+    expect(checked).toMatchObject({ du: true, zone: true, presc: true, 'presc-leaf': true })
+  })
+
+  it('sélection partielle : seul le descendant listé est coché', () => {
+    const checked = Object.fromEntries([...index.nodesById.keys()].map((id) => [id, false]))
+    applyCatalogPermalinkChanges(checked, [{ id: 'presc-leaf', checked: true }], index)
+    expect(checked.zone).toBe(false)
+    expect(checked['presc-leaf']).toBe(true)
   })
 
   it('un descendant coché explicitement reste coché après la cascade du parent', () => {

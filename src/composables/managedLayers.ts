@@ -603,8 +603,27 @@ export function useManagedLayers(
     applyMapStackOrderFromDisplay()
   }
 
+  /** Ordre affiché ≠ ordre catalogue par défaut : le permalink n’écrit `x` que dans ce cas. */
+  function isStackOrderCustomized(): boolean {
+    const ids = layers.value.map((l) => l.id)
+    const defaults = ensureStackSortKeys(
+      {},
+      stackNodesBottomToTop().map((n) => n.id),
+    )
+    return sortIdsByStackSortKey(defaults, ids).some((id, i) => id !== ids[i])
+  }
+
   /** x permalink (0 = haut panneau) → ordre d’affichage Couches de données. */
   function applyStackOrderFromPermalink(stackIndexByNodeId: Record<string, number>): void {
+    // Sans `x` : ordre par défaut, celui qu’`isStackOrderCustomized` compare (indépendant de l’historique).
+    if (!Object.keys(stackIndexByNodeId).length) {
+      stackSortKeyById.value = ensureStackSortKeys(
+        {},
+        stackNodesBottomToTop().map((n) => n.id),
+      )
+      applyMapStackOrderFromDisplay()
+      return
+    }
     const activeTopToBottom = layers.value.map((l) => l.id)
     if (!activeTopToBottom.length) return
 
@@ -640,6 +659,7 @@ export function useManagedLayers(
     removeFromStack,
     reorderStackByDisplayIndex,
     applyStackOrderFromPermalink,
+    isStackOrderCustomized,
     enableAggregateDetail,
     regroupAggregate,
     notifyStackOrder,

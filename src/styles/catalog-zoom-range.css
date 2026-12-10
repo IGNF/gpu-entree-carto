@@ -6,7 +6,7 @@
 .ec-not-in-zoom-range .ec-data-layers__name,
 .ec-not-in-zoom-range.fr-accordion .fr-accordion__btn,
 .ec-not-in-zoom-range .ec-print-legends__group-title {
-  color: var(--text-disabled-grey, #929292);
+  color: var(--text-mention-grey, #666666);
 }
 
 .ec-not-in-zoom-range input[type='checkbox'] {
@@ -15,7 +15,7 @@
 
 /* Légendes hors échelle : libellés grisés, pictos désaturés (sinon peu perceptible). */
 .ec-not-in-zoom-range .ec-layer-legends__item {
-  color: var(--text-disabled-grey, #929292);
+  color: var(--text-mention-grey, #666666);
 }
 
 .ec-not-in-zoom-range .ec-layer-legends__img,
@@ -24,7 +24,6 @@
   filter: grayscale(1);
 }
 
-.ec-not-in-zoom-range .ec-data-layers__legend-btn,
 .ec-not-in-zoom-range .ec-data-layers__icon-btn,
 .ec-not-in-zoom-range .ec-data-layers__drag-handle {
   opacity: 0.65;

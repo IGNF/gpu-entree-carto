@@ -67,6 +67,7 @@ Feuilles de style : DSFR `icons.min.css` (`main.ts`, démo) ; Remix `remixicon.c
 | <img src="./img/icon-previews/remix/separator.svg" width="24" height="24" alt="" /> | Séparateur de couche | `ri-separator` | Remix | [separator](https://remixicon.com/icon/separator) |
 | <img src="./img/icon-previews/remix/list-unordered.svg" width="24" height="24" alt="" /> | Style liste | `ri-list-unordered` | Remix | [list-unordered](https://remixicon.com/icon/list-unordered) |
 | <img src="./img/icon-previews/remix/list-indefinite.svg" width="24" height="24" alt="" /> | Ouvrir la légende | `ri-list-indefinite` | Remix | [list-indefinite](https://remixicon.com/icon/list-indefinite) |
+| <img src="./img/icon-previews/remix/alert-line.svg" width="24" height="24" alt="" /> | Couche — service indisponible | `ri-alert-line` | Remix | [alert-line](https://remixicon.com/icon/alert-line) |
 | <img src="./img/icon-previews/remix/drag-move-2-fill.svg" width="24" height="24" alt="" /> | Poignée de déplacement | `ri-drag-move-2-fill` | Remix | [drag-move-2-fill](https://remixicon.com/icon/drag-move-2-fill) |
 | <img src="./img/icon-previews/remix/eye-line.svg" width="24" height="24" alt="" /> | Visible | `ri-eye-line` | Remix | [eye-line](https://remixicon.com/icon/eye-line) |
 | <img src="./img/icon-previews/remix/eye-off-line.svg" width="24" height="24" alt="" /> | Masqué | `ri-eye-off-line` | Remix | [eye-off-line](https://remixicon.com/icon/eye-off-line) |

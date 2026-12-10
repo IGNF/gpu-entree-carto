@@ -55,8 +55,7 @@ export function shouldPersistOnlyLegendLayerInPermalink(
 ): boolean {
   if (currentChecked !== defaultChecked) return true
   if (stateDiffersFromConfig) return true
-  /** Toujours écrire une feuille onlyLegend cochée : `replaceLayerPermalinkParams` remplace tout le hash couches. */
-  if (currentChecked) return true
+  // Permalink différentiel : une feuille identique à la config n’est écrite qu’en sélection partielle.
   const parent = index.parentById.get(nodeId)
   if (!parent) return false
   if (directCatalogChildren(parent).length <= 1) return false
@@ -288,32 +287,24 @@ function catalogNodeDepth(nodeId: string, index: CatalogTreeIndex): number {
   return depth
 }
 
-function hasDescendantInChanges(node: TreeLayerNode, ids: ReadonlySet<string>): boolean {
-  return catalogChildNodes(node).some(
-    (child) => ids.has(child.id) || hasDescendantInChanges(child, ids),
-  )
-}
-
 /**
  * Restauration des cases du catalogue depuis le permalink.
- * Un groupe écrit décoché l’est avec toute sa branche (l’écriture ne répète pas ses enfants décochés) :
- * on décoche donc la branche, puis on réapplique les descendants listés (ancêtres d’abord).
- * Un groupe coché sans descendant listé coche sa branche ; sinon seule sa case (sélection partielle).
+ * Un groupe écrit coché ou décoché l’est avec toute sa branche (l’écriture ne répète pas les enfants
+ * qui suivent le groupe) ; les descendants listés sont réappliqués ensuite (ancêtres d’abord).
+ * Une sélection partielle s’écrit sans le groupe : ses descendants cochés ou décochés seulement.
  */
 export function applyCatalogPermalinkChanges(
   checked: Record<string, boolean>,
   changes: ReadonlyArray<{ id: string; checked: boolean }>,
   index: CatalogTreeIndex,
 ): void {
-  const ids = new Set(changes.map((c) => c.id))
   const ordered = changes
     .filter((c) => index.nodesById.has(c.id))
     .sort((a, b) => catalogNodeDepth(a.id, index) - catalogNodeDepth(b.id, index))
   for (const { id, checked: value } of ordered) {
     const node = index.nodesById.get(id)!
     const hasChildren = catalogChildNodes(node).length > 0
-    const cascade = hasChildren && (!value || !hasDescendantInChanges(node, ids))
-    if (cascade) applyUserCatalogToggle(checked, id, value, index)
+    if (hasChildren) applyUserCatalogToggle(checked, id, value, index)
     else applyCatalogToggleFromPermalink(checked, id, value, index)
   }
 }

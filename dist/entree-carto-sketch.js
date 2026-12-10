@@ -47299,6 +47299,26 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
       values
     };
   }
+  const ZOOM_IN_LABEL = "Zoomer";
+  const ZOOM_OUT_LABEL = "Dézoomer";
+  const ROTATE_LABEL = "Réorienter la carte vers le nord";
+  function hiddenSymbol(text) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  function createFrenchZoomControl() {
+    return new Zoom({
+      zoomInLabel: hiddenSymbol("+"),
+      zoomOutLabel: hiddenSymbol("–"),
+      zoomInTipLabel: ZOOM_IN_LABEL,
+      zoomOutTipLabel: ZOOM_OUT_LABEL
+    });
+  }
+  function frenchRotateOptions() {
+    return { tipLabel: ROTATE_LABEL, label: hiddenSymbol("⇧") };
+  }
   class Tile extends Target {
     /**
      * @param {import("./tilecoord.js").TileCoord} tileCoord Tile coordinate.
@@ -51699,7 +51719,11 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         minZoom: resolved.minZoom,
         maxZoom: resolved.maxZoom
       }),
-      controls: defaults$1({ attribution: false, zoom: false })
+      controls: defaults$1({
+        attribution: false,
+        zoom: false,
+        rotateOptions: frenchRotateOptions()
+      })
     });
     let zoomControl = null;
     const sketch = new SketchControl({
@@ -51735,7 +51759,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         zoomControl = null;
       }
       if (resolved.showZoom) {
-        zoomControl = new Zoom();
+        zoomControl = createFrenchZoomControl();
         map.addControl(zoomControl);
       }
     }

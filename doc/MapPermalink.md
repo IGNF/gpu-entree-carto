@@ -23,9 +23,18 @@ Les clés et valeurs de couche sont **encodées** (`encodeURIComponent`), y comp
 
 ## Clés couche
 
-Dernier segment du chemin gpu-client (`pathToPermalinkId`), ex. `prescription,prescription_psmv021319505199`.
+Dernier segment du chemin gpu-client (`pathToPermalinkId`), ex. `prescription_psmv021319505199`, quand il désigne sans ambiguïté la couche ; sinon chemin complet joint par `,` (ex. `prescription,prescription_psmv021319505199`). Les deux formes sont lues.
 
-Valeur : `v:w:x:y:z` (gpu-client)
+### Écriture différentielle
+
+Comme gpu-client, seules les couches **différentes de `LAYER_CONFIG`** sont écrites : carte par défaut → aucun paramètre couche.
+
+- Case cochée/décochée différente de la config, opacité, gris ou masquage modifiés.
+- Groupe coché entièrement : seul le groupe est écrit (descendants identiques omis) ; sélection partielle → descendants écrits individuellement.
+- Ordre de pile (`x`) écrit **seulement** si l’ordre affiché diffère de l’ordre par défaut ; toutes les couches de la pile sont alors écrites.
+- Valeur la plus courte : `v:w` si `x`, `y`, `z` sont par défaut, sinon `v:w:x:y:z` (`x` vide si hors pile, ex. `1:0.7::1:1`).
+
+Valeur : `v:w:x:y:z` (gpu-client) ou `v:w`
 
 | Champ | Signification |
 | ----- | ------------- |
@@ -35,12 +44,19 @@ Valeur : `v:w:x:y:z` (gpu-client)
 | `y` | Niveaux de gris — `0` couleur, `1` gris |
 | `z` | Affichage carte — `1` visible, `0` masquée (bouton Masquer/Afficher) |
 
-Ancien format **4** segments `v:w:x:y` encore lu (`y` = gris ; `z` = `1` si `v=1`).
+Formats anciens encore lus :
+
+- **2** segments `v:w` (ancien gpu-client : case + opacité) — pas de gris, affichée si cochée, **ordre de pile par défaut** conservé ;
+- **4** segments `v:w:x:y` (`y` = gris ; `z` = `1` si `v=1`).
+
+Opacité bornée à `0`–`1`. Sans `x` valide, l’ordre par défaut est rétabli.
+
+Clé de **groupe** : la case est appliquée en cascade aux descendants ; opacité / gris / masquage **non par défaut** du groupe sont hérités par les lignes descendantes sans clé propre.
 
 Exemple :
 
 ```text
-#lon=2.35&lat=48.85&z=14&tile=1&mode=2&scot=1:0.8:8:0:1&prescription,prescription_psmv021319505199=1:0.7:2:0:1
+#lon=2.35&lat=48.85&z=14&tile=1&mode=2&scot=1:0.8&prescription_psmv021319505199=1:0.7::1:1
 ```
 
 ## Restauration au chargement

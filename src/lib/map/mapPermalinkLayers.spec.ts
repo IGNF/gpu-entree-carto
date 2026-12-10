@@ -41,6 +41,57 @@ describe('mapPermalinkLayers', () => {
     })
   })
 
+  it('ancien lien gpu-client v:w (case + opacité) : ordre de pile par défaut', () => {
+    expect(decodeLayerPermalinkValue('1:0.4')).toEqual({
+      checked: true,
+      opacity: 0.4,
+      grayscale: false,
+      visible: true,
+    })
+    expect(decodeLayerPermalinkValue('0:1')).toEqual({
+      checked: false,
+      opacity: 1,
+      grayscale: false,
+      visible: false,
+    })
+    // opacité hors bornes d'anciens liens ramenée dans 0–1
+    expect(decodeLayerPermalinkValue('1:1.5')?.opacity).toBe(1)
+    expect(decodeLayerPermalinkValue('1:abc')).toBeNull()
+    expect(decodeLayerPermalinkValue('1:')).toBeNull()
+  })
+
+  it('x vide = ordre par défaut', () => {
+    expect(decodeLayerPermalinkValue('1:0.7::0:0')).toEqual({
+      checked: true,
+      opacity: 0.7,
+      grayscale: false,
+      visible: false,
+    })
+  })
+
+  it('encode court v:w quand pile, gris et affichage sont par défaut', () => {
+    expect(
+      encodeLayerPermalinkValue({ checked: true, opacity: 0.4, grayscale: false, visible: true }),
+    ).toBe('1:0.4')
+    expect(
+      encodeLayerPermalinkValue({ checked: false, opacity: 0.7, grayscale: false, visible: true }),
+    ).toBe('0:0.7')
+    expect(
+      encodeLayerPermalinkValue({ checked: true, opacity: 0.7, grayscale: false, visible: false }),
+    ).toBe('1:0.7::0:0')
+  })
+
+  it('aller-retour encode → decode', () => {
+    const states = [
+      { checked: true, opacity: 0.4, grayscale: false, visible: true },
+      { checked: true, opacity: 0.7, grayscale: true, visible: true },
+      { checked: true, opacity: 0.7, grayscale: false, visible: false },
+      { checked: true, opacity: 0.55, stackIndex: 3, grayscale: false, visible: true },
+    ]
+    for (const st of states)
+      expect(decodeLayerPermalinkValue(encodeLayerPermalinkValue(st))).toEqual(st)
+  })
+
   it('encode v:w:x:y:z', () => {
     expect(
       encodeLayerPermalinkValue({
@@ -60,6 +111,9 @@ describe('mapPermalinkLayers', () => {
         visible: false,
       }),
     ).toBe('0:0.7:0:1:0')
+    expect(
+      encodeLayerPermalinkValue({ checked: true, opacity: 0.7, grayscale: true, visible: true }),
+    ).toBe('1:0.7::1:1')
   })
 
   it('résout scot sur le groupe virtual, pas onlyLegend', () => {

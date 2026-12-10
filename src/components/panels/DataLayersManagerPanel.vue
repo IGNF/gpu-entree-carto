@@ -14,6 +14,8 @@ const props = defineProps<{
   catalogEntryInZoomRange: (id: string, zoom: number) => boolean
   /** Configuration des couches pas encore chargée (gpu-client-config). */
   catalogLayersLoading?: boolean
+  /** Lignes dont le service de tuiles ne répond pas (repère d’alerte). */
+  failingLayerIds?: ReadonlySet<string>
 }>()
 
 function layerInZoomRange(layer: ManagedLayer): boolean {
@@ -150,7 +152,17 @@ function showDropMarkerBefore(index: number): boolean {
           @drop.prevent="onDrop"
         >
           <div class="ec-data-layers__head">
-            <p class="ec-data-layers__name">{{ layer.title }}</p>
+            <p class="ec-data-layers__name">
+              {{ layer.title }}
+              <span
+                v-if="failingLayerIds?.has(layer.id)"
+                class="ec-data-layers__failing ri-alert-line"
+                title="Service indisponible : la couche ne s’affiche pas entièrement"
+                aria-hidden="true"
+              /><span v-if="failingLayerIds?.has(layer.id)" class="fr-sr-only">
+                — service indisponible</span
+              >
+            </p>
             <div class="ec-data-layers__head-end">
               <button
                 v-if="layer.aggregateRegroup"
@@ -179,7 +191,7 @@ function showDropMarkerBefore(index: number): boolean {
                 @click="openLegendsForLayer(layer)"
               >
                 <i class="ri-list-indefinite ec-data-layers__legend-icon" aria-hidden="true" />
-                Légendes
+                Légendes<span class="fr-sr-only"> — {{ layer.title }}</span>
               </button>
               <button
                 type="button"
