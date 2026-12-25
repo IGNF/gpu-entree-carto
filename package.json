@@ -74,7 +74,7 @@
     "vite": "^6.4.6",
     "vitest": "^4.1.12",
     "vue-eslint-parser": "^10.5.0",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.4"
   },
   "allowScripts": {
     "@gouvfr/dsfr@1.15.4": true,
